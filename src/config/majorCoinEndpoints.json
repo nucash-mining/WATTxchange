@@ -1,0 +1,239 @@
+{
+  "ETH": {
+    "name": "Ethereum",
+    "protocol": "ETH",
+    "evmRpc": [
+      "https://0xrpc.io/eth",
+      "https://eth.drpc.org",
+      "https://eth3.cipig.net:18555"
+    ],
+    "swapContract": "0x24ABE4c71FC658C91313b6552cd40cD808b3Ea80",
+    "fallbackSwapContract": "0x8500AFc0bc5214728082163326C2FF0C73f4a871",
+    "explorer": "https://etherscan.io/"
+  },
+  "BNB": {
+    "name": "Binance Coin",
+    "protocol": "ETH",
+    "evmRpc": [
+      "https://bsc-dataseed3.bnbchain.org",
+      "https://bsc-rpc.publicnode.com",
+      "https://bsc1.cipig.net:18655"
+    ],
+    "swapContract": "0xeDc5b89Fe1f0382F9E4316069971D90a0951DB31",
+    "fallbackSwapContract": "0xeDc5b89Fe1f0382F9E4316069971D90a0951DB31",
+    "explorer": "https://bscscan.com/"
+  },
+  "MATIC": {
+    "name": "Polygon",
+    "protocol": "ETH",
+    "evmRpc": [
+      "https://polygon-bor-rpc.publicnode.com",
+      "https://polygon.drpc.org",
+      "https://polygon.gateway.tenderly.co"
+    ],
+    "swapContract": "0x9130b257D37A52E52F21054c4DA3450c72f595CE",
+    "fallbackSwapContract": "0x9130b257D37A52E52F21054c4DA3450c72f595CE",
+    "explorer": "https://polygonscan.com/"
+  },
+  "AVAX": {
+    "name": "Avalanche",
+    "protocol": "ETH",
+    "evmRpc": [
+      "https://0xrpc.io/avax",
+      "https://api.avax.network/ext/bc/C/rpc",
+      "https://avalanche-c-chain-rpc.publicnode.com"
+    ],
+    "swapContract": "0x9130b257D37A52E52F21054c4DA3450c72f595CE",
+    "fallbackSwapContract": "0x9130b257D37A52E52F21054c4DA3450c72f595CE",
+    "explorer": "https://snowtrace.io/"
+  },
+  "USDT-ERC20": {
+    "name": "Tether",
+    "protocol": "ERC20",
+    "evmRpc": [
+      "https://0xrpc.io/eth",
+      "https://eth.drpc.org",
+      "https://eth3.cipig.net:18555"
+    ],
+    "swapContract": "0x24ABE4c71FC658C91313b6552cd40cD808b3Ea80",
+    "fallbackSwapContract": "0x8500AFc0bc5214728082163326C2FF0C73f4a871",
+    "explorer": "https://etherscan.io/"
+  },
+  "USDC-ERC20": {
+    "name": "USD Coin",
+    "protocol": "ERC20",
+    "evmRpc": [
+      "https://0xrpc.io/eth",
+      "https://eth.drpc.org",
+      "https://eth3.cipig.net:18555"
+    ],
+    "swapContract": "0x24ABE4c71FC658C91313b6552cd40cD808b3Ea80",
+    "fallbackSwapContract": "0x8500AFc0bc5214728082163326C2FF0C73f4a871",
+    "explorer": "https://etherscan.io/"
+  },
+  "USDT-PLG20": {
+    "name": "Tether",
+    "protocol": "ERC20",
+    "evmRpc": [
+      "https://node.komodo.earth:8080/polygon",
+      "https://pol3.cipig.net:18755",
+      "https://polygon-bor-rpc.publicnode.com"
+    ],
+    "swapContract": "0x9130b257D37A52E52F21054c4DA3450c72f595CE",
+    "fallbackSwapContract": "0x9130b257D37A52E52F21054c4DA3450c72f595CE",
+    "explorer": "https://polygonscan.com/"
+  },
+  "USDC-PLG20": {
+    "name": "USD Coin",
+    "protocol": "ERC20",
+    "evmRpc": [
+      "https://node.komodo.earth:8080/polygon",
+      "https://pol3.cipig.net:18755",
+      "https://polygon-bor-rpc.publicnode.com"
+    ],
+    "swapContract": "0x9130b257D37A52E52F21054c4DA3450c72f595CE",
+    "fallbackSwapContract": "0x9130b257D37A52E52F21054c4DA3450c72f595CE",
+    "explorer": "https://polygonscan.com/"
+  },
+  "USDT-BEP20": {
+    "name": "Tether",
+    "protocol": "ERC20",
+    "evmRpc": [
+      "https://bsc-dataseed3.bnbchain.org",
+      "https://bsc-rpc.publicnode.com",
+      "https://bsc1.cipig.net:18655"
+    ],
+    "swapContract": "0xeDc5b89Fe1f0382F9E4316069971D90a0951DB31",
+    "fallbackSwapContract": "0xeDc5b89Fe1f0382F9E4316069971D90a0951DB31",
+    "explorer": "https://bscscan.com/"
+  },
+  "USDC-BEP20": {
+    "name": "USD Coin",
+    "protocol": "ERC20",
+    "evmRpc": [
+      "https://bsc-dataseed3.bnbchain.org",
+      "https://bsc-rpc.publicnode.com",
+      "https://bsc1.cipig.net:18655"
+    ],
+    "swapContract": "0xeDc5b89Fe1f0382F9E4316069971D90a0951DB31",
+    "fallbackSwapContract": "0xeDc5b89Fe1f0382F9E4316069971D90a0951DB31",
+    "explorer": "https://bscscan.com/"
+  },
+  "BCH": {
+    "name": "Bitcoin Cash",
+    "protocol": "UTXO",
+    "explorer": "https://blockchair.com/bitcoin-cash/",
+    "wss": [
+      "bch.electrum1.cipig.net:30055",
+      "bch.electrum2.cipig.net:30055",
+      "bch.electrum3.cipig.net:30055"
+    ]
+  },
+  "DASH": {
+    "name": "Dash",
+    "protocol": "UTXO",
+    "explorer": "https://blockchair.com/dash/",
+    "wss": [
+      "dash.electrum1.cipig.net:30061",
+      "dash.electrum2.cipig.net:30061",
+      "dash.electrum3.cipig.net:30061"
+    ]
+  },
+  "DGB": {
+    "name": "DigiByte",
+    "protocol": "UTXO",
+    "explorer": "https://digiexplorer.info/",
+    "wss": [
+      "dgb.electrum1.cipig.net:30059",
+      "dgb.electrum2.cipig.net:30059",
+      "dgb.electrum3.cipig.net:30059"
+    ]
+  },
+  "RVN": {
+    "name": "RavenCoin",
+    "protocol": "UTXO",
+    "explorer": "https://ravencoin.network/",
+    "wss": [
+      "rvn.electrum1.cipig.net:30051",
+      "rvn.electrum2.cipig.net:30051",
+      "rvn.electrum3.cipig.net:30051"
+    ]
+  },
+  "KMD": {
+    "name": "Komodo",
+    "protocol": "UTXO",
+    "explorer": "https://kmdexplorer.io/",
+    "wss": [
+      "kmd.electrum1.cipig.net:30001",
+      "kmd.electrum2.cipig.net:30001",
+      "kmd.electrum3.cipig.net:30001"
+    ]
+  },
+  "FIRO": {
+    "name": "Firo",
+    "protocol": "UTXO",
+    "explorer": "https://explorer.firo.org/",
+    "wss": [
+      "electrumx.firo.org:50004",
+      "electrumx01.firo.org:50004",
+      "electrumx02.firo.org:50004"
+    ]
+  },
+  "PIVX": {
+    "name": "PIVX",
+    "protocol": "UTXO",
+    "explorer": "https://chainz.cryptoid.info/pivx/",
+    "wss": [
+      "electrum01.chainster.org:50003",
+      "electrum02.chainster.org:50003"
+    ]
+  },
+  "ZEC": {
+    "name": "Zcash",
+    "protocol": "UTXO",
+    "explorer": "https://blockchair.com/zcash/",
+    "wss": [
+      "zec.electrum1.cipig.net:30058",
+      "zec.electrum2.cipig.net:30058",
+      "zec.electrum3.cipig.net:30058"
+    ]
+  },
+  "BTC": {
+    "name": "Bitcoin",
+    "protocol": "UTXO",
+    "explorer": "https://blockchair.com/bitcoin/",
+    "wss": [
+      "btc.electrum1.cipig.net:30000",
+      "btc.electrum2.cipig.net:30000",
+      "btc.electrum3.cipig.net:30000"
+    ]
+  },
+  "LTC": {
+    "name": "Litecoin",
+    "protocol": "UTXO",
+    "explorer": "https://blockchair.com/litecoin/",
+    "wss": [
+      "ltc.electrum1.cipig.net:30063",
+      "ltc.electrum2.cipig.net:30063",
+      "ltc.electrum3.cipig.net:30063"
+    ]
+  },
+  "DOGE": {
+    "name": "Dogecoin",
+    "protocol": "UTXO",
+    "explorer": "https://dogechain.info/",
+    "wss": [
+      "doge.electrum1.cipig.net:30060",
+      "doge.electrum2.cipig.net:30060",
+      "doge.electrum3.cipig.net:30060"
+    ]
+  },
+  "ETHO": {
+    "name": "Etho Protocol",
+    "protocol": "ETH",
+    "evmRpc": [
+      "https://rpc4.ethoprotocol.com"
+    ],
+    "explorer": "https://explorer.ethoprotocol.com"
+  }
+}

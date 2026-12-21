@@ -1,5 +1,5 @@
 {
-  "_comment": "Single source of truth for WATTxchange kdf/mm2 coin parameters. Consumed by src/config/mm2Coins.ts (app) AND scripts/mm2/genConfig.mjs (daemon coins file). 'verified' is app-only and stripped from the kdf coins file. Address bytes for coins with verified:false MUST be confirmed against the live node via electrumx/derive-params.sh.",
+  "_comment": "Single source of truth for WATTxchange kdf/mm2 coin parameters. Consumed by src/config/mm2Coins.ts (app) AND scripts/mm2/genConfig.mjs (daemon coins file). 'verified' is app-only and stripped from the kdf coins file. Address bytes for coins with verified:false MUST be confirmed against the live node via electrumx/derive-params.sh. Major coins (ETH/BNB/MATIC/AVAX, USDT/USDC on ETH/Polygon/BSC, BCH/DASH/DGB/RVN/KMD/FIRO/PIVX/ZEC) are copied verbatim from KomodoPlatform/coins (the canonical kdf coin list).",
   "coins": [
     {
       "coin": "WTX",
@@ -212,6 +212,418 @@
       "protocol": {
         "type": "UTXO"
       },
+      "verified": true
+    },
+    {
+      "coin": "ETH",
+      "name": "ethereum",
+      "fname": "Ethereum",
+      "rpcport": 80,
+      "mm2": 1,
+      "chain_id": 1,
+      "max_eth_tx_type": 2,
+      "swap_gas_fee_policy": "Medium",
+      "sign_message_prefix": "Ethereum Signed Message:\n",
+      "required_confirmations": 3,
+      "avg_blocktime": 15,
+      "protocol": {
+        "type": "ETH",
+        "protocol_data": {
+          "chain_id": 1
+        }
+      },
+      "verified": true
+    },
+    {
+      "coin": "BNB",
+      "name": "binancesmartchain",
+      "fname": "Binance Coin",
+      "avg_blocktime": 3,
+      "rpcport": 80,
+      "mm2": 1,
+      "chain_id": 56,
+      "max_eth_tx_type": 0,
+      "required_confirmations": 3,
+      "protocol": {
+        "type": "ETH",
+        "protocol_data": {
+          "chain_id": 56
+        }
+      },
+      "verified": true
+    },
+    {
+      "coin": "MATIC",
+      "name": "matic",
+      "fname": "Polygon",
+      "rpcport": 80,
+      "mm2": 1,
+      "chain_id": 137,
+      "use_access_list": true,
+      "max_eth_tx_type": 2,
+      "swap_gas_fee_policy": "Medium",
+      "avg_blocktime": 1.8,
+      "required_confirmations": 20,
+      "protocol": {
+        "type": "ETH",
+        "protocol_data": {
+          "chain_id": 137
+        }
+      },
+      "verified": true
+    },
+    {
+      "coin": "AVAX",
+      "name": "avax",
+      "fname": "Avalanche",
+      "rpcport": 80,
+      "mm2": 1,
+      "chain_id": 43114,
+      "use_access_list": true,
+      "max_eth_tx_type": 2,
+      "swap_gas_fee_policy": "Medium",
+      "required_confirmations": 3,
+      "avg_blocktime": 2.4,
+      "protocol": {
+        "type": "ETH",
+        "protocol_data": {
+          "chain_id": 43114
+        }
+      },
+      "verified": true
+    },
+    {
+      "coin": "USDT-ERC20",
+      "name": "usdt_erc20",
+      "fname": "Tether",
+      "rpcport": 80,
+      "mm2": 1,
+      "wallet_only": true,
+      "chain_id": 1,
+      "avg_blocktime": 15,
+      "required_confirmations": 3,
+      "protocol": {
+        "type": "ERC20",
+        "protocol_data": {
+          "platform": "ETH",
+          "contract_address": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+        }
+      },
+      "verified": true
+    },
+    {
+      "coin": "USDC-ERC20",
+      "name": "usdc_erc20",
+      "fname": "USD Coin",
+      "rpcport": 80,
+      "mm2": 1,
+      "chain_id": 1,
+      "required_confirmations": 3,
+      "avg_blocktime": 15,
+      "protocol": {
+        "type": "ERC20",
+        "protocol_data": {
+          "platform": "ETH",
+          "contract_address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+        }
+      },
+      "verified": true
+    },
+    {
+      "coin": "USDT-PLG20",
+      "name": "usdt_plg20",
+      "fname": "Tether",
+      "rpcport": 80,
+      "mm2": 1,
+      "chain_id": 137,
+      "decimals": 6,
+      "avg_blocktime": 1.8,
+      "required_confirmations": 20,
+      "protocol": {
+        "type": "ERC20",
+        "protocol_data": {
+          "platform": "MATIC",
+          "contract_address": "0xc2132D05D31c914a87C6611C10748AEb04B58e8F"
+        }
+      },
+      "use_access_list": true,
+      "max_eth_tx_type": 2,
+      "gas_limit": {
+        "eth_send_erc20": 55000,
+        "erc20_payment": 110000,
+        "erc20_receiver_spend": 85000,
+        "erc20_sender_refund": 85000
+      },
+      "verified": true
+    },
+    {
+      "coin": "USDC-PLG20",
+      "name": "usdc_plg20",
+      "fname": "USD Coin",
+      "rpcport": 80,
+      "mm2": 1,
+      "chain_id": 137,
+      "decimals": 6,
+      "avg_blocktime": 1.8,
+      "required_confirmations": 20,
+      "protocol": {
+        "type": "ERC20",
+        "protocol_data": {
+          "platform": "MATIC",
+          "contract_address": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359"
+        }
+      },
+      "use_access_list": true,
+      "max_eth_tx_type": 2,
+      "gas_limit": {
+        "eth_send_erc20": 55000,
+        "erc20_payment": 110000,
+        "erc20_receiver_spend": 85000,
+        "erc20_sender_refund": 85000
+      },
+      "verified": true
+    },
+    {
+      "coin": "USDT-BEP20",
+      "name": "usdt_bep20",
+      "fname": "Tether",
+      "rpcport": 80,
+      "mm2": 1,
+      "chain_id": 56,
+      "avg_blocktime": 3,
+      "required_confirmations": 3,
+      "protocol": {
+        "type": "ERC20",
+        "protocol_data": {
+          "platform": "BNB",
+          "contract_address": "0x55d398326f99059fF775485246999027B3197955"
+        }
+      },
+      "gas_limit": {
+        "eth_send_erc20": 55000,
+        "erc20_payment": 110000,
+        "erc20_receiver_spend": 85000,
+        "erc20_sender_refund": 85000
+      },
+      "verified": true
+    },
+    {
+      "coin": "USDC-BEP20",
+      "name": "usdc_bep20",
+      "fname": "USD Coin",
+      "rpcport": 80,
+      "mm2": 1,
+      "chain_id": 56,
+      "avg_blocktime": 3,
+      "required_confirmations": 3,
+      "protocol": {
+        "type": "ERC20",
+        "protocol_data": {
+          "platform": "BNB",
+          "contract_address": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d"
+        }
+      },
+      "gas_limit": {
+        "eth_send_erc20": 55000,
+        "erc20_payment": 110000,
+        "erc20_receiver_spend": 85000,
+        "erc20_sender_refund": 85000
+      },
+      "verified": true
+    },
+    {
+      "coin": "BCH",
+      "name": "bch",
+      "fname": "Bitcoin Cash",
+      "rpcport": 33333,
+      "pubtype": 0,
+      "p2shtype": 5,
+      "wiftype": 128,
+      "txfee": 1000,
+      "segwit": false,
+      "fork_id": "0x40",
+      "address_format": {
+        "format": "cashaddress",
+        "network": "bitcoincash"
+      },
+      "mm2": 1,
+      "sign_message_prefix": "Bitcoin Signed Message:\n",
+      "required_confirmations": 1,
+      "avg_blocktime": 600,
+      "protocol": {
+        "type": "UTXO",
+        "chain_variant": "BTC"
+      },
+      "verified": true
+    },
+    {
+      "coin": "DASH",
+      "name": "dashcore",
+      "fname": "Dash",
+      "is_privacy_coin": true,
+      "sign_message_prefix": "DarkCoin Signed Message:\n",
+      "confpath": "USERHOME/.dashcore/dash.conf",
+      "rpcport": 9998,
+      "pubtype": 76,
+      "p2shtype": 16,
+      "wiftype": 204,
+      "txfee": 1000,
+      "mm2": 1,
+      "required_confirmations": 2,
+      "avg_blocktime": 150,
+      "protocol": {
+        "type": "UTXO"
+      },
+      "verified": true
+    },
+    {
+      "coin": "DGB",
+      "name": "digibyte",
+      "fname": "DigiByte",
+      "sign_message_prefix": "DigiByte Signed Message:\n",
+      "rpcport": 14022,
+      "pubtype": 30,
+      "p2shtype": 63,
+      "wiftype": 128,
+      "txfee": 10000000,
+      "dust": 5460,
+      "segwit": true,
+      "bech32_hrp": "dgb",
+      "mm2": 1,
+      "wallet_only": false,
+      "required_confirmations": 7,
+      "avg_blocktime": 15,
+      "protocol": {
+        "type": "UTXO"
+      },
+      "verified": true
+    },
+    {
+      "coin": "RVN",
+      "name": "raven",
+      "fname": "RavenCoin",
+      "sign_message_prefix": "Raven Signed Message:\n",
+      "rpcport": 8766,
+      "pubtype": 60,
+      "p2shtype": 122,
+      "wiftype": 128,
+      "segwit": true,
+      "txfee": 1000000,
+      "mm2": 1,
+      "required_confirmations": 3,
+      "avg_blocktime": 60,
+      "protocol": {
+        "type": "UTXO",
+        "chain_variant": "RVN"
+      },
+      "verified": true
+    },
+    {
+      "coin": "KMD",
+      "name": "komodo",
+      "fname": "Komodo",
+      "rpcport": 7771,
+      "pubtype": 60,
+      "p2shtype": 85,
+      "wiftype": 188,
+      "txversion": 4,
+      "overwintered": 1,
+      "txfee": 1000,
+      "mm2": 1,
+      "sign_message_prefix": "Komodo Signed Message:\n",
+      "required_confirmations": 2,
+      "requires_notarization": true,
+      "avg_blocktime": 60,
+      "protocol": {
+        "type": "UTXO"
+      },
+      "verified": true
+    },
+    {
+      "coin": "FIRO",
+      "name": "firo",
+      "fname": "Firo",
+      "is_privacy_coin": true,
+      "sign_message_prefix": "Firo Signed Message:\n",
+      "rpcport": 8888,
+      "pubtype": 82,
+      "p2shtype": 7,
+      "wiftype": 210,
+      "txfee": 1000,
+      "mm2": 1,
+      "required_confirmations": 1,
+      "avg_blocktime": 300,
+      "protocol": {
+        "type": "UTXO"
+      },
+      "verified": true
+    },
+    {
+      "coin": "PIVX",
+      "name": "pivx",
+      "fname": "PIVX",
+      "is_privacy_coin": true,
+      "sign_message_prefix": "DarkNet Signed Message:\n",
+      "rpcport": 51473,
+      "pubtype": 30,
+      "p2shtype": 13,
+      "wiftype": 212,
+      "txfee": 100000,
+      "dust": 5460,
+      "mm2": 1,
+      "required_confirmations": 5,
+      "avg_blocktime": 60,
+      "protocol": {
+        "type": "UTXO",
+        "chain_variant": "PIVX"
+      },
+      "verified": true
+    },
+    {
+      "coin": "ZEC",
+      "name": "zcash",
+      "fname": "Zcash",
+      "is_privacy_coin": true,
+      "sign_message_prefix": "Zcash Signed Message:\n",
+      "rpcport": 8232,
+      "taddr": 28,
+      "pubtype": 184,
+      "p2shtype": 189,
+      "wiftype": 128,
+      "segwit": true,
+      "txversion": 4,
+      "overwintered": 1,
+      "version_group_id": "0x892f2085",
+      "consensus_branch_id": "0x4dec4df0",
+      "txfee": 100000,
+      "mm2": 1,
+      "required_confirmations": 3,
+      "avg_blocktime": 75,
+      "protocol": {
+        "type": "UTXO"
+      },
+      "verified": true
+    },
+    {
+      "coin": "ETHO",
+      "name": "ethoprotocol",
+      "fname": "Etho Protocol",
+      "rpcport": 80,
+      "pubtype": 0,
+      "p2shtype": 0,
+      "wiftype": 0,
+      "txfee": 0,
+      "mm2": 1,
+      "required_confirmations": 3,
+      "avg_blocktime": 13,
+      "decimals": 18,
+      "protocol": {
+        "type": "ETH",
+        "protocol_data": {
+          "chain_id": 1313114
+        }
+      },
+      "chain_id": 1313114,
       "verified": true
     }
   ]

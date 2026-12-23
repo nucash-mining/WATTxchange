@@ -10,6 +10,8 @@ import {
 
 const WATT_LOGO = 'https://raw.githubusercontent.com/nucash-mining/WATTxchange/main/WATT%20logo.png';
 
+const DEFAULT_HOST = 'stratum.wattxchange.app';
+
 interface MinerConfig {
   name: string;
   command: string;
@@ -23,6 +25,7 @@ interface CoinData {
   logoFallback?: string;
   sub: string;
   algorithm: string;
+  host?: string;
   port: number;
   portLabel: string;
   portColor: 'green' | 'yellow';
@@ -75,43 +78,38 @@ const COINS: CoinData[] = [
       '<strong>How it works:</strong> Your miner connects to WATTx\'s RandomX stratum. For every valid share you submit, the stratum simultaneously submits a Monero block template (earning XMR to your XMR address) and a WATTx AuxPoW proof (earning WTX to your WTX address). You earn on both chains from a single mining rig.',
   },
   {
-    id: 'bmr',
-    ticker: 'BMR',
-    name: 'BitMonero',
-    logo: 'https://raw.githubusercontent.com/BitMoneroNet/bitmonero-gui/master/images/appicon.png',
-    logoFallback: WATT_LOGO,
-    sub: 'RandomX · Merge mine BMR and earn WTX simultaneously',
+    id: 'goose',
+    ticker: 'GOOSE',
+    name: 'GooseCoin',
+    logo: '/GOOSE logo.png',
+    sub: 'RandomX · CPU earns GOOSE and WTX, GPU switches between science and LLM work',
     algorithm: 'RandomX',
-    port: 3335,
-    portLabel: '3335',
-    portColor: 'green',
+    host: 'pools.wattxchange.app',
+    port: 3340,
+    portLabel: 'Not open yet',
+    portColor: 'yellow',
     wtxRewardAlgo: 'X25X',
-    statusLabel: 'Live',
-    statusColor: 'green',
-    userField: 'YOUR_BMR_ADDRESS.WORKER_NAME',
-    passField: 'YOUR_WTX_ADDRESS',
+    statusLabel: 'Coming Soon',
+    statusColor: 'yellow',
+    userField: 'YOUR_GOOSE_ADDRESS+YOUR_WTX_ADDRESS.WORKER_NAME',
+    passField: 'Not used',
     miners: [
       {
-        name: 'XMRig',
-        command: `{
-  "pools": [{
-    "url": "stratum+tcp://pools.wattxchange.app:3335",
-    "user": "YOUR_BMR_ADDRESS",
-    "pass": "YOUR_WTX_ADDRESS",
-    "algo": "rx/0"
-  }]
-}`,
+        name: 'CPU: goose_miner (Linux)',
+        command: `./goose_miner pools.wattxchange.app 3340 \\
+  YOUR_GOOSE_ADDRESS+YOUR_WTX_ADDRESS.WORKER`,
       },
       {
-        name: 'SRBMiner-Multi',
-        command: `--algorithm randomx
---pool stratum+tcp://pools.wattxchange.app:3335
---wallet YOUR_BMR_ADDRESS
---password YOUR_WTX_ADDRESS`,
+        name: 'GPU: GH0ST_B0Y agent, science when idle',
+        command: `python3 ghostboy-agent.py \\
+  --token YOUR_AGENT_TOKEN \\
+  --science ~/.local/share/GOOSECOIN-MAIN/science \\
+  --science-port 31429 \\
+  --science-share 70`,
       },
     ],
     infoHtml:
-      '<strong>How it works:</strong> Your miner connects to WATTx\'s RandomX stratum on port 3335. For every valid share you submit, the stratum simultaneously submits a BitMonero block template (earning BMR to your BMR address) and a WATTx AuxPoW proof (earning WTX to your WTX address). You earn on both chains from a single mining rig.',
+      '<a href="/miner-setup.html#goosecoin" target="_blank" rel="noopener" style="color:#facc15;text-decoration:underline"><strong>Open the setup form</strong></a> to enter your Kessler@Home account key and save a ready-made file for your GPU.<br><br><strong>CPU:</strong> RandomX shares earn WTX and a part of the 20% of each GooseCoin block that goes to miners, paid straight to your own GOOSE address. XMRig does not work here; use goose_miner.<br><br><strong>GPU:</strong> the other 80% of each block pays for Kessler@Home science. Turn on GPU science in the GooseCoin wallet, then run the GH0ST_B0Y agent with the wallet\'s science folder. When an LLM job arrives, the agent pauses science and your GPU answers the job. After about four minutes without LLM work, science gets the GPU back. The two take turns, so an hour spent on LLM jobs earns LLM host pay, not science credit.<br><br><strong>Not open yet:</strong> GooseCoin merged mining still has to be switched on in WATTx.',
   },
   {
     id: 'alt',
@@ -848,7 +846,7 @@ const MergedMiningView: React.FC = () => {
               {/* Stats row */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
                 <StatCard label="Algorithm" value={coin.algorithm} />
-                <StatCard label="Stratum Port" value={coin.portLabel} color="green" />
+                <StatCard label="Stratum Port" value={coin.portLabel} color={coin.portColor} />
                 <StatCard label="WTX Reward Algo" value={coin.wtxRewardAlgo} color="yellow" />
                 <StatCard
                   label={coin.id === 'alt' ? 'Chain ID' : 'Status'}
@@ -868,10 +866,10 @@ const MergedMiningView: React.FC = () => {
                     Host
                   </span>
                   <span className="font-mono text-sm bg-black/40 border border-slate-700/50 rounded-md px-3 py-1.5 flex-1 text-slate-200">
-                    stratum.wattxchange.app
+                    {coin.host ?? DEFAULT_HOST}
                   </span>
                   <CopyButton
-                    text="stratum.wattxchange.app"
+                    text={coin.host ?? DEFAULT_HOST}
                     copyKey={`${coin.id}-host`}
                     activeKey={copiedKey}
                     onCopy={handleCopy}

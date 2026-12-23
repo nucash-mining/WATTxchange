@@ -25,8 +25,7 @@ interface CoinData {
   logoFallback?: string;
   sub: string;
   algorithm: string;
-  host?: string;
-  port: number;
+  port: number; // 0: no stratum
   portLabel: string;
   portColor: 'green' | 'yellow';
   wtxRewardAlgo: string;
@@ -82,23 +81,17 @@ const COINS: CoinData[] = [
     ticker: 'GOOSE',
     name: 'GooseCoin',
     logo: '/GOOSE logo.png',
-    sub: 'RandomX · CPU earns GOOSE and WTX, GPU switches between science and LLM work',
-    algorithm: 'RandomX',
-    host: 'pools.wattxchange.app',
-    port: 3340,
-    portLabel: 'Not open yet',
+    sub: 'GPU science, switching to GH0ST_B0Y LLM jobs when they arrive',
+    algorithm: 'Kessler@Home',
+    port: 0,
+    portLabel: 'None',
     portColor: 'yellow',
-    wtxRewardAlgo: 'X25X',
-    statusLabel: 'Coming Soon',
-    statusColor: 'yellow',
-    userField: 'YOUR_GOOSE_ADDRESS+YOUR_WTX_ADDRESS.WORKER_NAME',
-    passField: 'Not used',
+    wtxRewardAlgo: 'None',
+    statusLabel: 'GPU science',
+    statusColor: 'green',
+    userField: '',
+    passField: '',
     miners: [
-      {
-        name: 'CPU: goose_miner (Linux)',
-        command: `./goose_miner pools.wattxchange.app 3340 \\
-  YOUR_GOOSE_ADDRESS+YOUR_WTX_ADDRESS.WORKER`,
-      },
       {
         name: 'GPU: GH0ST_B0Y agent, science when idle',
         command: `python3 ghostboy-agent.py \\
@@ -109,7 +102,7 @@ const COINS: CoinData[] = [
       },
     ],
     infoHtml:
-      '<a href="/miner-setup.html#goosecoin" target="_blank" rel="noopener" style="color:#facc15;text-decoration:underline"><strong>Open the setup form</strong></a> to enter your Kessler@Home account key and save a ready-made file for your GPU.<br><br><strong>CPU:</strong> RandomX shares earn WTX and a part of the 20% of each GooseCoin block that goes to miners, paid straight to your own GOOSE address. XMRig does not work here; use goose_miner.<br><br><strong>GPU:</strong> the other 80% of each block pays for Kessler@Home science. Turn on GPU science in the GooseCoin wallet, then run the GH0ST_B0Y agent with the wallet\'s science folder. When an LLM job arrives, the agent pauses science and your GPU answers the job. After about four minutes without LLM work, science gets the GPU back. The two take turns, so an hour spent on LLM jobs earns LLM host pay, not science credit.<br><br><strong>Not open yet:</strong> GooseCoin merged mining still has to be switched on in WATTx.',
+      '<a href="/miner-setup.html#goosecoin" target="_blank" rel="noopener" style="color:#facc15;text-decoration:underline"><strong>Open the setup form</strong></a> to enter your Kessler@Home account key and save a ready-made file for your GPU.<br><br><strong>How it works:</strong> 80% of each GooseCoin block pays for Kessler@Home science. When an LLM job arrives, the agent pauses science and your GPU answers the job. After about four minutes without LLM work, science gets the GPU back. The two take turns, so an hour spent on LLM jobs earns LLM host pay, not science credit. To be paid GOOSE, link your Kessler@Home account to your address in the GooseCoin wallet.<br><br>GooseCoin is not merge-mined with WATTx.',
   },
   {
     id: 'alt',
@@ -837,7 +830,7 @@ const MergedMiningView: React.FC = () => {
                 />
                 <div>
                   <h1 className="text-2xl font-bold text-white">
-                    {coin.name} <span className="text-slate-500">×</span> WATTx
+                    {coin.name}{coin.port > 0 && <> <span className="text-slate-500">×</span> WATTx</>}
                   </h1>
                   <p className="text-slate-400 text-sm mt-0.5">{coin.sub}</p>
                 </div>
@@ -856,6 +849,7 @@ const MergedMiningView: React.FC = () => {
               </div>
 
               {/* Stratum Connection */}
+              {coin.port > 0 && (<>
               <h2 className="text-sm font-semibold text-white mb-3 pb-2 border-b border-slate-700/50">
                 Stratum Connection
               </h2>
@@ -866,10 +860,10 @@ const MergedMiningView: React.FC = () => {
                     Host
                   </span>
                   <span className="font-mono text-sm bg-black/40 border border-slate-700/50 rounded-md px-3 py-1.5 flex-1 text-slate-200">
-                    {coin.host ?? DEFAULT_HOST}
+                    {DEFAULT_HOST}
                   </span>
                   <CopyButton
-                    text={coin.host ?? DEFAULT_HOST}
+                    text={DEFAULT_HOST}
                     copyKey={`${coin.id}-host`}
                     activeKey={copiedKey}
                     onCopy={handleCopy}
@@ -903,6 +897,8 @@ const MergedMiningView: React.FC = () => {
                   </span>
                 </div>
               </div>
+
+              </>)}
 
               {/* Miner Configs */}
               <h2 className="text-sm font-semibold text-white mb-3 pb-2 border-b border-slate-700/50">

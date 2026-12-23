@@ -147,9 +147,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <script>
 {
-// GooseCoin: set live to true once WATTx mainnet accepts it and the port is open.
-// Before that, /setup.html?preview shows the finished form for checking.
-const PREVIEW = new URLSearchParams(location.search).has('preview');
 const HOST = 'pools.wattxchange.app';
 const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const B32 = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
@@ -241,22 +238,17 @@ const looksSecret = s => {
 const COINS = [
   {id: 'monero', name: 'Monero', sym: 'XMR', algo: 'RandomX', port: 3333, hint: '4… or 8…', soft: ['xmrig'], light: true,
    ok: s => /^4[1-9A-HJ-NP-Za-km-z]{94}$|^8[1-9A-HJ-NP-Za-km-z]{94}$|^4[1-9A-HJ-NP-Za-km-z]{105}$/.test(s)},
-  {id: 'goosecoin', name: 'GooseCoin', sym: 'GOOSE', algo: 'RandomX', port: 3340, hint: 'goose1…', soft: ['science', 'goose'],
-   direct: true, live: false,
-   ok: s => {
-     if (/^[0-9a-f]{64}$/i.test(s)) return !/^0{62}/.test(s);
-     const d = bech32(s), b = d && d.hrp === 'goose' && d.m && to8(d.data);
-     return !!b && b.length === 32 && !reserved(b);
-   }},
+  // GPU science only: GooseCoin isn't merge-mined here, so it needs no payout address.
+  {id: 'goosecoin', name: 'GooseCoin', sym: 'GOOSE', algo: 'GPU science', hint: '', soft: ['science'], ok: () => false},
   {id: 'bitnet', name: 'Bitnet', sym: 'BITN', algo: 'SHA-256d', cpu: 'sha256d', port: 3334, hint: 'B… or bit1…', soft: ['fields', 'cpuminer'],
    ok: any(b58([25], [22]), segwit('bit'))},
-  {id: 'litecoin', test: true, name: 'Litecoin', sym: 'LTC', algo: 'Scrypt', cpu: 'scrypt', port: 3335, hint: 'L…, M… or ltc1…', soft: ['fields', 'cpuminer'],
+  {id: 'litecoin', paused: true, test: true, name: 'Litecoin', sym: 'LTC', algo: 'Scrypt', cpu: 'scrypt', port: 3335, hint: 'L…, M… or ltc1…', soft: ['fields', 'cpuminer'],
    ok: any(b58([48], [50], [5]), segwit('ltc'))},
   {id: 'altcoinchain', name: 'Altcoinchain', sym: 'ALT', algo: 'Ethash', port: 3336, hint: '0x…', soft: ['lol', 'ethminer'], light: true,
    lol: ['--algo ETHASH', '--ethstratum ETHPROXY'], ok: s => /^0x[0-9a-f]{40}$/i.test(s)},
   {id: 'bitcoinz', name: 'BitcoinZ', sym: 'BTCZ', algo: 'Equihash 144,5', port: 3337, hint: 't1… or t3…', soft: ['lol'],
    lol: ['--algo EQUI144_5', '--pers BitcoinZ'], ok: b58([28, 184], [28, 189])},
-  {id: 'dash', test: true, name: 'Dash', sym: 'DASH', algo: 'X11', cpu: 'x11', port: 3338, hint: 'X…', soft: ['fields', 'cpuminer'], ok: b58([76], [16])},
+  {id: 'dash', paused: true, test: true, name: 'Dash', sym: 'DASH', algo: 'X11', cpu: 'x11', port: 3338, hint: 'X…', soft: ['fields', 'cpuminer'], ok: b58([76], [16])},
   {id: 'kaspa', test: true, name: 'Kaspa', sym: 'KAS', algo: 'kHeavyHash', port: 3339, hint: 'kaspa:q…', soft: ['fields'], light: true,
    extra: "Kaspa's own stratum protocol isn't supported on this port. Your miner must speak Bitcoin stratum, which most Kaspa ASICs don't.",
    ok: s => /^kaspa:[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{61,63}$/.test(s)},
@@ -287,8 +279,6 @@ const SOFT = {
   ethminer: {name: 'ethminer (GPU)', os: true, make: c => script(c, `wattx-${c.coin.id}`, 'ethminer',
     // % is doubled in a Windows batch file
     [`-P stratum1+tcp://${c.user.replace('+', c.os === 'windows' ? '%%2B' : '%2B')}@${HOST}:${c.coin.port}`])},
-  goose: {name: 'goose_miner (CPU, Linux)', threads: true, make: c => script({...c, os: 'linux'}, 'wattx-goosecoin', 'goose_miner',
-    [HOST, String(c.coin.port), c.user, ...(c.threads ? [String(c.threads)] : [])])},
   science: {name: 'GPU: science and LLM jobs (Linux)', science: true, make: c => ({
     file: 'goosecoin-gpu.sh',
     text: ['#!/bin/sh', '# This file holds your private keys. Do not share it.', 'cd "$(dirname "$0")" || exit 1',
@@ -309,10 +299,9 @@ const KEY = 'wattx-setup';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* no storage: nothing is remembered */ }
 const parents = saved.parents && typeof saved.parents === 'object' ? saved.parents : {};
-const isLive = c => c.live !== false;
 
 $('coins').innerHTML = COINS.map(c => `<label><input type="radio" name="coin" value="${c.id}"><span>${c.name}
-  <small>${c.algo}${isLive(c) ? '' : ', not open yet'}</small></span></label>`).join('');
+  <small>${c.algo}${c.paused ? ', paused' : ''}</small></span></label>`).join('');
 let coin = COINS.find(c => c.id === (location.hash.slice(1) || saved.coin)) || COINS[0];
 document.querySelector(`input[value="${coin.id}"]`).checked = true;
 $('wtx').value = saved.wtx || '';
@@ -332,15 +321,13 @@ function pickCoin() {
   if (coin.soft.includes(saved.soft)) $('soft').value = saved.soft;
   update();
 }
-const isOpen = () => isLive(coin) || PREVIEW || !!SOFT[$('soft').value].science;
 function note() {
   $('coin-note').textContent = SOFT[$('soft').value].science
     ? "Your GPU does Kessler@Home science and switches to GH0ST_B0Y LLM jobs when they arrive. To be paid GOOSE for the science, link your Kessler@Home account to your address in the GooseCoin wallet."
-    : (coin.direct
-    ? `GooseCoin blocks pay your ${coin.sym} address directly, by your share of the work.`
-    : coin.test ? `This port is merge-mined with a ${coin.name} test network. You earn WTX here, but no real ${coin.sym}, so leave the ${coin.name} address blank.`
+    : (coin.test ? `This port is merge-mined with a ${coin.name} test network. You earn WTX here, but no real ${coin.sym}, so leave the ${coin.name} address blank.`
     : `You earn WTX for your share of the work. Don't count on ${coin.sym} as well: this pool hasn't confirmed any ${coin.sym} payouts to miners yet.`)
-    + (isLive(coin) ? '' : " GooseCoin mining isn't open yet, so there is no config to save.") + (coin.extra ? ' ' + coin.extra : '');
+    + (coin.paused ? ` This lane is paused: it isn't sending out work, so a miner pointed here earns nothing until it's back.` : '')
+    + (coin.extra ? ' ' + coin.extra : '');
 }
 function mark(id, state, text) {
   $(id + '-msg').textContent = text;
@@ -359,8 +346,7 @@ function update() {
   const secret = 'This looks like a private key or seed phrase. Never enter one here. Use your public address.';
 
   let parentOk;
-  if (!parent) parentOk = coin.direct ? (mark('parent', '', `Required: ${coin.sym} is paid to this address.`), false)
-                                      : mark('parent', '', 'Optional.');
+  if (!parent) parentOk = mark('parent', '', 'Optional.');
   else if (coin.ok(parent)) parentOk = mark('parent', 'ok', coin.light ? 'The format is right. Compare it with your wallet: typos can’t be detected for this coin.' : 'Valid address.');
   else parentOk = mark('parent', 'bad', looksSecret(parent) ? secret : `Not a valid ${coin.name} address. Expected ${coin.hint}`);
 
@@ -389,13 +375,12 @@ function update() {
     : /^[A-Za-z0-9_-]{16,128}$/.test(token) ? mark('token', 'ok', 'The format is right.')
     : mark('token', 'bad', 'Not an agent token. Copy it again from your GH0ST_B0Y dashboard.');
 
-  const show = soft.science ? tokenOk && (wallet || (keyOk && folderOk)) : parentOk && wtxOk && workerOk && threadsOk && isOpen();
+  const show = soft.science ? tokenOk && (wallet || (keyOk && folderOk)) : parentOk && wtxOk && workerOk && threadsOk;
   result = !show ? null : soft.science ? soft.make({key: wallet ? '' : key, token, share: $('share').value,
     folder: wallet ? '~/.local/share/GOOSECOIN-MAIN/science' : folder, port: wallet ? 31429 : 31416})
     : soft.make({coin, user: `${parent ? parent + '+' : ''}${wtx}.${worker}`, threads: soft.threads ? +threads : 0, os: $('os').value});
   $('fname').textContent = result ? result.file : '';
-  $('code').textContent = result ? (result.secrets || []).reduce((s, x) => x ? s.replace(x, '•••••••• (hidden here, included when you copy or save)') : s, result.text)
-    : !isOpen() ? 'GooseCoin mining isn’t open yet.' : 'Fill in the form and your config appears here.';
+  $('code').textContent = result ? (result.secrets || []).reduce((s, x) => x ? s.replace(x, '•••••••• (hidden here, included when you copy or save)') : s, result.text) : 'Fill in the form and your config appears here.';
   $('copy').disabled = $('save').disabled = !result;
   $('run-box').hidden = !result;
   $('run-text').textContent = result ? result.say : '';

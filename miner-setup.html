@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miner setup — WATTxchange Pool</title>
+<meta name="description" content="Enter your payout addresses, pick your miner and save a ready-made config for merged mining WATTx (WTX).">
+<style>
+:root{color-scheme:dark;--bg:#0b0e14;--panel:#131826;--line:#232c44;--text:#e8ecf6;--dim:#9aa4bd;
+      --gold:#f5c542;--green:#3ddc84;--red:#ff8a80;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--gold)}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 64px}
+header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+h1{margin:6px 0;font-size:30px;line-height:1.15;letter-spacing:-.4px}
+h2{font-size:19px;margin:0 0 12px}
+p{margin:8px 0}
+.dim,.hint{color:var(--dim)}
+.hint{font-size:14px;margin:6px 0 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:0 0 24px}
+legend{font-weight:600;padding:0;margin-bottom:8px}
+label.f{display:block;font-weight:600;margin:0 0 6px}
+.field{margin-bottom:20px}
+input[type=text],input[type=password],input[type=number],select{width:100%;min-height:46px;padding:10px 12px;font:16px var(--mono);
+  color:var(--text);background:var(--panel);border:1px solid #3a4669;border-radius:8px}
+select{font-family:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input[aria-invalid=true]{border-color:var(--red)}
+.msg{font-size:14px;margin:6px 0 0;min-height:22px}
+.msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
+.coins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.coins label{display:block;position:relative;cursor:pointer}
+.coins input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.coins span{display:block;padding:10px 12px;border:1px solid #3a4669;border-radius:8px;background:var(--panel)}
+.coins small{display:block;color:var(--dim);font-size:13px}
+.coins input:checked+span{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.coins input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.out{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;position:sticky;top:16px}
+@media(max-width:820px){.out{position:static}}
+pre{margin:10px 0;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+button{min-height:46px;padding:10px 18px;border-radius:8px;border:1px solid var(--gold);background:var(--gold);
+  color:#14110a;font:600 16px system-ui,sans-serif;cursor:pointer}
+button.alt{background:transparent;color:var(--gold)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.note{background:#151b2b;border:1px solid #3a4669;border-radius:8px;padding:12px 14px;margin:0 0 16px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a href="https://pools.wattxchange.app/">WATTxchange Pool</a>
+  <h1>Miner setup</h1>
+  <p class="dim">Enter your payout addresses, pick your miner, then copy or save the config.
+  This page builds the file in your browser. Nothing you type is sent anywhere until you start mining.</p>
+</header>
+
+<div class="cols">
+<form id="form" autocomplete="off" onsubmit="return false">
+  <fieldset><legend>Parent coin</legend><div class="coins" id="coins"></div></fieldset>
+
+  <div class="note" id="coin-note" role="status"></div>
+
+  <div class="field" id="parent-box">
+    <label class="f" for="parent" id="parent-label"></label>
+    <input type="text" id="parent" spellcheck="false" autocapitalize="off" aria-describedby="parent-msg">
+    <p class="msg" id="parent-msg" role="status"></p>
+  </div>
+  <div class="field" id="wtx-box">
+    <label class="f" for="wtx">WATTx (WTX) payout address</label>
+    <input type="text" id="wtx" spellcheck="false" autocapitalize="off" placeholder="W…" aria-describedby="wtx-msg">
+    <p class="msg" id="wtx-msg" role="status"></p>
+  </div>
+
+  <div class="field">
+    <label class="f" for="soft">Mining software</label>
+    <select id="soft"></select>
+  </div>
+  <div class="two">
+    <div class="field" id="worker-box">
+      <label class="f" for="worker">Worker name</label>
+      <input type="text" id="worker" maxlength="32" spellcheck="false" autocapitalize="off">
+      <p class="msg" id="worker-msg" role="status"></p>
+    </div>
+    <div class="field" id="threads-box">
+      <label class="f" for="threads">CPU threads</label>
+      <input type="number" id="threads" min="1" max="1024" step="1" placeholder="Automatic">
+      <p class="msg" id="threads-msg" role="status"></p>
+    </div>
+    <div class="field" id="os-box">
+      <label class="f" for="os">System</label>
+      <select id="os"><option value="linux">Linux</option><option value="windows">Windows</option></select>
+    </div>
+  </div>
+
+  <div id="science-box">
+    <div class="field">
+      <label class="f" for="boinc">Where science runs</label>
+      <select id="boinc"><option value="own">My own BOINC</option><option value="wallet">GooseCoin wallet</option></select>
+      <p class="hint" id="boinc-hint"></p>
+    </div>
+    <div class="field" id="folder-box">
+      <label class="f" for="folder">BOINC data folder</label>
+      <input type="text" id="folder" spellcheck="false" autocapitalize="off" aria-describedby="folder-msg">
+      <p class="msg" id="folder-msg" role="status"></p>
+    </div>
+    <div class="field" id="key-box">
+      <label class="f" for="key">Kessler@Home account key</label>
+      <input type="password" id="key" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="123_…" aria-describedby="key-msg key-hint">
+      <p class="msg" id="key-msg" role="status"></p>
+      <p class="hint" id="key-hint">Find it under Account keys on <a href="https://kesslerathome.org/home.php" target="_blank" rel="noopener">your Kessler@Home account page</a>.
+      It lets this computer do science for you and can't change your account. Never enter your password here.
+      No account yet? <a href="https://kesslerathome.org/signup.php" target="_blank" rel="noopener">Sign up</a> with the invitation code on the project's homepage.</p>
+    </div>
+    <div class="field">
+      <label class="f" for="token">GH0ST_B0Y agent token</label>
+      <input type="password" id="token" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="token-msg">
+      <p class="msg" id="token-msg" role="status"></p>
+    </div>
+    <div class="field">
+      <label class="f" for="share">GPU time for science</label>
+      <select id="share"><option value="50">50% (coolest)</option><option value="70">70%</option><option value="85">85%</option><option value="100">100%</option></select>
+      <p class="hint">Lower keeps the GPU cooler. LLM jobs always get the whole GPU.</p>
+    </div>
+  </div>
+</form>
+
+<section class="out" aria-labelledby="out-title">
+  <h2 id="out-title">Your config</h2>
+  <p class="dim" id="fname"></p>
+  <pre id="code" tabindex="0"></pre>
+  <div class="btns">
+    <button type="button" id="copy">Copy</button>
+    <button type="button" id="save" class="alt">Save file</button>
+  </div>
+  <p class="msg" id="done" role="status"></p>
+  <div id="run-box"><h2>Start mining</h2><p id="run-text"></p><pre id="run"></pre></div>
+</section>
+</div>
+</div>
+
+<script>
+{
+// GooseCoin: set live to true once WATTx mainnet accepts it and the port is open.
+// Before that, /setup.html?preview shows the finished form for checking.
+const PREVIEW = new URLSearchParams(location.search).has('preview');
+const HOST = 'pools.wattxchange.app';
+const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const B32 = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+const $ = id => document.getElementById(id);
+
+// ---------------------------------------------------------------- address checks
+function sha256(bytes) {
+  const K = [], H = [], frac = x => ((x - Math.floor(x)) * 4294967296) | 0;
+  for (let n = 2; K.length < 64; n++) {
+    let prime = true;
+    for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+    if (prime) { if (H.length < 8) H.push(frac(Math.sqrt(n))); K.push(frac(Math.cbrt(n))); }
+  }
+  const len = bytes.length, m = new Uint8Array(((len + 72) >> 6) << 6);
+  m.set(bytes); m[len] = 128;
+  const v = new DataView(m.buffer); v.setUint32(m.length - 4, len * 8);
+  const r = (x, n) => (x >>> n) | (x << (32 - n)), w = new Int32Array(64);
+  for (let o = 0; o < m.length; o += 64) {
+    for (let i = 0; i < 64; i++) {
+      if (i < 16) { w[i] = v.getInt32(o + i * 4); continue; }
+      const a = w[i - 15], b = w[i - 2];
+      w[i] = w[i - 16] + (r(a, 7) ^ r(a, 18) ^ (a >>> 3)) + w[i - 7] + (r(b, 17) ^ r(b, 19) ^ (b >>> 10));
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const u = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t) | 0; d = c; c = b; b = a; a = (t + u) | 0;
+    }
+    [a, b, c, d, e, f, g, h].forEach((x, i) => { H[i] = (H[i] + x) | 0; });
+  }
+  const out = new DataView(new ArrayBuffer(32));
+  H.forEach((x, i) => out.setInt32(i * 4, x));
+  return new Uint8Array(out.buffer);
+}
+// Base58Check: the bytes before the checksum, or null.
+function base58(s) {
+  if (!s || s.length > 60) return null;
+  let n = 0n;
+  for (const c of s) { const i = B58.indexOf(c); if (i < 0) return null; n = n * 58n + BigInt(i); }
+  const b = [];
+  while (n) { b.unshift(Number(n & 255n)); n >>= 8n; }
+  for (const c of s) { if (c !== '1') break; b.unshift(0); }
+  if (b.length < 5) return null;
+  const body = new Uint8Array(b.slice(0, -4)), sum = sha256(sha256(body));
+  return b.slice(-4).every((x, i) => x === sum[i]) ? body : null;
+}
+// Bech32 / bech32m: {hrp, data (5-bit), m} or null.
+function bech32(s) {
+  if (s !== s.toLowerCase() && s !== s.toUpperCase()) return null;
+  s = s.toLowerCase();
+  const p = s.lastIndexOf('1');
+  if (p < 1 || s.length - p < 7 || s.length > 90) return null;
+  const hrp = s.slice(0, p), data = [...s.slice(p + 1)].map(c => B32.indexOf(c));
+  if (data.includes(-1)) return null;
+  const x = [...hrp].map(c => c.charCodeAt(0));
+  let k = 1;
+  for (const v of [...x.map(c => c >> 5), 0, ...x.map(c => c & 31), ...data]) {
+    const t = k >>> 25; k = ((k & 0x1ffffff) << 5) ^ v;
+    [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3].forEach((g, i) => { if ((t >> i) & 1) k ^= g; });
+  }
+  k >>>= 0;
+  return k === 1 || k === 0x2bc830a3 ? {hrp, data: data.slice(0, -6), m: k !== 1} : null;
+}
+const to8 = d => {
+  let a = 0, n = 0; const o = [];
+  for (const v of d) { a = ((a << 5) | v) & 4095; n += 5; if (n >= 8) { n -= 8; o.push((a >> n) & 255); } }
+  return n < 5 && !(a & ((1 << n) - 1)) ? o : null;
+};
+const b58 = (...prefixes) => s => {
+  const b = base58(s);
+  return !!b && prefixes.some(p => b.length === p.length + 20 && p.every((x, i) => b[i] === x));
+};
+const segwit = hrp => s => {
+  const d = bech32(s); if (!d || d.hrp !== hrp || !d.data.length) return false;
+  const ver = d.data[0], prog = to8(d.data.slice(1));
+  return !!prog && ver <= 16 && prog.length >= 2 && prog.length <= 40 && d.m === ver > 0 &&
+    (ver > 0 || prog.length === 20 || prog.length === 32);
+};
+const reserved = b => b.slice(0, 31).every(x => x === 0);
+const any = (...f) => s => f.some(g => g(s));
+const isWtx = any(b58([73], [75]), segwit('wx'));
+const looksSecret = s => {
+  const b = base58(s);
+  return (!!b && (b.length === 33 || (b.length === 34 && b[33] === 1)) && b[0] >= 128) || /^(0x)?[0-9a-f]{64}$/i.test(s) || /\s/.test(s);
+};
+
+// ---------------------------------------------------------------- coins and miners
+const COINS = [
+  {id: 'monero', name: 'Monero', sym: 'XMR', algo: 'RandomX', port: 3333, hint: '4… or 8…', soft: ['xmrig'], light: true,
+   ok: s => /^4[1-9A-HJ-NP-Za-km-z]{94}$|^8[1-9A-HJ-NP-Za-km-z]{94}$|^4[1-9A-HJ-NP-Za-km-z]{105}$/.test(s)},
+  {id: 'goosecoin', name: 'GooseCoin', sym: 'GOOSE', algo: 'RandomX', port: 3340, hint: 'goose1…', soft: ['science', 'goose'],
+   direct: true, live: false,
+   ok: s => {
+     if (/^[0-9a-f]{64}$/i.test(s)) return !/^0{62}/.test(s);
+     const d = bech32(s), b = d && d.hrp === 'goose' && d.m && to8(d.data);
+     return !!b && b.length === 32 && !reserved(b);
+   }},
+  {id: 'bitnet', name: 'Bitnet', sym: 'BITN', algo: 'SHA-256d', cpu: 'sha256d', port: 3334, hint: 'B… or bit1…', soft: ['fields', 'cpuminer'],
+   ok: any(b58([25], [22]), segwit('bit'))},
+  {id: 'litecoin', test: true, name: 'Litecoin', sym: 'LTC', algo: 'Scrypt', cpu: 'scrypt', port: 3335, hint: 'L…, M… or ltc1…', soft: ['fields', 'cpuminer'],
+   ok: any(b58([48], [50], [5]), segwit('ltc'))},
+  {id: 'altcoinchain', name: 'Altcoinchain', sym: 'ALT', algo: 'Ethash', port: 3336, hint: '0x…', soft: ['lol', 'ethminer'], light: true,
+   lol: ['--algo ETHASH', '--ethstratum ETHPROXY'], ok: s => /^0x[0-9a-f]{40}$/i.test(s)},
+  {id: 'bitcoinz', name: 'BitcoinZ', sym: 'BTCZ', algo: 'Equihash 144,5', port: 3337, hint: 't1… or t3…', soft: ['lol'],
+   lol: ['--algo EQUI144_5', '--pers BitcoinZ'], ok: b58([28, 184], [28, 189])},
+  {id: 'dash', test: true, name: 'Dash', sym: 'DASH', algo: 'X11', cpu: 'x11', port: 3338, hint: 'X…', soft: ['fields', 'cpuminer'], ok: b58([76], [16])},
+  {id: 'kaspa', test: true, name: 'Kaspa', sym: 'KAS', algo: 'kHeavyHash', port: 3339, hint: 'kaspa:q…', soft: ['fields'], light: true,
+   extra: "Kaspa's own stratum protocol isn't supported on this port. Your miner must speak Bitcoin stratum, which most Kaspa ASICs don't.",
+   ok: s => /^kaspa:[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{61,63}$/.test(s)},
+];
+const json = o => JSON.stringify(o, null, 4) + '\n';
+// A start script: one command, for Linux or Windows. Every value in it has been checked, so none needs escaping.
+const script = (c, name, exe, args) => {
+  const win = c.os === 'windows';
+  const text = win ? ['@echo off', 'cd /d "%~dp0"', exe + '.exe ' + args.join(' '), 'pause', ''].join('\r\n')
+                   : ['#!/bin/sh', 'cd "$(dirname "$0")"', './' + exe + ' \\', '    ' + args.join(' \\\n    '), ''].join('\n');
+  return {file: name + (win ? '.bat' : '.sh'), text,
+          say: `Put this file in the same folder as ${exe}, then ${win ? 'double-click it.' : 'run:'}`,
+          run: win ? '' : `sh ${name}.sh`};
+};
+const SOFT = {
+  xmrig: {name: 'XMRig (CPU)', threads: true, make: c => ({
+    file: 'config.json',
+    text: json({autosave: true, cpu: c.threads ? {enabled: true, rx: Array(c.threads).fill(-1)} : {enabled: true},
+      pools: [{coin: 'monero', url: `${HOST}:${c.coin.port}`, user: c.user, pass: 'x', keepalive: true, tls: false}]}),
+    say: "Put config.json in XMRig's folder, replacing the one there, then start XMRig:", run: 'xmrig --config=config.json'})},
+  cpuminer: {name: 'cpuminer (CPU)', threads: true, make: c => ({
+    file: `wattx-${c.coin.id}.json`,
+    text: json({url: `stratum+tcp://${HOST}:${c.coin.port}`, user: c.user, pass: 'x', algo: c.coin.cpu,
+      ...(c.threads ? {threads: c.threads} : {})}),
+    say: "Put this file in cpuminer's folder, then run:", run: `cpuminer -c wattx-${c.coin.id}.json`})},
+  lol: {name: 'lolMiner (GPU)', os: true, make: c => script(c, `wattx-${c.coin.id}`, 'lolMiner',
+    [...c.coin.lol, `--pool ${HOST}:${c.coin.port}`, `--user ${c.user}`, '--pass x'])},
+  ethminer: {name: 'ethminer (GPU)', os: true, make: c => script(c, `wattx-${c.coin.id}`, 'ethminer',
+    // % is doubled in a Windows batch file
+    [`-P stratum1+tcp://${c.user.replace('+', c.os === 'windows' ? '%%2B' : '%2B')}@${HOST}:${c.coin.port}`])},
+  goose: {name: 'goose_miner (CPU, Linux)', threads: true, make: c => script({...c, os: 'linux'}, 'wattx-goosecoin', 'goose_miner',
+    [HOST, String(c.coin.port), c.user, ...(c.threads ? [String(c.threads)] : [])])},
+  science: {name: 'GPU: science and LLM jobs (Linux)', science: true, make: c => ({
+    file: 'goosecoin-gpu.sh',
+    text: ['#!/bin/sh', '# This file holds your private keys. Do not share it.', 'cd "$(dirname "$0")" || exit 1',
+      'grep -q KESSLER_KEY ghostboy-agent.py 2>/dev/null || curl -fsSO https://wattxchange.app/ghostboy-agent.py || exit 1',
+      ...(c.key ? [`export KESSLER_KEY=${c.key}`] : []), `export GHOSTBOY_TOKEN=${c.token}`,
+      'exec python3 ghostboy-agent.py \\', `    --science ${c.folder} \\`, `    --science-port ${c.port} \\`, `    --science-share ${c.share}`, ''].join('\n'),
+    secrets: [c.key, c.token],
+    say: `${c.key ? 'Make sure BOINC is running' : 'Open the GooseCoin wallet, sign in to Kessler@Home there and turn GPU science on'}. Then run this in your downloads folder:`,
+    run: 'sh goosecoin-gpu.sh'})},
+  fields: {name: 'ASIC or other miner (pool settings)', make: c => ({
+    file: `wattx-${c.coin.id}.txt`,
+    text: `URL:      stratum+tcp://${HOST}:${c.coin.port}\nUser:     ${c.user}\nPassword: x\n`,
+    say: "Enter these three values on your miner's pool settings page.", run: ''})},
+};
+
+// ---------------------------------------------------------------- the form
+const KEY = 'wattx-setup';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* no storage: nothing is remembered */ }
+const parents = saved.parents && typeof saved.parents === 'object' ? saved.parents : {};
+const isLive = c => c.live !== false;
+
+$('coins').innerHTML = COINS.map(c => `<label><input type="radio" name="coin" value="${c.id}"><span>${c.name}
+  <small>${c.algo}${isLive(c) ? '' : ', not open yet'}</small></span></label>`).join('');
+let coin = COINS.find(c => c.id === (location.hash.slice(1) || saved.coin)) || COINS[0];
+document.querySelector(`input[value="${coin.id}"]`).checked = true;
+$('wtx').value = saved.wtx || '';
+$('worker').value = saved.worker || 'rig1';
+$('threads').value = saved.threads || '';
+$('boinc').value = saved.boinc === 'wallet' ? 'wallet' : 'own';
+$('folder').value = saved.folder || '/var/lib/boinc-client';
+$('share').value = ['50', '70', '85', '100'].includes(saved.share) ? saved.share : '70';
+$('os').value = saved.os || (/Win/.test(navigator.userAgent) ? 'windows' : 'linux');
+let result = null;
+
+function pickCoin() {
+  $('parent-label').textContent = `${coin.name} (${coin.sym}) payout address`;
+  $('parent').placeholder = coin.hint;
+  $('parent').value = parents[coin.id] || '';
+  $('soft').innerHTML = coin.soft.map(s => `<option value="${s}">${SOFT[s].name}</option>`).join('');
+  if (coin.soft.includes(saved.soft)) $('soft').value = saved.soft;
+  update();
+}
+const isOpen = () => isLive(coin) || PREVIEW || !!SOFT[$('soft').value].science;
+function note() {
+  $('coin-note').textContent = SOFT[$('soft').value].science
+    ? "Your GPU does Kessler@Home science and switches to GH0ST_B0Y LLM jobs when they arrive. To be paid GOOSE for the science, link your Kessler@Home account to your address in the GooseCoin wallet."
+    : (coin.direct
+    ? `GooseCoin blocks pay your ${coin.sym} address directly, by your share of the work.`
+    : coin.test ? `This port is merge-mined with a ${coin.name} test network. You earn WTX here, but no real ${coin.sym}, so leave the ${coin.name} address blank.`
+    : `You earn WTX for your share of the work. Don't count on ${coin.sym} as well: this pool hasn't confirmed any ${coin.sym} payouts to miners yet.`)
+    + (isLive(coin) ? '' : " GooseCoin mining isn't open yet, so there is no config to save.") + (coin.extra ? ' ' + coin.extra : '');
+}
+function mark(id, state, text) {
+  $(id + '-msg').textContent = text;
+  $(id + '-msg').className = 'msg ' + state;
+  if (state === 'bad') $(id).setAttribute('aria-invalid', 'true'); else $(id).removeAttribute('aria-invalid');
+  return state !== 'bad';
+}
+function update() {
+  const parent = $('parent').value.trim(), wtx = $('wtx').value.trim(), worker = $('worker').value.trim();
+  const soft = SOFT[$('soft').value], threads = $('threads').value.trim();
+  $('threads-box').hidden = !soft.threads;
+  $('os-box').hidden = !soft.os;
+  $('science-box').hidden = !soft.science;
+  $('parent-box').hidden = $('wtx-box').hidden = $('worker-box').hidden = !!soft.science;
+  note();
+  const secret = 'This looks like a private key or seed phrase. Never enter one here. Use your public address.';
+
+  let parentOk;
+  if (!parent) parentOk = coin.direct ? (mark('parent', '', `Required: ${coin.sym} is paid to this address.`), false)
+                                      : mark('parent', '', 'Optional.');
+  else if (coin.ok(parent)) parentOk = mark('parent', 'ok', coin.light ? 'The format is right. Compare it with your wallet: typos can’t be detected for this coin.' : 'Valid address.');
+  else parentOk = mark('parent', 'bad', looksSecret(parent) ? secret : `Not a valid ${coin.name} address. Expected ${coin.hint}`);
+
+  let wtxOk = false;
+  if (!wtx) mark('wtx', '', 'Required: your WTX is paid to this address.');
+  else if (isWtx(wtx)) wtxOk = mark('wtx', 'ok', 'Valid address.');
+  else mark('wtx', 'bad', looksSecret(wtx) ? secret : 'Not a valid WATTx address. Check for a missing or mistyped character.');
+
+  const workerOk = /^[A-Za-z0-9_-]{1,32}$/.test(worker) ? mark('worker', '', '')
+    : mark('worker', 'bad', 'Use 1 to 32 letters, digits, - or _.');
+  const threadsOk = !soft.threads || (!threads && !$('threads').validity.badInput) || (/^\d{1,4}$/.test(threads) && +threads >= 1 && +threads <= 1024)
+    ? mark('threads', '', '') : mark('threads', 'bad', 'Use a whole number from 1 to 1024.');
+
+  // Science fields. The key and the token are secrets: they go into the file and are never remembered.
+  const wallet = $('boinc').value === 'wallet', key = $('key').value.trim(), token = $('token').value.trim(), folder = $('folder').value.trim();
+  $('folder-box').hidden = $('key-box').hidden = wallet;
+  $('boinc-hint').textContent = wallet ? "Sign in to Kessler@Home inside the wallet; no key is needed here."
+    : 'BOINC must be installed and running on this computer.';
+  const folderOk = /^(~|\/)[A-Za-z0-9._\/-]*$/.test(folder) ? mark('folder', '', '')
+    : mark('folder', 'bad', 'Use a full path like /var/lib/boinc-client, without spaces.');
+  const keyOk = !key ? (mark('key', '', 'Required: this signs your computer in to Kessler@Home.'), false)
+    : /^\d{1,12}_[0-9a-f]{32}$/.test(key) ? mark('key', 'ok', `The format is right. Your Kessler user ID is ${key.split('_')[0]}: enter that number when the GooseCoin wallet asks for it.`)
+    : mark('key', 'bad', /^[0-9a-f]{32}$/i.test(key) ? 'This key gives full control of your account. Use the one with a number and _ in front.'
+      : 'Not an account key. Expected a number, _ and 32 letters and digits.');
+  const tokenOk = !token ? (mark('token', '', 'Required: shown on your GH0ST_B0Y dashboard.'), false)
+    : /^[A-Za-z0-9_-]{16,128}$/.test(token) ? mark('token', 'ok', 'The format is right.')
+    : mark('token', 'bad', 'Not an agent token. Copy it again from your GH0ST_B0Y dashboard.');
+
+  const show = soft.science ? tokenOk && (wallet || (keyOk && folderOk)) : parentOk && wtxOk && workerOk && threadsOk && isOpen();
+  result = !show ? null : soft.science ? soft.make({key: wallet ? '' : key, token, share: $('share').value,
+    folder: wallet ? '~/.local/share/GOOSECOIN-MAIN/science' : folder, port: wallet ? 31429 : 31416})
+    : soft.make({coin, user: `${parent ? parent + '+' : ''}${wtx}.${worker}`, threads: soft.threads ? +threads : 0, os: $('os').value});
+  $('fname').textContent = result ? result.file : '';
+  $('code').textContent = result ? (result.secrets || []).reduce((s, x) => x ? s.replace(x, '•••••••• (hidden here, included when you copy or save)') : s, result.text)
+    : !isOpen() ? 'GooseCoin mining isn’t open yet.' : 'Fill in the form and your config appears here.';
+  $('copy').disabled = $('save').disabled = !result;
+  $('run-box').hidden = !result;
+  $('run-text').textContent = result ? result.say : '';
+  $('run').textContent = result ? result.run : '';
+  $('run').hidden = !result?.run;
+  $('done').textContent = '';
+
+  // Remember valid entries only, so that a pasted key is never stored.
+  if (!parent || coin.ok(parent)) parents[coin.id] = parent;
+  try {
+    localStorage.setItem(KEY, JSON.stringify({coin: coin.id, parents, wtx: wtxOk ? wtx : '', worker: workerOk ? worker : '',
+      threads: threadsOk ? threads : '', soft: $('soft').value, os: $('os').value, boinc: $('boinc').value, folder: folderOk ? folder : '', share: $('share').value}));
+  } catch { /* no storage */ }
+}
+function say(text, bad) { $('done').textContent = text; $('done').className = 'msg ' + (bad ? 'bad' : 'ok'); }
+
+$('coins').addEventListener('change', e => { coin = COINS.find(c => c.id === e.target.value); pickCoin(); });
+$('form').addEventListener('input', e => { if (e.target.name !== 'coin') update(); });
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(result.text); say('Copied.'); }
+  catch {
+    if (result.secrets) { say('Your browser blocked copying. Use Save file instead.', true); return; }
+    getSelection().selectAllChildren($('code'));
+    say('Your browser blocked copying. The config is selected: press Ctrl+C.', true);
+  }
+});
+$('save').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([result.text], {type: 'application/octet-stream'}));
+  a.download = result.file;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  say(`Saved as ${result.file} in your downloads folder.${result.secrets ? ' It holds your keys, so keep it private.' : ''}`);
+});
+pickCoin();
+}
+</script>
+</body>
+</html>

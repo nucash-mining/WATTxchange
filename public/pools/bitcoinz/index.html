@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BitcoinZ mining pool | WATTxchange</title>
+<meta name="description" content="Mine BitcoinZ and WATTx with one GPU.">
+<link rel="icon" href="/WATT%20logo.png">
+<link rel="stylesheet" href="/pools/pool.css">
+</head>
+<body style="--c:#f7b84b">
+<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/miner-setup.html">Miner setup</a></div></nav>
+<main class="wrap">
+<header class="top"><img src="/pools/logos/btcz.png" alt="" width="72" height="72"><div><h1>BitcoinZ pool</h1><p class="lead">Mine BitcoinZ and WATTx with one GPU.</p></div></header>
+<dl class="facts">
+<div><dt>Status</dt><dd><span class="pill open">Open</span></dd></div>
+<div><dt>Algorithm</dt><dd>Equihash 144,5</dd></div>
+<div><dt>Hardware</dt><dd>GPU</dd></div>
+<div><dt>Port</dt><dd>3337</dd></div>
+</dl>
+<div class="body"><section>
+<h2>Connect</h2>
+<p>Replace the two addresses with your own. The <a href="/miner-setup.html#bitcoinz">setup form</a> can check them and save the file for you.</p>
+<figure class="code"><figcaption>lolMiner<button type="button" data-copy>Copy</button></figcaption><pre>lolMiner --algo EQUI144_5 --pers BitcoinZ \
+  --pool pools.wattxchange.app:3337 \
+  --user BTCZ_ADDRESS+WTX_ADDRESS.rig1 --pass x</pre></figure>
+<h2>How you’re paid</h2>
+<p>Your share of each WTX block goes straight to your WATTx address, in proportion to the work you did. There’s no balance to withdraw and no minimum. The pool fee is 1%.</p>
+<p>Your BTCZ address is for your share of any BitcoinZ block the pool finds. It hasn’t found one since it last started in November, so count on WTX only for now.</p>
+<h2>Good to know</h2><ul class="notes"><li>Miners get 2,500 BTCZ of each BitcoinZ block. The network’s own funds take the rest.</li><li>Connected but no work arriving? Some routers and internet providers block mining messages. Try another connection.</li></ul>
+
+</section>
+<aside><h2>Other pools</h2><ul class="coins"><li><a href="/pools/monero/"><img src="/pools/logos/xmr.png" alt="" width="28" height="28"><span>Monero<small>RandomX</small></span></a></li><li><a href="/pools/goosecoin/"><img src="/pools/logos/goose.png" alt="" width="28" height="28"><span>GooseCoin<small>Kessler@Home</small></span></a></li><li><a href="/pools/bitnet/"><img src="/pools/logos/bitn.png" alt="" width="28" height="28"><span>Bitnet<small>SHA-256d</small></span></a></li><li><a href="/pools/altcoinchain/"><img src="/pools/logos/alt.png" alt="" width="28" height="28"><span>Altcoinchain<small>Ethash</small></span></a></li><li><a href="/pools/litecoin/"><img src="/pools/logos/ltc.png" alt="" width="28" height="28"><span>Litecoin<small>Scrypt</small></span></a></li><li><a href="/pools/dash/"><img src="/pools/logos/dash.png" alt="" width="28" height="28"><span>Dash<small>X11</small></span></a></li><li><a href="/pools/kaspa/"><img src="/pools/logos/kas.png" alt="" width="28" height="28"><span>Kaspa<small>kHeavyHash</small></span></a></li><li><a href="/pools/hth/"><img src="/pools/logos/hth.png" alt="" width="28" height="28"><span>HelpTheHomeless<small>X25X</small></span></a></li><li><a href="/pools/flopcoin/"><img src="/pools/logos/flop.png" alt="" width="28" height="28"><span>Flopcoin<small>Scrypt</small></span></a></li><li><a href="/pools/ixcoin/"><img src="/pools/logos/ixc.png" alt="" width="28" height="28"><span>iXcoin<small>SHA-256d</small></span></a></li></ul></aside></div>
+</main>
+<footer><div class="wrap">WATTxchange Pools. Lane status was last checked on December 23, 2026. <a href="https://explorers.wattxchange.app">Block explorers</a></div></footer>
+<script src="/pools/pool.js"></script>
+</body>
+</html>

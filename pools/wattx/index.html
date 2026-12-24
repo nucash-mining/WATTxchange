@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WATTx (WTX) mining pool | WATTxchange</title>
+<meta name="description" content="Mine WATTx on seven algorithms, alone or merged with another coin.">
+<link rel="icon" href="/WATT%20logo.png">
+<link rel="stylesheet" href="/pools/pool.css">
+</head>
+<body style="--c:#f5c542">
+<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/miner-setup.html">Miner setup</a></div></nav>
+<main class="wrap">
+<header class="top"><img src="/pools/logos/wtx.png" alt="" width="72" height="72"><div><h1>WATTx pool</h1><p class="lead">Seven algorithms, so most mining hardware can earn WTX.</p></div></header>
+<dl class="facts" data-api="https://wtx-exp.wattxchange.app/api/status" data-only="height"><div><dt>Block reward</dt><dd>50 WTX</dd></div><div><dt>Pool fee</dt><dd>1%</dd></div><div><dt>Lanes open</dt><dd>5 of 7</dd></div></dl>
+<h2>Lanes</h2>
+<div class="board">
+<div class="row head" aria-hidden="true"><span>Algorithm</span><span>Mined with</span><span>Hardware</span><span>Port</span><span>Status</span></div>
+<a class="row" href="/pools/randomx/" style="--c:#ff8a3d"><span class="algo">RandomX</span><span class="with"><img src="/pools/logos/xmr.png" alt="" width="28" height="28">Monero</span><span>CPU, and GPU for LLM and science</span><span class="num">3333</span><span><span class="pill open">Open</span></span></a>
+<a class="row" href="/pools/bitnet/" style="--c:#59c3ff"><span class="algo">SHA-256d</span><span class="with"><img src="/pools/logos/bitn.png" alt="" width="28" height="28">Bitnet</span><span>ASIC</span><span class="num">3334</span><span><span class="pill open">Open</span></span></a>
+<a class="row" href="/pools/litecoin/" style="--c:#a9bfe0"><span class="algo">Scrypt</span><span class="with"><img src="/pools/logos/ltc.png" alt="" width="28" height="28">Litecoin <small>test network</small></span><span>ASIC</span><span class="num">3335</span><span><span class="pill paused">Paused</span></span></a>
+<a class="row" href="/pools/altcoinchain/" style="--c:#a78bfa"><span class="algo">Ethash</span><span class="with"><img src="/pools/logos/alt.png" alt="" width="28" height="28">Altcoinchain</span><span>GPU</span><span class="num">3336</span><span><span class="pill open">Open</span></span></a>
+<a class="row" href="/pools/bitcoinz/" style="--c:#f7b84b"><span class="algo">Equihash 144,5</span><span class="with"><img src="/pools/logos/btcz.png" alt="" width="28" height="28">BitcoinZ</span><span>GPU</span><span class="num">3337</span><span><span class="pill open">Open</span></span></a>
+<a class="row" href="/pools/dash/" style="--c:#4db0f5"><span class="algo">X11</span><span class="with"><img src="/pools/logos/dash.png" alt="" width="28" height="28">Dash <small>test network</small></span><span>ASIC</span><span class="num">3338</span><span><span class="pill paused">Paused</span></span></a>
+<a class="row" href="/pools/kaspa/" style="--c:#6fd6c3"><span class="algo">kHeavyHash</span><span class="with"><img src="/pools/logos/kas.png" alt="" width="28" height="28">Kaspa <small>test network</small></span><span>ASIC</span><span class="num">3339</span><span><span class="pill open">Open</span></span></a>
+</div>
+<div class="body"><section>
+<h2>Your login</h2>
+<p>Your username carries both payout addresses. To mine WATTx alone, use only your WATTx address.</p>
+<figure class="code"><figcaption>Username<button type="button" data-copy>Copy</button></figcaption><pre>PARENT_COIN_ADDRESS+WTX_ADDRESS.rig1</pre></figure>
+<p>The pool refuses a login without a valid WATTx address, so a typo can’t send your WTX to someone else.</p>
+<h2>How you’re paid</h2>
+<p>Each WTX block pays the connected miners directly, in proportion to the work they did. There’s no balance to withdraw and no minimum.</p>
+</section><aside><h2>Other pools</h2><ul class="coins"><li><a href="/pools/monero/"><img src="/pools/logos/xmr.png" alt="" width="28" height="28"><span>Monero<small>RandomX</small></span></a></li><li><a href="/pools/goosecoin/"><img src="/pools/logos/goose.png" alt="" width="28" height="28"><span>GooseCoin<small>Kessler@Home</small></span></a></li><li><a href="/pools/bitnet/"><img src="/pools/logos/bitn.png" alt="" width="28" height="28"><span>Bitnet<small>SHA-256d</small></span></a></li><li><a href="/pools/bitcoinz/"><img src="/pools/logos/btcz.png" alt="" width="28" height="28"><span>BitcoinZ<small>Equihash 144,5</small></span></a></li><li><a href="/pools/altcoinchain/"><img src="/pools/logos/alt.png" alt="" width="28" height="28"><span>Altcoinchain<small>Ethash</small></span></a></li><li><a href="/pools/litecoin/"><img src="/pools/logos/ltc.png" alt="" width="28" height="28"><span>Litecoin<small>Scrypt</small></span></a></li><li><a href="/pools/dash/"><img src="/pools/logos/dash.png" alt="" width="28" height="28"><span>Dash<small>X11</small></span></a></li><li><a href="/pools/kaspa/"><img src="/pools/logos/kas.png" alt="" width="28" height="28"><span>Kaspa<small>kHeavyHash</small></span></a></li><li><a href="/pools/hth/"><img src="/pools/logos/hth.png" alt="" width="28" height="28"><span>HelpTheHomeless<small>X25X</small></span></a></li><li><a href="/pools/flopcoin/"><img src="/pools/logos/flop.png" alt="" width="28" height="28"><span>Flopcoin<small>Scrypt</small></span></a></li><li><a href="/pools/ixcoin/"><img src="/pools/logos/ixc.png" alt="" width="28" height="28"><span>iXcoin<small>SHA-256d</small></span></a></li></ul></aside></div>
+</main>
+<footer><div class="wrap">WATTxchange Pools. Lane status was last checked on December 23, 2026. <a href="https://explorers.wattxchange.app">Block explorers</a></div></footer>
+<script src="/pools/pool.js"></script>
+</body>
+</html>

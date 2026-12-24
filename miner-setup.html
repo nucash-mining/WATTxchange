@@ -240,16 +240,10 @@ const COINS = [
   {id: 'goosecoin', name: 'GooseCoin', sym: 'GOOSE', algo: 'GPU science', hint: '', soft: ['science'], ok: () => false},
   {id: 'bitnet', name: 'Bitnet', sym: 'BITN', algo: 'SHA-256d', cpu: 'sha256d', port: 3334, hint: 'B… or bit1…', soft: ['fields', 'cpuminer'],
    ok: any(b58([25], [22]), segwit('bit'))},
-  {id: 'litecoin', paused: true, test: true, name: 'Litecoin', sym: 'LTC', algo: 'Scrypt', cpu: 'scrypt', port: 3335, hint: 'L…, M… or ltc1…', soft: ['fields', 'cpuminer'],
-   ok: any(b58([48], [50], [5]), segwit('ltc'))},
   {id: 'altcoinchain', name: 'Altcoinchain', sym: 'ALT', algo: 'Ethash', port: 3336, hint: '0x…', soft: ['lol', 'ethminer'], light: true,
    lol: ['--algo ETHASH', '--ethstratum ETHPROXY'], ok: s => /^0x[0-9a-f]{40}$/i.test(s)},
   {id: 'bitcoinz', name: 'BitcoinZ', sym: 'BTCZ', algo: 'Equihash 144,5', port: 3337, hint: 't1… or t3…', soft: ['lol'],
    lol: ['--algo EQUI144_5', '--pers BitcoinZ'], ok: b58([28, 184], [28, 189])},
-  {id: 'dash', paused: true, test: true, name: 'Dash', sym: 'DASH', algo: 'X11', cpu: 'x11', port: 3338, hint: 'X…', soft: ['fields', 'cpuminer'], ok: b58([76], [16])},
-  {id: 'kaspa', test: true, name: 'Kaspa', sym: 'KAS', algo: 'kHeavyHash', port: 3339, hint: 'kaspa:q…', soft: ['fields'], light: true,
-   extra: "Kaspa's own stratum protocol isn't supported on this port. Your miner must speak Bitcoin stratum, which most Kaspa ASICs don't.",
-   ok: s => /^kaspa:[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{61,63}$/.test(s)},
 ];
 const json = o => JSON.stringify(o, null, 4) + '\n';
 // A start script: one command, for Linux or Windows. Every value in it has been checked, so none needs escaping.
@@ -341,8 +335,7 @@ function pickCoin() {
 function note() {
   $('coin-note').textContent = SOFT[$('soft').value].science
     ? "Your GPU does Kessler@Home science whenever it isn't running the LLM, for you in Ollama or for other users on the GH0ST_B0Y network. To be paid GOOSE for the science, link your Kessler@Home account to your address in the GooseCoin wallet."
-    : (coin.test ? `This port is merge-mined with a ${coin.name} test network. You earn WTX here, but no real ${coin.sym}, so leave the ${coin.name} address blank.`
-    : `You earn WTX for your share of the work. Don't count on ${coin.sym} as well: this pool hasn't confirmed any ${coin.sym} payouts to miners yet.`)
+    : (`You earn WTX for your share of the work. Don't count on ${coin.sym} as well: this pool hasn't confirmed any ${coin.sym} payouts to miners yet.`)
     + (coin.paused ? ` This lane is paused: it isn't sending out work, so a miner pointed here earns nothing until it's back.` : '')
     + (coin.extra ? ' ' + coin.extra : '');
 }

@@ -100,6 +100,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
   </div>
 
   <div id="science-box">
+    <p class="note" id="win-need">Windows needs two free programs first: <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a>
+      and <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama</a>.</p>
     <div class="field">
       <label class="f" for="boinc">Where science runs</label>
       <select id="boinc"><option value="own">My own BOINC</option><option value="wallet">GooseCoin wallet</option></select>
@@ -123,7 +125,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <input type="password" id="token" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="token-msg">
       <p class="msg" id="token-msg" role="status"></p>
     </div>
-    <div class="field">
+    <div class="field" id="share-box">
       <label class="f" for="share">GPU time for science</label>
       <select id="share"><option value="50">50% (coolest)</option><option value="70">70%</option><option value="85">85%</option><option value="100">100%</option></select>
       <p class="hint">Lower keeps the GPU cooler. LLM jobs always get the whole GPU.</p>
@@ -263,23 +265,39 @@ const script = (c, name, exe, args) => {
           say: `Put this file in the same folder as ${exe}, then ${win ? 'double-click it.' : 'run:'}`,
           run: win ? '' : `sh ${name}.sh`};
 };
+const PYTEST = '"import sys; sys.exit(sys.version_info < (3, 8))"';
 const SOFT = {
-  xmrig: {name: 'XMRig (CPU)', threads: true, make: c => ({
+  xmrig: {name: 'XMRig (CPU)', os: true, threads: true, make: c => ({
     file: 'config.json',
     text: json({autosave: true, cpu: c.threads ? {enabled: true, rx: Array(c.threads).fill(-1)} : {enabled: true},
       pools: [{coin: 'monero', url: `${HOST}:${c.coin.port}`, user: c.user, pass: 'x', keepalive: true, tls: false}]}),
-    say: "Put config.json in XMRig's folder, replacing the one there, then start XMRig:", run: 'xmrig --config=config.json'})},
-  cpuminer: {name: 'cpuminer (CPU)', threads: true, make: c => ({
+    say: `Put config.json in XMRig's folder, replacing the one there, then ${c.os === 'windows' ? 'double-click xmrig.exe.' : 'run:'}`,
+    run: c.os === 'windows' ? '' : './xmrig --config=config.json'})},
+  cpuminer: {name: 'cpuminer (CPU)', os: true, threads: true, make: c => ({
     file: `wattx-${c.coin.id}.json`,
     text: json({url: `stratum+tcp://${HOST}:${c.coin.port}`, user: c.user, pass: 'x', algo: c.coin.cpu,
       ...(c.threads ? {threads: c.threads} : {})}),
-    say: "Put this file in cpuminer's folder, then run:", run: `cpuminer -c wattx-${c.coin.id}.json`})},
+    say: `Put this file in cpuminer's folder, then run this there${c.os === 'windows' ? ' in Command Prompt' : ''}:`,
+    run: `${c.os === 'windows' ? '' : './'}cpuminer -c wattx-${c.coin.id}.json`})},
   lol: {name: 'lolMiner (GPU)', os: true, make: c => script(c, `wattx-${c.coin.id}`, 'lolMiner',
     [...c.coin.lol, `--pool ${HOST}:${c.coin.port}`, `--user ${c.user}`, '--pass x'])},
   ethminer: {name: 'ethminer (GPU)', os: true, make: c => script(c, `wattx-${c.coin.id}`, 'ethminer',
     // % is doubled in a Windows batch file
     [`-P stratum1+tcp://${c.user.replace('+', c.os === 'windows' ? '%%2B' : '%2B')}@${HOST}:${c.coin.port}`])},
-  science: {name: 'GPU: science and LLM jobs (Linux)', science: true, make: c => ({
+  science: {name: 'GPU: science and LLM jobs', science: true, os: true, make: c => c.os === 'windows' ? {
+    file: 'goosecoin-gpu.bat',
+    text: ['@echo off', 'rem This file holds your private keys. Do not share it.', 'cd /d "%~dp0"', 'set "PYTHONUTF8=1"',
+      'set "PY=py -3"', `%PY% -c ${PYTEST} 2>nul`, 'if not errorlevel 1 goto python',
+      'set "PY=python"', `%PY% -c ${PYTEST}`, 'if errorlevel 1 goto nopython', ':python',
+      'findstr /c:"LIMITER_WINDOWS" ghostboy-agent.py >nul 2>nul', 'if not errorlevel 1 goto start',
+      'curl.exe -fsSo ghostboy-agent.py https://wattxchange.app/ghostboy-agent.py', 'if errorlevel 1 goto nodownload', ':start',
+      ...(c.key ? [`set "KESSLER_KEY=${c.key}"`] : []), `set "GHOSTBOY_TOKEN=${c.token}"`,
+      `%PY% ghostboy-agent.py --ollama-url http://127.0.0.1:11434 --science "${c.folder}" --science-port ${c.port}${c.key ? ` --science-share ${c.share}` : ''}`,
+      'goto end', ':nopython', 'echo Python 3.8 or newer is missing. Install it from https://www.python.org/downloads/ and run this file again.', 'goto end',
+      ':nodownload', 'echo Could not download ghostboy-agent.py. Check your internet connection and run this file again.', ':end', 'pause', ''].join('\r\n'),
+    secrets: [c.key, c.token],
+    say: `Install Python and Ollama first (links above). ${c.key ? 'Make sure BOINC is running' : 'Open the GooseCoin wallet, sign in to Kessler@Home there and turn GPU science on'}. Then double-click goosecoin-gpu.bat. If Windows warns about an unknown file, choose More info, then Run anyway.`,
+    run: ''} : ({
     file: 'goosecoin-gpu.sh',
     text: ['#!/bin/sh', '# This file holds your private keys. Do not share it.', 'cd "$(dirname "$0")" || exit 1',
       'grep -q KESSLER_KEY ghostboy-agent.py 2>/dev/null || curl -fsSO https://wattxchange.app/ghostboy-agent.py || exit 1',
@@ -308,9 +326,10 @@ $('wtx').value = saved.wtx || '';
 $('worker').value = saved.worker || 'rig1';
 $('threads').value = saved.threads || '';
 $('boinc').value = saved.boinc === 'wallet' ? 'wallet' : 'own';
-$('folder').value = saved.folder || '/var/lib/boinc-client';
 $('share').value = ['50', '70', '85', '100'].includes(saved.share) ? saved.share : '70';
 $('os').value = saved.os || (/Win/.test(navigator.userAgent) ? 'windows' : 'linux');
+const FOLDER = {linux: '/var/lib/boinc-client', windows: 'C:\\ProgramData\\BOINC'};
+$('folder').value = saved.folder && /^[A-Z]:/i.test(saved.folder) === ($('os').value === 'windows') ? saved.folder : FOLDER[$('os').value];
 let result = null;
 
 function pickCoin() {
@@ -361,12 +380,15 @@ function update() {
     ? mark('threads', '', '') : mark('threads', 'bad', 'Use a whole number from 1 to 1024.');
 
   // Science fields. The key and the token are secrets: they go into the file and are never remembered.
-  const wallet = $('boinc').value === 'wallet', key = $('key').value.trim(), token = $('token').value.trim(), folder = $('folder').value.trim();
+  const wallet = $('boinc').value === 'wallet', key = $('key').value.trim(), token = $('token').value.trim(), win = $('os').value === 'windows';
+  const folder = win ? $('folder').value.trim().replace(/\\+$/, '') : $('folder').value.trim();
   $('folder-box').hidden = $('key-box').hidden = wallet;
-  $('boinc-hint').textContent = wallet ? "Sign in to Kessler@Home inside the wallet; no key is needed here."
-    : 'BOINC must be installed and running on this computer.';
-  const folderOk = /^(~|\/)[A-Za-z0-9._\/-]*$/.test(folder) ? mark('folder', '', '')
-    : mark('folder', 'bad', 'Use a full path like /var/lib/boinc-client, without spaces.');
+  $('win-need').hidden = !win;
+  $('share-box').hidden = win && wallet;   // the Windows wallet has its own limit, and two would add up
+  $('boinc-hint').textContent = wallet ? 'Sign in to Kessler@Home inside the wallet; no key is needed here.' + (win ? " Set how hard the GPU works in the wallet's science settings." : '')
+    : 'BOINC must be installed and running on this computer. By default it leaves the GPU alone until you have been away for 3 minutes; you can change that in its computing preferences.';
+  const folderOk = (win ? /^[A-Za-z]:\\[A-Za-z0-9 ._()\\-]+$/ : /^(~|\/)[A-Za-z0-9._\/-]*$/).test(folder) ? mark('folder', '', '')
+    : mark('folder', 'bad', win ? 'Use a full path like C:\\ProgramData\\BOINC.' : 'Use a full path like /var/lib/boinc-client, without spaces.');
   const keyOk = !key ? (mark('key', '', 'Required: this signs your computer in to Kessler@Home.'), false)
     : /^\d{1,12}_[0-9a-f]{32}$/.test(key) ? mark('key', 'ok', `The format is right. Your Kessler user ID is ${key.split('_')[0]}: enter that number when the GooseCoin wallet asks for it.`)
     : mark('key', 'bad', /^[0-9a-f]{32}$/i.test(key) ? 'This key gives full control of your account. Use the one with a number and _ in front.'
@@ -377,7 +399,7 @@ function update() {
 
   const show = soft.science ? tokenOk && (wallet || (keyOk && folderOk)) : parentOk && wtxOk && workerOk && threadsOk;
   result = !show ? null : soft.science ? soft.make({key: wallet ? '' : key, token, share: $('share').value,
-    folder: wallet ? '~/.local/share/GOOSECOIN-MAIN/science' : folder, port: wallet ? 31429 : 31416})
+    os: $('os').value, folder: !wallet ? folder : win ? '%LOCALAPPDATA%\\GOOSECOIN-MAIN\\science' : '~/.local/share/GOOSECOIN-MAIN/science', port: wallet ? 31429 : 31416})
     : soft.make({coin, user: `${parent ? parent + '+' : ''}${wtx}.${worker}`, threads: soft.threads ? +threads : 0, os: $('os').value});
   $('fname').textContent = result ? result.file : '';
   $('code').textContent = result ? (result.secrets || []).reduce((s, x) => x ? s.replace(x, '•••••••• (hidden here, included when you copy or save)') : s, result.text) : 'Fill in the form and your config appears here.';
@@ -398,6 +420,7 @@ function update() {
 function say(text, bad) { $('done').textContent = text; $('done').className = 'msg ' + (bad ? 'bad' : 'ok'); }
 
 $('coins').addEventListener('change', e => { coin = COINS.find(c => c.id === e.target.value); pickCoin(); });
+$('os').addEventListener('input', () => { $('folder').value = FOLDER[$('os').value]; });
 $('form').addEventListener('input', e => { if (e.target.name !== 'coin') update(); });
 $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(result.text); say('Copied.'); }

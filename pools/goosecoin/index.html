@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/pools/pool.css">
 </head>
 <body style="--c:#f2d36b">
-<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/miner-setup.html">Miner setup</a></div></nav>
+<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/pools/stats/">Stats</a><a href="/miner-setup.html">Miner setup</a></div></nav>
 <main class="wrap">
 <header class="top"><img src="/pools/logos/goose.png" alt="" width="72" height="72"><div><h1>GooseCoin GPU science</h1><p class="lead">Your GPU does Kessler@Home science whenever nobody is using it for the LLM: not you, and not anyone else on the GH0ST_B0Y network.</p></div></header>
 <dl class="facts">
@@ -17,7 +17,13 @@
 <div><dt>Project</dt><dd>Kessler@Home</dd></div>
 <div><dt>Hardware</dt><dd>GPU</dd></div>
 
+
+<div data-optional hidden><dt>Block height</dt><dd data-live="height" data-chain="goosecoin"></dd></div>
+<div data-optional hidden><dt>Blocks in 24 hours</dt><dd data-live="blocks24h" data-chain="goosecoin"></dd></div>
 </dl>
+<h2 id="stats">GooseCoin charts</h2>
+<fieldset class="range" aria-label="Time range"><label><input type="radio" name="range" value="24h" checked><span>24 hours</span></label><label><input type="radio" name="range" value="7d"><span>7 days</span></label><label><input type="radio" name="range" value="30d"><span>30 days</span></label></fieldset>
+<div class="charts" style="--c:#f2d36b" data-chain="goosecoin" data-unit="H/s" data-charts="net,block"></div>
 <div class="body"><section>
 <h2>Set it up</h2>
 <p>It runs on Linux and Windows. You need BOINC, a <a href="https://kesslerathome.org/signup.php">Kessler@Home account</a> and an agent token from your <a href="https://llm-api.wattxchange.app/dashboard">GH0ST_B0Y dashboard</a>. Windows also needs Python and Ollama. The setup form turns it all into one file to run.</p>
@@ -30,5 +36,6 @@
 </main>
 <footer><div class="wrap">WATTxchange Pools. Lane status was last checked on December 24, 2026. <a href="https://explorers.wattxchange.app">Block explorers</a></div></footer>
 <script src="/pools/pool.js"></script>
+<script src="/pools/charts.js"></script>
 </body>
 </html>

@@ -9,15 +9,21 @@
 <link rel="stylesheet" href="/pools/pool.css">
 </head>
 <body style="--c:#7ab8ff">
-<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/miner-setup.html">Miner setup</a></div></nav>
+<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/pools/stats/">Stats</a><a href="/miner-setup.html">Miner setup</a></div></nav>
 <main class="wrap">
 <header class="top"><img src="/pools/logos/ixc.png" alt="" width="72" height="72"><div><h1>iXcoin pool</h1><p class="lead">SHA-256d mining for iXcoin.</p></div></header>
-<dl class="facts" data-api="https://ixc-api.wattxchange.app/api/status">
+<dl class="facts">
 <div><dt>Status</dt><dd><span class="pill soon">Not open yet</span></dd></div>
 <div><dt>Algorithm</dt><dd>SHA-256d</dd></div>
 <div><dt>Hardware</dt><dd>ASIC</dd></div>
 
+
+<div data-optional hidden><dt>Block height</dt><dd data-live="height" data-chain="ixcoin"></dd></div>
+<div data-optional hidden><dt>Blocks in 24 hours</dt><dd data-live="blocks24h" data-chain="ixcoin"></dd></div>
 </dl>
+<h2 id="stats">iXcoin charts</h2>
+<fieldset class="range" aria-label="Time range"><label><input type="radio" name="range" value="24h" checked><span>24 hours</span></label><label><input type="radio" name="range" value="7d"><span>7 days</span></label><label><input type="radio" name="range" value="30d"><span>30 days</span></label></fieldset>
+<div class="charts" style="--c:#7ab8ff" data-chain="ixcoin" data-unit="H/s" data-charts="net,block"></div>
 <div class="body"><section>
 <h2>Not open yet</h2>
 <p>We run a full iXcoin node, but the mining server for it isn’t built yet, so there’s no address to point a miner at.</p>
@@ -29,5 +35,6 @@
 </main>
 <footer><div class="wrap">WATTxchange Pools. Lane status was last checked on December 24, 2026. <a href="https://explorers.wattxchange.app">Block explorers</a></div></footer>
 <script src="/pools/pool.js"></script>
+<script src="/pools/charts.js"></script>
 </body>
 </html>

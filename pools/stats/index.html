@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mining pool stats and charts | WATTxchange</title>
+<meta name="description" content="Live hashrate, miners and blocks for the WATTx pool and every chain we run a mining page for.">
+<link rel="icon" href="/WATT%20logo.png">
+<link rel="stylesheet" href="/pools/pool.css">
+</head>
+<body style="--c:#f5c542">
+<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/pools/stats/">Stats</a><a href="/miner-setup.html">Miner setup</a></div></nav>
+<main class="wrap">
+<header class="top"><div><h1>Pool stats</h1>
+<p class="lead">The WATTx pool and every chain on these pages, live from our own nodes.</p></div></header>
+<dl class="facts"><div><dt>Miners connected</dt><dd data-live="allminers">–</dd></div><div><dt>WTX blocks won in 24 hours</dt><dd data-live="won24h">–</dd></div><div><dt>Share of all WTX blocks</dt><dd data-live="share">–</dd></div><div><dt>Last WTX block won</dt><dd data-live="lastWon">–</dd></div></dl>
+<h2>All chains now</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="All chains now"><table class="all"><thead><tr><th>Chain</th><th class="num">Network hashrate</th><th class="num">Our pool</th><th class="num">Miners here</th><th class="num">Time between blocks</th><th class="num">Blocks in 24 hours</th></tr></thead><tbody>
+<tr style="--c:#f5c542"><td><a href="#wattx"><img src="/pools/logos/wtx.png" alt="" width="26" height="26">WATTx</a></td><td class="num"><small>Mined and staked</small></td><td class="num"><small>All lanes</small></td><td class="num" data-live="allminers">–</td><td class="num" data-live="block" data-chain="wattx">–</td><td class="num" data-live="blocks24h" data-chain="wattx">–</td></tr>
+<tr style="--c:#ff8a3d"><td><a href="#monero"><img src="/pools/logos/xmr.png" alt="" width="26" height="26">Monero</a></td><td class="num" data-live="net" data-chain="monero">–</td><td class="num" data-live="pool" data-chain="monero">–</td><td class="num" data-live="miners" data-chain="monero">–</td><td class="num" data-live="block" data-chain="monero">–</td><td class="num" data-live="blocks24h" data-chain="monero">–</td></tr>
+<tr style="--c:#f2d36b"><td><a href="#goosecoin"><img src="/pools/logos/goose.png" alt="" width="26" height="26">GooseCoin</a></td><td class="num" data-live="net" data-chain="goosecoin">–</td><td class="num"><small>GPU science only</small></td><td class="num"><small>–</small></td><td class="num" data-live="block" data-chain="goosecoin">–</td><td class="num" data-live="blocks24h" data-chain="goosecoin">–</td></tr>
+<tr style="--c:#59c3ff"><td><a href="#bitnet"><img src="/pools/logos/bitn.png" alt="" width="26" height="26">Bitnet</a></td><td class="num" data-live="net" data-chain="bitnet">–</td><td class="num" data-live="pool" data-chain="bitnet">–</td><td class="num" data-live="miners" data-chain="bitnet">–</td><td class="num" data-live="block" data-chain="bitnet">–</td><td class="num" data-live="blocks24h" data-chain="bitnet">–</td></tr>
+<tr style="--c:#f7b84b"><td><a href="#bitcoinz"><img src="/pools/logos/btcz.png" alt="" width="26" height="26">BitcoinZ</a></td><td class="num" data-live="net" data-chain="bitcoinz">–</td><td class="num" data-live="pool" data-chain="bitcoinz">–</td><td class="num" data-live="miners" data-chain="bitcoinz">–</td><td class="num" data-live="block" data-chain="bitcoinz">–</td><td class="num" data-live="blocks24h" data-chain="bitcoinz">–</td></tr>
+<tr style="--c:#a78bfa"><td><a href="#altcoinchain"><img src="/pools/logos/alt.png" alt="" width="26" height="26">Altcoinchain</a></td><td class="num" data-live="net" data-chain="altcoinchain">–</td><td class="num" data-live="pool" data-chain="altcoinchain">–</td><td class="num" data-live="miners" data-chain="altcoinchain">–</td><td class="num" data-live="block" data-chain="altcoinchain">–</td><td class="num" data-live="blocks24h" data-chain="altcoinchain">–</td></tr>
+<tr style="--c:#ff7d7d"><td><a href="#hth"><img src="/pools/logos/hth.png" alt="" width="26" height="26">HelpTheHomeless</a></td><td class="num" data-live="net" data-chain="hth">–</td><td class="num"><small>Not open yet</small></td><td class="num"><small>–</small></td><td class="num" data-live="block" data-chain="hth">–</td><td class="num" data-live="blocks24h" data-chain="hth">–</td></tr>
+<tr style="--c:#7fd98a"><td><a href="#flopcoin"><img src="/pools/logos/flop.png" alt="" width="26" height="26">Flopcoin</a></td><td class="num" data-live="net" data-chain="flopcoin">–</td><td class="num"><small>Not open yet</small></td><td class="num"><small>–</small></td><td class="num" data-live="block" data-chain="flopcoin">–</td><td class="num" data-live="blocks24h" data-chain="flopcoin">–</td></tr>
+<tr style="--c:#7ab8ff"><td><a href="#ixcoin"><img src="/pools/logos/ixc.png" alt="" width="26" height="26">iXcoin</a></td><td class="num" data-live="net" data-chain="ixcoin">–</td><td class="num"><small>Not open yet</small></td><td class="num"><small>–</small></td><td class="num" data-live="block" data-chain="ixcoin">–</td><td class="num" data-live="blocks24h" data-chain="ixcoin">–</td></tr>
+</tbody></table></div>
+<p><small data-live="updated"></small></p>
+<fieldset class="range" aria-label="Time range"><label><input type="radio" name="range" value="24h" checked><span>24 hours</span></label><label><input type="radio" name="range" value="7d"><span>7 days</span></label><label><input type="radio" name="range" value="30d"><span>30 days</span></label></fieldset>
+<section class="chain" id="wattx" style="--c:#f5c542"><h2><img src="/pools/logos/wtx.png" alt="" width="32" height="32"><a href="/pools/wattx/">WATTx</a><small>Four algorithms</small></h2>
+<div class="charts" style="--c:#f5c542" data-chain="wattx" data-unit="H/s" data-charts="won,block"></div><p class="aside">WATTx blocks come from both mining and staking, so not every block is there for a miner to win.</p></section>
+<section class="chain" id="monero" style="--c:#ff8a3d"><h2><img src="/pools/logos/xmr.png" alt="" width="32" height="32"><a href="/pools/monero/">Monero</a><small>RandomX</small></h2>
+<div class="charts" style="--c:#ff8a3d" data-chain="monero" data-unit="H/s" data-charts="pool,net,block"></div></section>
+<section class="chain" id="goosecoin" style="--c:#f2d36b"><h2><img src="/pools/logos/goose.png" alt="" width="32" height="32"><a href="/pools/goosecoin/">GooseCoin</a><small>Kessler@Home</small></h2>
+<div class="charts" style="--c:#f2d36b" data-chain="goosecoin" data-unit="H/s" data-charts="net,block"></div></section>
+<section class="chain" id="bitnet" style="--c:#59c3ff"><h2><img src="/pools/logos/bitn.png" alt="" width="32" height="32"><a href="/pools/bitnet/">Bitnet</a><small>SHA-256d</small></h2>
+<div class="charts" style="--c:#59c3ff" data-chain="bitnet" data-unit="H/s" data-charts="pool,net,block"></div>
+<p class="aside">A gap in a line means Bitnet made no blocks at that time.</p></section>
+<section class="chain" id="bitcoinz" style="--c:#f7b84b"><h2><img src="/pools/logos/btcz.png" alt="" width="32" height="32"><a href="/pools/bitcoinz/">BitcoinZ</a><small>Equihash 144,5</small></h2>
+<div class="charts" style="--c:#f7b84b" data-chain="bitcoinz" data-unit="Sol/s" data-charts="pool,net,block"></div></section>
+<section class="chain" id="altcoinchain" style="--c:#a78bfa"><h2><img src="/pools/logos/alt.png" alt="" width="32" height="32"><a href="/pools/altcoinchain/">Altcoinchain</a><small>Ethash</small></h2>
+<div class="charts" style="--c:#a78bfa" data-chain="altcoinchain" data-unit="H/s" data-charts="pool,net,block"></div></section>
+<section class="chain" id="hth" style="--c:#ff7d7d"><h2><img src="/pools/logos/hth.png" alt="" width="32" height="32"><a href="/pools/hth/">HelpTheHomeless</a><small>X25X</small></h2>
+<div class="charts" style="--c:#ff7d7d" data-chain="hth" data-unit="H/s" data-charts="net,block"></div></section>
+<section class="chain" id="flopcoin" style="--c:#7fd98a"><h2><img src="/pools/logos/flop.png" alt="" width="32" height="32"><a href="/pools/flopcoin/">Flopcoin</a><small>Scrypt</small></h2>
+<div class="charts" style="--c:#7fd98a" data-chain="flopcoin" data-unit="H/s" data-charts="net,block"></div></section>
+<section class="chain" id="ixcoin" style="--c:#7ab8ff"><h2><img src="/pools/logos/ixc.png" alt="" width="32" height="32"><a href="/pools/ixcoin/">iXcoin</a><small>SHA-256d</small></h2>
+<div class="charts" style="--c:#7ab8ff" data-chain="ixcoin" data-unit="H/s" data-charts="net,block"></div></section>
+<h2>Where the numbers come from</h2>
+<ul class="notes"><li>Network hashrate is worked out from the difficulty and times of each chain’s blocks. Points are averages, so a lucky hour doesn’t look like new miners.</li>
+<li>Pool hashrate is worked out from the shares miners send. It has been recorded since December 24, 2026, and jumps around when only a few miners are connected.</li>
+<li>Blocks won are counted on the WATTx chain itself: only blocks that were accepted and paid count.</li></ul>
+</main>
+<footer><div class="wrap">WATTxchange Pools. Lane status was last checked on December 24, 2026. <a href="https://explorers.wattxchange.app">Block explorers</a></div></footer>
+<script src="/pools/pool.js"></script>
+<script src="/pools/charts.js"></script>
+</body>
+</html>

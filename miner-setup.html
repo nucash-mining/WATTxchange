@@ -100,17 +100,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
   </div>
 
   <div id="science-box">
-    <p class="note" id="win-need">Windows needs two free programs first: <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a>
-      and <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama</a>.</p>
+    <p class="note" id="win-need">Windows needs these free programs first: <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a>
+      and <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama</a>.
+      Without the GooseCoin wallet you also need <a href="https://boinc.berkeley.edu/download.php" target="_blank" rel="noopener">BOINC</a>.</p>
     <div class="field">
       <label class="f" for="boinc">Where science runs</label>
-      <select id="boinc"><option value="own">My own BOINC</option><option value="wallet">GooseCoin wallet</option></select>
+      <select id="boinc"><option value="own">BOINC</option><option value="wallet">GooseCoin wallet</option></select>
       <p class="hint" id="boinc-hint"></p>
-    </div>
-    <div class="field" id="folder-box">
-      <label class="f" for="folder">BOINC data folder</label>
-      <input type="text" id="folder" spellcheck="false" autocapitalize="off" aria-describedby="folder-msg">
-      <p class="msg" id="folder-msg" role="status"></p>
     </div>
     <div class="field" id="key-box">
       <label class="f" for="key">Kessler@Home account key</label>
@@ -289,22 +285,26 @@ const SOFT = {
     text: ['@echo off', 'rem This file holds your private keys. Do not share it.', 'cd /d "%~dp0"', 'set "PYTHONUTF8=1"',
       'set "PY=py -3"', `%PY% -c ${PYTEST} 2>nul`, 'if not errorlevel 1 goto python',
       'set "PY=python"', `%PY% -c ${PYTEST}`, 'if errorlevel 1 goto nopython', ':python',
-      'findstr /c:"LIMITER_WINDOWS" ghostboy-agent.py >nul 2>nul', 'if not errorlevel 1 goto start',
+      ...(c.key ? ['if not exist "%ProgramFiles%\\BOINC\\boinc.exe" goto noboinc'] : []),
+      'findstr /c:"die_with_agent" ghostboy-agent.py >nul 2>nul', 'if not errorlevel 1 goto start',
       'curl.exe -fsSo ghostboy-agent.py https://wattxchange.app/ghostboy-agent.py', 'if errorlevel 1 goto nodownload', ':start',
       ...(c.key ? [`set "KESSLER_KEY=${c.key}"`] : []), `set "GHOSTBOY_TOKEN=${c.token}"`,
-      `%PY% ghostboy-agent.py --ollama-url http://127.0.0.1:11434 --science "${c.folder}" --science-port ${c.port}${c.key ? ` --science-share ${c.share}` : ''}`,
+      `%PY% ghostboy-agent.py --ollama-url http://127.0.0.1:11434 --science "${c.folder}" --science-port ${c.port}${c.key ? ` --science-client "%ProgramFiles%\\BOINC\\boinc.exe" --science-share ${c.share}` : ''}`,
       'goto end', ':nopython', 'echo Python 3.8 or newer is missing. Install it from https://www.python.org/downloads/ and run this file again.', 'goto end',
+      ':noboinc', 'echo BOINC is missing. Install it from https://boinc.berkeley.edu/download.php and run this file again.', 'goto end',
       ':nodownload', 'echo Could not download ghostboy-agent.py. Check your internet connection and run this file again.', ':end', 'pause', ''].join('\r\n'),
     secrets: [c.key, c.token],
-    say: `Install Python and Ollama first (links above). ${c.key ? 'Make sure BOINC is running' : 'Open the GooseCoin wallet, sign in to Kessler@Home there and turn GPU science on'}. Then double-click goosecoin-gpu.bat. If Windows warns about an unknown file, choose More info, then Run anyway.`,
+    say: `Install Python and Ollama first (links above). ${c.key ? 'Install BOINC if you haven’t' : 'Open the GooseCoin wallet, sign in to Kessler@Home there and turn GPU science on'}. Then double-click goosecoin-gpu.bat. If Windows warns about an unknown file, choose More info, then Run anyway.`,
     run: ''} : ({
     file: 'goosecoin-gpu.sh',
     text: ['#!/bin/sh', '# This file holds your private keys. Do not share it.', 'cd "$(dirname "$0")" || exit 1',
-      'grep -q KESSLER_KEY ghostboy-agent.py 2>/dev/null || curl -fsSO https://wattxchange.app/ghostboy-agent.py || exit 1',
-      ...(c.key ? [`export KESSLER_KEY=${c.key}`] : []), `export GHOSTBOY_TOKEN=${c.token}`,
-      'exec python3 ghostboy-agent.py \\', `    --science ${c.folder} \\`, `    --science-port ${c.port} \\`, `    --science-share ${c.share}`, ''].join('\n'),
+      'grep -q die_with_agent ghostboy-agent.py 2>/dev/null || curl -fsSO https://wattxchange.app/ghostboy-agent.py || exit 1',
+      ...(c.key ? ['command -v boinc >/dev/null || { echo "BOINC is missing. Install it first, for example: sudo apt install boinc-client"; exit 1; }', `export KESSLER_KEY=${c.key}`] : []), `export GHOSTBOY_TOKEN=${c.token}`,
+      '# the agent gets a Python environment of its own: newer systems refuse to add libraries to the shared one',
+      'V=~/.ghostboy/venv; "$V/bin/python3" -m pip --version >/dev/null 2>&1 || python3 -m venv "$V" || { echo "Python environments are missing. Install them first, for example: sudo apt install python3-venv"; exit 1; }',
+      'exec "$V/bin/python3" ghostboy-agent.py \\', `    --science ${c.folder} \\`, `    --science-port ${c.port} \\`, ...(c.key ? ['    --science-client "$(command -v boinc)" \\'] : []), `    --science-share ${c.share}`, ''].join('\n'),
     secrets: [c.key, c.token],
-    say: `${c.key ? 'Make sure BOINC is running' : 'Open the GooseCoin wallet, sign in to Kessler@Home there and turn GPU science on'}. Then run this in your downloads folder:`,
+    say: `${c.key ? 'Install BOINC if you haven’t' : 'Open the GooseCoin wallet, sign in to Kessler@Home there and turn GPU science on'}. Then run this in your downloads folder:`,
     run: 'sh goosecoin-gpu.sh'})},
   fields: {name: 'ASIC or other miner (pool settings)', make: c => ({
     file: `wattx-${c.coin.id}.txt`,
@@ -328,8 +328,6 @@ $('threads').value = saved.threads || '';
 $('boinc').value = saved.boinc === 'wallet' ? 'wallet' : 'own';
 $('share').value = ['50', '70', '85', '100'].includes(saved.share) ? saved.share : '70';
 $('os').value = saved.os || (/Win/.test(navigator.userAgent) ? 'windows' : 'linux');
-const FOLDER = {linux: '/var/lib/boinc-client', windows: 'C:\\ProgramData\\BOINC'};
-$('folder').value = saved.folder && /^[A-Z]:/i.test(saved.folder) === ($('os').value === 'windows') ? saved.folder : FOLDER[$('os').value];
 let result = null;
 
 function pickCoin() {
@@ -381,14 +379,11 @@ function update() {
 
   // Science fields. The key and the token are secrets: they go into the file and are never remembered.
   const wallet = $('boinc').value === 'wallet', key = $('key').value.trim(), token = $('token').value.trim(), win = $('os').value === 'windows';
-  const folder = win ? $('folder').value.trim().replace(/\\+$/, '') : $('folder').value.trim();
-  $('folder-box').hidden = $('key-box').hidden = wallet;
+  $('key-box').hidden = wallet;
   $('win-need').hidden = !win;
   $('share-box').hidden = win && wallet;   // the Windows wallet has its own limit, and two would add up
   $('boinc-hint').textContent = wallet ? 'Sign in to Kessler@Home inside the wallet; no key is needed here.' + (win ? " Set how hard the GPU works in the wallet's science settings." : '')
-    : 'BOINC must be installed and running on this computer. By default it leaves the GPU alone until you have been away for 3 minutes; you can change that in its computing preferences.';
-  const folderOk = (win ? /^[A-Za-z]:\\[A-Za-z0-9 ._()\\-]+$/ : /^(~|\/)[A-Za-z0-9._\/-]*$/).test(folder) ? mark('folder', '', '')
-    : mark('folder', 'bad', win ? 'Use a full path like C:\\ProgramData\\BOINC.' : 'Use a full path like /var/lib/boinc-client, without spaces.');
+    : 'BOINC must be installed. This setup runs a separate copy of it, so a BOINC you already use is left alone. It uses the GPU and one CPU core.';
   const keyOk = !key ? (mark('key', '', 'Required: this signs your computer in to Kessler@Home.'), false)
     : /^\d{1,12}_[0-9a-f]{32}$/.test(key) ? mark('key', 'ok', `The format is right. Your Kessler user ID is ${key.split('_')[0]}: enter that number when the GooseCoin wallet asks for it.`)
     : mark('key', 'bad', /^[0-9a-f]{32}$/i.test(key) ? 'This key gives full control of your account. Use the one with a number and _ in front.'
@@ -397,9 +392,10 @@ function update() {
     : /^[A-Za-z0-9_-]{16,128}$/.test(token) ? mark('token', 'ok', 'The format is right.')
     : mark('token', 'bad', 'Not an agent token. Copy it again from your GH0ST_B0Y dashboard.');
 
-  const show = soft.science ? tokenOk && (wallet || (keyOk && folderOk)) : parentOk && wtxOk && workerOk && threadsOk;
+  const show = soft.science ? tokenOk && (wallet || keyOk) : parentOk && wtxOk && workerOk && threadsOk;
   result = !show ? null : soft.science ? soft.make({key: wallet ? '' : key, token, share: $('share').value,
-    os: $('os').value, folder: !wallet ? folder : win ? '%LOCALAPPDATA%\\GOOSECOIN-MAIN\\science' : '~/.local/share/GOOSECOIN-MAIN/science', port: wallet ? 31429 : 31416})
+    os: $('os').value, port: wallet ? 31429 : 31417, folder: win ? (wallet ? '%LOCALAPPDATA%\\GOOSECOIN-MAIN\\science' : '%USERPROFILE%\\.ghostboy\\science')
+      : wallet ? '~/.local/share/GOOSECOIN-MAIN/science' : '~/.ghostboy/science'})
     : soft.make({coin, user: `${parent ? parent + '+' : ''}${wtx}.${worker}`, threads: soft.threads ? +threads : 0, os: $('os').value});
   $('fname').textContent = result ? result.file : '';
   $('code').textContent = result ? (result.secrets || []).reduce((s, x) => x ? s.replace(x, '•••••••• (hidden here, included when you copy or save)') : s, result.text) : 'Fill in the form and your config appears here.';
@@ -414,13 +410,12 @@ function update() {
   if (!parent || coin.ok(parent)) parents[coin.id] = parent;
   try {
     localStorage.setItem(KEY, JSON.stringify({coin: coin.id, parents, wtx: wtxOk ? wtx : '', worker: workerOk ? worker : '',
-      threads: threadsOk ? threads : '', soft: $('soft').value, os: $('os').value, boinc: $('boinc').value, folder: folderOk ? folder : '', share: $('share').value}));
+      threads: threadsOk ? threads : '', soft: $('soft').value, os: $('os').value, boinc: $('boinc').value, share: $('share').value}));
   } catch { /* no storage */ }
 }
 function say(text, bad) { $('done').textContent = text; $('done').className = 'msg ' + (bad ? 'bad' : 'ok'); }
 
 $('coins').addEventListener('change', e => { coin = COINS.find(c => c.id === e.target.value); pickCoin(); });
-$('os').addEventListener('input', () => { $('folder').value = FOLDER[$('os').value]; });
 $('form').addEventListener('input', e => { if (e.target.name !== 'coin') update(); });
 $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(result.text); say('Copied.'); }

@@ -14,11 +14,8 @@ const STATE = { open: 'Open', paused: 'Paused', soon: 'Not open yet', gpu: 'GPU 
 const LANES = [
   { algo: 'RandomX', port: 3333, coin: 'monero', gear: 'CPU', state: 'open' },
   { algo: 'SHA-256d', port: 3334, coin: 'bitnet', gear: 'ASIC', state: 'open' },
-  { algo: 'Scrypt', port: 3335, coin: 'litecoin', gear: 'ASIC', state: 'paused', test: true },
   { algo: 'Ethash', port: 3336, coin: 'altcoinchain', gear: 'GPU', state: 'open' },
   { algo: 'Equihash 144,5', port: 3337, coin: 'bitcoinz', gear: 'GPU', state: 'open' },
-  { algo: 'X11', port: 3338, coin: 'dash', gear: 'ASIC', state: 'paused', test: true },
-  { algo: 'kHeavyHash', port: 3339, coin: 'kaspa', gear: 'ASIC', state: 'open', test: true },
 ]
 
 const xmrig = `xmrig -o ${HOST}:3333 --coin monero \\\n  -u XMR_ADDRESS+WTX_ADDRESS.rig1 -p x`
@@ -43,10 +40,6 @@ const COINS = [
     more: ['Miners get 2,500 BTCZ of each BitcoinZ block. The network’s own funds take the rest.', BLOCKED] },
   { id: 'altcoinchain', name: 'Altcoinchain', sym: 'ALT', logo: 'alt', color: '#a78bfa', algo: 'Ethash', gear: 'GPU', site: 'https://alt-exp.wattxchange.app',
     lead: 'Mine Altcoinchain and WATTx with one GPU.', tool: 'lolMiner', cmd: eth },
-  { id: 'litecoin', name: 'Litecoin', sym: 'LTC', logo: 'ltc', color: '#a9bfe0', algo: 'Scrypt', gear: 'ASIC', lead: 'Scrypt mining for WATTx, against a Litecoin test network.' },
-  { id: 'dash', name: 'Dash', sym: 'DASH', logo: 'dash', color: '#4db0f5', algo: 'X11', gear: 'ASIC', lead: 'X11 mining for WATTx, against a Dash test network.' },
-  { id: 'kaspa', name: 'Kaspa', sym: 'KAS', logo: 'kas', color: '#6fd6c3', algo: 'kHeavyHash', gear: 'ASIC', lead: 'kHeavyHash mining for WATTx, against a Kaspa test network.', tool: 'Your miner’s pool settings', cmd: `URL:      stratum+tcp://${HOST}:3339\nUser:     WTX_ADDRESS.rig1\nPassword: x`,
-    more: ['Kaspa’s own mining protocol isn’t supported. Your miner has to speak Bitcoin stratum, and most Kaspa ASICs don’t.'] },
   { id: 'hth', name: 'HelpTheHomeless', sym: 'HTH', logo: 'hth', color: '#ff7d7d', algo: 'X25X', gear: 'CPU and GPU', state: 'soon', site: 'https://hth-exp.wattxchange.app',
     lead: 'X25X mining for HelpTheHomeless Coin.', more: ['The latest block paid its miner 12.70 HTH, checked on December 23, 2026.', 'WATTx has no X25X lane, so this pool will mine HTH alone.'] },
   { id: 'flopcoin', name: 'Flopcoin', sym: 'FLOP', logo: 'flop', color: '#7fd98a', algo: 'Scrypt', gear: 'ASIC', state: 'soon', site: 'https://flop-exp.wattxchange.app',
@@ -87,7 +80,7 @@ const page = (path, { title, desc, color = '#f5c542', main }) => {
 <main class="wrap">
 ${main}
 </main>
-<footer><div class="wrap">WATTxchange Pools. Lane status was last checked on December 23, 2026. <a href="https://explorers.wattxchange.app">Block explorers</a></div></footer>
+<footer><div class="wrap">WATTxchange Pools. Lane status was last checked on December 24, 2026. <a href="https://explorers.wattxchange.app">Block explorers</a></div></footer>
 <script src="/pools/pool.js"></script>
 </body>
 </html>
@@ -96,8 +89,7 @@ ${main}
 
 const PAID = c => `<h2>How you’re paid</h2>
 <p>Your share of each WTX block goes straight to your WATTx address, in proportion to the work you did. There’s no balance to withdraw and no minimum. The pool fee is 1%.</p>
-${lane(c)?.test ? `<p>The ${c.name} side is a test network. This lane never pays real ${c.sym}, so log in with your WATTx address alone.</p>`
-  : `<p>Your ${c.sym} address is for your share of any ${c.name} block the pool finds. It hasn’t found one since it last started in November, so count on WTX only for now.</p>`}`
+<p>Your ${c.sym} address is for your share of any ${c.name} block the pool finds. It hasn’t found one since it last started in November, so count on WTX only for now.</p>`
 
 const others = id => `<h2>Other pools</h2><ul class="coins">${COINS.filter(c => c.id !== id).map(c =>
   `<li><a href="/pools/${c.id}/">${logo(c.logo, 28)}<span>${c.name}<small>${c.algo}</small></span></a></li>`).join('')}</ul>`
@@ -111,10 +103,10 @@ const cmds = (tool, cmd) => cmd.startsWith('URL') ? code(tool, cmd)
 for (const c of COINS) {
   const s = state(c), l = lane(c)
   const connect = s === 'open' ? `<h2>Connect</h2>
-<p>${l.test ? 'Replace the address' : 'Replace the two addresses'} with your own. The <a href="${FORM}#${c.id}">setup form</a> can check ${l.test ? 'it' : 'them'} and save the file for you.</p>
+<p>Replace the two addresses with your own. The <a href="${FORM}#${c.id}">setup form</a> can check them and save the file for you.</p>
 ${cmds(c.tool, c.cmd)}`
     : s === 'paused' ? `<h2>This lane is paused</h2>
-<p>The pool has lost its connection to the ${l.test ? c.name + ' test network' : c.name + ' node'}, so it isn’t sending out work. A miner pointed here would earn nothing. Connection details will be here when the lane is back.</p>`
+<p>The pool has lost its connection to the ${c.name} node, so it isn’t sending out work. A miner pointed here would earn nothing. Connection details will be here when the lane is back.</p>`
     : s === 'gpu' ? `<h2>Set it up</h2>
 <p>It runs on Linux and Windows. You need BOINC, a <a href="https://kesslerathome.org/signup.php">Kessler@Home account</a> and an agent token from your <a href="https://llm-api.wattxchange.app/dashboard">GH0ST_B0Y dashboard</a>. Windows also needs Python and Ollama. The setup form turns it all into one file to run.</p>
 <p><a class="btn" href="${FORM}#goosecoin">Set up your GPU</a></p>`
@@ -141,26 +133,26 @@ ${c.site || c.api ? `<p><a href="${c.site || c.api}">${c.name} block explorer</a
 const board = `<div class="board">
 <div class="row head" aria-hidden="true"><span>Algorithm</span><span>Mined with</span><span>Hardware</span><span>Port</span><span>Status</span></div>
 ${LANES.map(l => { const c = coin(l.coin), rx = l.coin === 'monero'
-  return `<a class="row" href="/pools/${rx ? 'randomx' : c.id}/" style="--c:${c.color}"><span class="algo">${l.algo}</span><span class="with">${logo(c.logo, 28)}${c.name}${l.test ? ' <small>test network</small>' : ''}</span><span>${l.gear}${rx ? ', and GPU for LLM and science' : ''}</span><span class="num">${l.port}</span><span>${pill(l.state)}</span></a>` }).join('\n')}
+  return `<a class="row" href="/pools/${rx ? 'randomx' : c.id}/" style="--c:${c.color}"><span class="algo">${l.algo}</span><span class="with">${logo(c.logo, 28)}${c.name}</span><span>${l.gear}${rx ? ', and GPU for LLM and science' : ''}</span><span class="num">${l.port}</span><span>${pill(l.state)}</span></a>` }).join('\n')}
 </div>`
 
 page('', {
-  title: 'Mining pools | WATTxchange', desc: 'Merged mining for WATTx on seven algorithms, and a pool page for every mineable chain we run.',
+  title: 'Mining pools | WATTxchange', desc: 'Merged mining for WATTx on four algorithms, and a pool page for every mineable chain we run.',
   main: `<header class="top"><div><h1>Mine one chain, get paid on WATTx too</h1>
-<p class="lead">Seven merged-mining lanes, one for each algorithm. The same work counts for WATTx and a second coin.</p>
+<p class="lead">Four merged-mining lanes, one for each algorithm. The same work counts for WATTx and a second coin.</p>
 <p><a class="btn" href="${FORM}">Set up a miner</a></p></div></header>
 <h2>Lanes</h2>
 ${board}
 <h2>Pools by coin</h2>
-<ul class="coins big"><li><a href="/pools/wattx/">${logo('wtx', 40)}<span>WATTx<small>All seven algorithms</small></span></a></li>${COINS.map(c =>
+<ul class="coins big"><li><a href="/pools/wattx/">${logo('wtx', 40)}<span>WATTx<small>All four algorithms</small></span></a></li>${COINS.map(c =>
   `<li><a href="/pools/${c.id}/">${logo(c.logo, 40)}<span>${c.name}<small>${c.algo}</small></span>${pill(state(c))}</a></li>`).join('')}</ul>
 <h2>Staked chains</h2>
 <p>We also run nodes for these. Their blocks come from staking, so there’s nothing to mine.</p>
 <ul class="coins">${STAKED.map(s => `<li>${s.site ? `<a href="${s.site}">` : '<div>'}${logo(s.logo, 28)}<span>${s.name}</span>${s.site ? '</a>' : '</div>'}</li>`).join('')}</ul>` })
 
 page('wattx', {
-  title: 'WATTx (WTX) mining pool | WATTxchange', desc: 'Mine WATTx on seven algorithms, alone or merged with another coin.', color: '#f5c542',
-  main: `<header class="top">${logo('wtx', 72)}<div><h1>WATTx pool</h1><p class="lead">Seven algorithms, so most mining hardware can earn WTX.</p></div></header>
+  title: 'WATTx (WTX) mining pool | WATTxchange', desc: 'Mine WATTx on four algorithms, alone or merged with another coin.', color: '#f5c542',
+  main: `<header class="top">${logo('wtx', 72)}<div><h1>WATTx pool</h1><p class="lead">Four algorithms, for CPUs, GPUs and SHA-256d ASICs.</p></div></header>
 <dl class="facts" data-api="https://wtx-exp.wattxchange.app/api/status" data-only="height"><div><dt>Block reward</dt><dd>50 WTX</dd></div><div><dt>Pool fee</dt><dd>1%</dd></div><div><dt>Lanes open</dt><dd>${LANES.filter(l => l.state === 'open').length} of ${LANES.length}</dd></div></dl>
 <h2>Lanes</h2>
 ${board}

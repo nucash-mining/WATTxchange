@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Copy, Check, Info, BarChart2, Activity, Wrench } from 'lucide-react';
+import { Copy, Check, Info, Activity, Wrench } from 'lucide-react';
 import HashrateChart from './mining/HashrateChart';
 import {
   hashrateStatsService,
@@ -10,7 +10,7 @@ import {
 
 const WATT_LOGO = 'https://raw.githubusercontent.com/nucash-mining/WATTxchange/main/WATT%20logo.png';
 
-const DEFAULT_HOST = 'stratum.wattxchange.app';
+const DEFAULT_HOST = 'pools.wattxchange.app';
 
 interface MinerConfig {
   name: string;
@@ -43,38 +43,105 @@ const COINS: CoinData[] = [
     ticker: 'XMR',
     name: 'Monero',
     logo: 'https://assets.coingecko.com/coins/images/69/large/monero_logo.png',
-    sub: 'RandomX · Merge mine XMR and earn WTX simultaneously',
+    sub: 'RandomX · Mine Monero and WATTx with your CPU',
     algorithm: 'RandomX',
-    port: 3334,
-    portLabel: '3334',
+    port: 3333,
+    portLabel: '3333',
     portColor: 'green',
-    wtxRewardAlgo: 'X25X',
-    statusLabel: 'Live',
+    wtxRewardAlgo: 'RandomX',
+    statusLabel: 'Open',
     statusColor: 'green',
-    userField: 'YOUR_XMR_ADDRESS.WORKER_NAME',
-    passField: 'YOUR_WTX_ADDRESS',
+    userField: 'XMR_ADDRESS+WTX_ADDRESS.rig1',
+    passField: 'x',
     miners: [
       {
         name: 'XMRig',
-        command: `{
-  "pools": [{
-    "url": "stratum+tcp://stratum.wattxchange.app:3334",
-    "user": "YOUR_XMR_ADDRESS",
-    "pass": "YOUR_WTX_ADDRESS",
-    "algo": "rx/0"
-  }]
-}`,
-      },
-      {
-        name: 'SRBMiner-Multi',
-        command: `--algorithm randomx
---pool stratum+tcp://stratum.wattxchange.app:3334
---wallet YOUR_XMR_ADDRESS
---password YOUR_WTX_ADDRESS`,
+        command: `xmrig -o pools.wattxchange.app:3333 --coin monero \\
+  -u XMR_ADDRESS+WTX_ADDRESS.rig1 -p x`,
       },
     ],
     infoHtml:
-      '<strong>How it works:</strong> Your miner connects to WATTx\'s RandomX stratum. For every valid share you submit, the stratum simultaneously submits a Monero block template (earning XMR to your XMR address) and a WATTx AuxPoW proof (earning WTX to your WTX address). You earn on both chains from a single mining rig.',
+      'You earn WTX for your share of the work. Don\'t count on XMR as well: this pool hasn\'t confirmed any XMR payouts to miners yet. <a href="/miner-setup.html#monero" target="_blank" rel="noopener" style="color:#facc15;text-decoration:underline"><strong>Open the setup form</strong></a> to check your addresses and save a ready-made file.',
+  },
+  {
+    id: 'bit',
+    ticker: 'BITN',
+    name: 'Bitnet',
+    logo: 'https://avatars.githubusercontent.com/u/121768826?v=4',
+    logoFallback: WATT_LOGO,
+    sub: 'SHA-256d · Mine Bitnet and WATTx with an ASIC',
+    algorithm: 'SHA-256d',
+    port: 3334,
+    portLabel: '3334',
+    portColor: 'green',
+    wtxRewardAlgo: 'SHA-256d',
+    statusLabel: 'Open',
+    statusColor: 'green',
+    userField: 'BITN_ADDRESS+WTX_ADDRESS.rig1',
+    passField: 'x',
+    miners: [
+      {
+        name: 'ASIC pool settings',
+        command: `URL:      stratum+tcp://pools.wattxchange.app:3334
+User:     BITN_ADDRESS+WTX_ADDRESS.rig1
+Password: x`,
+      },
+    ],
+    infoHtml:
+      'You earn WTX for your share of the work. Don\'t count on BITN as well: this pool hasn\'t confirmed any BITN payouts to miners yet. <a href="/miner-setup.html#bitnet" target="_blank" rel="noopener" style="color:#facc15;text-decoration:underline"><strong>Open the setup form</strong></a> to check your addresses and save a ready-made file.',
+  },
+  {
+    id: 'alt',
+    ticker: 'ALT',
+    name: 'Altcoinchain',
+    logo: 'https://avatars.githubusercontent.com/u/115709361?v=4',
+    sub: 'Ethash · Mine Altcoinchain and WATTx with your GPU',
+    algorithm: 'Ethash',
+    port: 3336,
+    portLabel: '3336',
+    portColor: 'green',
+    wtxRewardAlgo: 'Ethash',
+    statusLabel: 'Open',
+    statusColor: 'green',
+    userField: 'ALT_ADDRESS+WTX_ADDRESS.rig1',
+    passField: 'x',
+    miners: [
+      {
+        name: 'lolMiner',
+        command: `lolMiner --algo ETHASH --ethstratum ETHPROXY \\
+  --pool pools.wattxchange.app:3336 \\
+  --user ALT_ADDRESS+WTX_ADDRESS.rig1 --pass x`,
+      },
+    ],
+    infoHtml:
+      'You earn WTX for your share of the work. Don\'t count on ALT as well: this pool hasn\'t confirmed any ALT payouts to miners yet. <a href="/miner-setup.html#altcoinchain" target="_blank" rel="noopener" style="color:#facc15;text-decoration:underline"><strong>Open the setup form</strong></a> to check your addresses and save a ready-made file.',
+  },
+  {
+    id: 'btcz',
+    ticker: 'BTCZ',
+    name: 'BitcoinZ',
+    logo: 'https://avatars.githubusercontent.com/u/33205606?s=200&v=4',
+    logoFallback: 'https://btczexplorer.blockhub.info/img/bitcoinz-logo.png',
+    sub: 'Equihash 144,5 · Mine BitcoinZ and WATTx with your GPU',
+    algorithm: 'Equihash 144,5',
+    port: 3337,
+    portLabel: '3337',
+    portColor: 'green',
+    wtxRewardAlgo: 'Equihash 144,5',
+    statusLabel: 'Open',
+    statusColor: 'green',
+    userField: 'BTCZ_ADDRESS+WTX_ADDRESS.rig1',
+    passField: 'x',
+    miners: [
+      {
+        name: 'lolMiner',
+        command: `lolMiner --algo EQUI144_5 --pers BitcoinZ \\
+  --pool pools.wattxchange.app:3337 \\
+  --user BTCZ_ADDRESS+WTX_ADDRESS.rig1 --pass x`,
+      },
+    ],
+    infoHtml:
+      'You earn WTX for your share of the work. Don\'t count on BTCZ as well: this pool hasn\'t confirmed any BTCZ payouts to miners yet. <a href="/miner-setup.html#bitcoinz" target="_blank" rel="noopener" style="color:#facc15;text-decoration:underline"><strong>Open the setup form</strong></a> to check your addresses and save a ready-made file.',
   },
   {
     id: 'goose',
@@ -107,427 +174,6 @@ const COINS: CoinData[] = [
     ],
     infoHtml:
       '<a href="/miner-setup.html#goosecoin" target="_blank" rel="noopener" style="color:#facc15;text-decoration:underline"><strong>Open the setup form</strong></a> to enter your Kessler@Home account key and save a ready-made file for your GPU.<br><br><strong>How it works:</strong> 80% of each GooseCoin block pays for Kessler@Home science. When you use the LLM in Ollama, or a job arrives from another user on the network, the agent pauses science and gives the LLM your GPU. After about four minutes without LLM work, science gets the GPU back. The two take turns, so an hour spent on LLM jobs earns LLM host pay, not science credit. To be paid GOOSE, link your Kessler@Home account to your address in the GooseCoin wallet.<br><br>GooseCoin is not merge-mined with WATTx.',
-  },
-  {
-    id: 'alt',
-    ticker: 'ALT',
-    name: 'Altcoinchain',
-    logo: 'https://avatars.githubusercontent.com/u/115709361?v=4',
-    sub: 'Ethash · Merge mine ALT and earn WTX simultaneously',
-    algorithm: 'Ethash',
-    port: 3333,
-    portLabel: '3333',
-    portColor: 'green',
-    wtxRewardAlgo: 'X25X',
-    statusLabel: '2330',
-    statusColor: 'yellow',
-    userField: 'YOUR_ALT_ETH_ADDRESS.WORKER_NAME',
-    passField: 'YOUR_WTX_ADDRESS',
-    miners: [
-      {
-        name: 'lolMiner',
-        command: `lolMiner --algo ETHASH \\
-  --pool stratum+tcp://stratum.wattxchange.app:3333 \\
-  --user YOUR_ALT_ADDRESS \\
-  --pass YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'TeamRedMiner',
-        command: `teamredminer -a ethash \\
-  -o stratum+tcp://stratum.wattxchange.app:3333 \\
-  -u YOUR_ALT_ADDRESS \\
-  -p YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'Ethminer',
-        command: `ethminer -P \\
-  stratum+tcp://YOUR_ALT_ADDRESS@\\
-  stratum.wattxchange.app:3333`,
-      },
-      {
-        name: 'NBMiner',
-        command: `nbminer -a ethash \\
-  -o stratum+tcp://stratum.wattxchange.app:3333 \\
-  -u YOUR_ALT_ADDRESS \\
-  -p YOUR_WTX_ADDRESS`,
-      },
-    ],
-    infoHtml:
-      '<strong>Altcoinchain (Chain ID 2330)</strong> is an Ethereum-compatible PoW chain secured by Ethash. Merge mining with WATTx lets your GPU earn ALT block rewards while simultaneously producing WATTx AuxPoW blocks. No extra hardware required.',
-  },
-  {
-    id: 'ltc',
-    ticker: 'LTC',
-    name: 'Litecoin',
-    logo: 'https://assets.coingecko.com/coins/images/2/large/litecoin.png',
-    sub: 'Scrypt · Merge mine LTC and earn WTX simultaneously',
-    algorithm: 'Scrypt',
-    port: 3337,
-    portLabel: '3337',
-    portColor: 'green',
-    wtxRewardAlgo: 'X25X',
-    statusLabel: 'Coming Soon',
-    statusColor: 'yellow',
-    userField: 'YOUR_LTC_ADDRESS.WORKER_NAME',
-    passField: 'YOUR_WTX_ADDRESS',
-    miners: [
-      {
-        name: 'Antminer L9 / L7 (ASIC)',
-        command: `Pool URL:  stratum+tcp://stratum.wattxchange.app:3337
-Worker:    YOUR_LTC_ADDRESS.WORKER
-Password:  YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'CGMiner',
-        command: `cgminer --scrypt \\
-  -o stratum+tcp://stratum.wattxchange.app:3337 \\
-  -u YOUR_LTC_ADDRESS.WORKER \\
-  -p YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'CPUMiner',
-        command: `cpuminer -a scrypt \\
-  -o stratum+tcp://stratum.wattxchange.app:3337 \\
-  -u YOUR_LTC_ADDRESS \\
-  -p YOUR_WTX_ADDRESS`,
-      },
-    ],
-    infoHtml:
-      '<strong>Litecoin</strong> is the original Scrypt merge-mining chain. Dogecoin (also Scrypt) will be supported on the same port 3337 once active. Live public ElectrumX servers are available at <code>electrum-ltc.bysh.me:50001</code> and <code>electrum.ltc.xurious.com:50001</code>, enabling trustless payouts and atomic swaps without running a full node.',
-  },
-  {
-    id: 'btc',
-    ticker: 'BTC',
-    name: 'Bitcoin',
-    logo: 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png',
-    sub: 'SHA-256d · Merge mine BTC and earn WTX simultaneously',
-    algorithm: 'SHA-256d',
-    port: 3336,
-    portLabel: '3336',
-    portColor: 'green',
-    wtxRewardAlgo: 'X25X',
-    statusLabel: 'Coming Soon',
-    statusColor: 'yellow',
-    userField: 'YOUR_BTC_ADDRESS.WORKER_NAME',
-    passField: 'YOUR_WTX_ADDRESS',
-    miners: [
-      {
-        name: 'Antminer S21 / S19 (ASIC)',
-        command: `Pool URL:  stratum+tcp://stratum.wattxchange.app:3336
-Worker:    YOUR_BTC_ADDRESS.WORKER
-Password:  YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'CGMiner / BFGMiner',
-        command: `cgminer \\
-  -o stratum+tcp://stratum.wattxchange.app:3336 \\
-  -u YOUR_BTC_ADDRESS.WORKER \\
-  -p YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'CPUMiner',
-        command: `cpuminer -a sha256d \\
-  -o stratum+tcp://stratum.wattxchange.app:3336 \\
-  -u YOUR_BTC_ADDRESS \\
-  -p YOUR_WTX_ADDRESS`,
-      },
-    ],
-    infoHtml:
-      '<strong>Bitcoin</strong> SHA-256d merge mining is implemented in WATTx core. BCH and BSV are also supported on this algorithm and can share port 3336 simultaneously. Live public ElectrumX servers are available at <code>electrum1-3.cipig.net:10000</code> (Komodo/AtomicDEX infrastructure), enabling trustless payouts and atomic swaps without running a full node.',
-  },
-  {
-    id: 'octa',
-    ticker: 'OCTA',
-    name: 'Octaspace',
-    logo: 'https://avatars.githubusercontent.com/u/47415994?v=4',
-    sub: 'Ethash · Same port as Altcoinchain · Merge mine OCTA and earn WTX simultaneously',
-    algorithm: 'Ethash',
-    port: 3333,
-    portLabel: '3333',
-    portColor: 'green',
-    wtxRewardAlgo: 'X25X',
-    statusLabel: 'Coming Soon',
-    statusColor: 'yellow',
-    userField: 'YOUR_OCTA_EVM_ADDRESS.WORKER_NAME',
-    passField: 'YOUR_WTX_ADDRESS',
-    miners: [
-      {
-        name: 'lolMiner',
-        command: `lolMiner --algo ETHASH \\
-  --pool stratum+tcp://stratum.wattxchange.app:3333 \\
-  --user YOUR_OCTA_ADDRESS \\
-  --pass YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'TeamRedMiner',
-        command: `teamredminer -a ethash \\
-  -o stratum+tcp://stratum.wattxchange.app:3333 \\
-  -u YOUR_OCTA_ADDRESS \\
-  -p YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'NBMiner',
-        command: `nbminer -a ethash \\
-  -o stratum+tcp://stratum.wattxchange.app:3333 \\
-  -u YOUR_OCTA_ADDRESS \\
-  -p YOUR_WTX_ADDRESS`,
-      },
-    ],
-    infoHtml:
-      '<strong>Octaspace</strong> is an EVM-compatible GPU compute marketplace chain secured by Ethash. It shares port 3333 with Altcoinchain — a single Ethash miner on port 3333 earns ALT, OCTA, and WTX simultaneously. Your EVM address works for both ALT and OCTA payouts.',
-  },
-  {
-    id: 'zen',
-    ticker: 'ZEN',
-    name: 'Horizen',
-    logo: 'https://assets.coingecko.com/coins/images/691/large/horizen.png',
-    sub: 'Equihash 200,9 · Merge mine ZEN and earn WTX simultaneously',
-    algorithm: 'Equihash',
-    port: 3341,
-    portLabel: '3341',
-    portColor: 'green',
-    wtxRewardAlgo: 'X25X',
-    statusLabel: 'Coming Soon',
-    statusColor: 'yellow',
-    userField: 'YOUR_ZEN_ADDRESS.WORKER_NAME',
-    passField: 'YOUR_WTX_ADDRESS',
-    miners: [
-      {
-        name: 'miniZ',
-        command: `miniZ --algo 200_9 \\
-  --url stratum+tcp://stratum.wattxchange.app:3341 \\
-  --user YOUR_ZEN_ADDRESS.WORKER \\
-  --pass YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'lolMiner',
-        command: `lolMiner --algo EQUIHASH \\
-  --pool stratum+tcp://stratum.wattxchange.app:3341 \\
-  --user YOUR_ZEN_ADDRESS \\
-  --pass YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'GMiner',
-        command: `miner --algo equihash200_9 \\
-  --server stratum.wattxchange.app \\
-  --port 3341 \\
-  --user YOUR_ZEN_ADDRESS \\
-  --pass YOUR_WTX_ADDRESS`,
-      },
-    ],
-    infoHtml:
-      '<strong>Horizen (ZEN)</strong> is a privacy-focused sidechain platform. Port 3341 simultaneously merge mines ZEN, ZEC, and BTCZ — one miner earns on all three chains plus WTX. ZEN uses Equihash 200,9, the same parameters as ZEC and BTCZ. Note: ZEN payouts require a connected full node (no public ElectrumX infrastructure exists for ZEN); trustless ZEN atomic swaps use the Komodo/AtomicDEX protocol.',
-  },
-  {
-    id: 'dash',
-    ticker: 'DASH',
-    name: 'Dash',
-    logo: 'https://assets.coingecko.com/coins/images/19/large/dash-logo.png',
-    sub: 'X11 · Merge mine DASH and earn WTX simultaneously',
-    algorithm: 'X11',
-    port: 3340,
-    portLabel: '3340',
-    portColor: 'green',
-    wtxRewardAlgo: 'X25X',
-    statusLabel: 'Coming Soon',
-    statusColor: 'yellow',
-    userField: 'YOUR_DASH_ADDRESS.WORKER_NAME',
-    passField: 'YOUR_WTX_ADDRESS',
-    miners: [
-      {
-        name: 'SGMiner',
-        command: `sgminer --algorithm x11 \\
-  --url stratum+tcp://stratum.wattxchange.app:3340 \\
-  --user YOUR_DASH_ADDRESS.WORKER \\
-  --pass YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'CCMiner',
-        command: `ccminer -a x11 \\
-  -o stratum+tcp://stratum.wattxchange.app:3340 \\
-  -u YOUR_DASH_ADDRESS.WORKER \\
-  -p YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'CPUMiner',
-        command: `cpuminer -a x11 \\
-  -o stratum+tcp://stratum.wattxchange.app:3340 \\
-  -u YOUR_DASH_ADDRESS \\
-  -p YOUR_WTX_ADDRESS`,
-      },
-    ],
-    infoHtml:
-      '<strong>Dash</strong> uses X11 — a chained hashing algorithm combining 11 different hash functions. Live public ElectrumX servers are available at <code>electrum1-3.cipig.net:10061</code> (Komodo/AtomicDEX infrastructure), enabling trustless payouts and atomic swaps without running a full node.',
-  },
-  {
-    id: 'zec',
-    ticker: 'ZEC',
-    name: 'Zcash',
-    logo: 'https://assets.coingecko.com/coins/images/486/large/circle-zcash-color.png',
-    logoFallback: 'https://z.cash/wp-content/uploads/2021/07/zcash-icon-200.png',
-    sub: 'Equihash 200,9 · Merge mine ZEC and earn WTX simultaneously',
-    algorithm: 'Equihash',
-    port: 3341,
-    portLabel: '3341',
-    portColor: 'green',
-    wtxRewardAlgo: 'X25X',
-    statusLabel: 'Coming Soon',
-    statusColor: 'yellow',
-    userField: 'YOUR_ZEC_ADDRESS.WORKER_NAME',
-    passField: 'YOUR_WTX_ADDRESS',
-    miners: [
-      {
-        name: 'miniZ',
-        command: `miniZ --algo 200_9 \\
-  --url stratum+tcp://stratum.wattxchange.app:3341 \\
-  --user YOUR_ZEC_ADDRESS.WORKER \\
-  --pass YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'lolMiner',
-        command: `lolMiner --algo EQUIHASH \\
-  --pool stratum+tcp://stratum.wattxchange.app:3341 \\
-  --user YOUR_ZEC_ADDRESS \\
-  --pass YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'GMiner',
-        command: `miner --algo equihash200_9 \\
-  --server stratum.wattxchange.app \\
-  --port 3341 \\
-  --user YOUR_ZEC_ADDRESS \\
-  --pass YOUR_WTX_ADDRESS`,
-      },
-    ],
-    infoHtml:
-      '<strong>Zcash</strong> is the primary Equihash chain on this stratum. Port 3341 simultaneously merge mines ZEC, ZEN, and BTCZ — one miner earns on all three chains plus WTX. ZEC has live public ElectrumX servers at <code>electrum1-3.cipig.net:10058</code> (Komodo/AtomicDEX infrastructure), enabling trustless payouts and atomic swaps without running a full node.',
-  },
-  {
-    id: 'btcz',
-    ticker: 'BTCZ',
-    name: 'BitcoinZ',
-    logo: 'https://avatars.githubusercontent.com/u/33205606?s=200&v=4',
-    logoFallback: 'https://btczexplorer.blockhub.info/img/bitcoinz-logo.png',
-    sub: 'Equihash 200,9 · Merge mine BTCZ and earn WTX simultaneously',
-    algorithm: 'Equihash',
-    port: 3341,
-    portLabel: '3341',
-    portColor: 'green',
-    wtxRewardAlgo: 'X25X',
-    statusLabel: 'Coming Soon',
-    statusColor: 'yellow',
-    userField: 'YOUR_BTCZ_ADDRESS.WORKER_NAME',
-    passField: 'YOUR_WTX_ADDRESS',
-    miners: [
-      {
-        name: 'miniZ',
-        command: `miniZ --algo 200_9 \\
-  --url stratum+tcp://stratum.wattxchange.app:3341 \\
-  --user YOUR_BTCZ_ADDRESS.WORKER \\
-  --pass YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'lolMiner',
-        command: `lolMiner --algo EQUIHASH \\
-  --pool stratum+tcp://stratum.wattxchange.app:3341 \\
-  --user YOUR_BTCZ_ADDRESS \\
-  --pass YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'EWBF / GMiner',
-        command: `miner --algo equihash200_9 \\
-  --server stratum.wattxchange.app \\
-  --port 3341 \\
-  --user YOUR_BTCZ_ADDRESS \\
-  --pass YOUR_WTX_ADDRESS`,
-      },
-    ],
-    infoHtml:
-      '<strong>BitcoinZ</strong> is a community-driven, no-premine, no-founder-reward Equihash coin. It uses Equihash 200,9 — the same parameters as ZEC and ZEN — so any Equihash miner works on port 3341. BTCZ has its own DEX (built on AtomicDEX) with live ElectrumZ servers at <code>electrum1.btcz.rocks</code> and <code>electrum2.btcz.rocks</code>, enabling atomic swaps and trustless payouts.',
-  },
-  {
-    id: 'kas',
-    ticker: 'KAS',
-    name: 'Kaspa',
-    logo: 'https://assets.coingecko.com/coins/images/25751/large/kaspa-icon-exchanges.png',
-    logoFallback: WATT_LOGO,
-    sub: 'kHeavyHash · Merge mine KAS and earn WTX simultaneously',
-    algorithm: 'kHeavyHash',
-    port: 3342,
-    portLabel: '3342',
-    portColor: 'green',
-    wtxRewardAlgo: 'X25X',
-    statusLabel: 'Coming Soon',
-    statusColor: 'yellow',
-    userField: 'YOUR_KASPA_ADDRESS.WORKER_NAME',
-    passField: 'YOUR_WTX_ADDRESS',
-    miners: [
-      {
-        name: 'BzMiner',
-        command: `bzminer -a kaspa \\
-  -p stratum+tcp://stratum.wattxchange.app:3342 \\
-  -w YOUR_KASPA_ADDRESS.WORKER \\
-  --pass YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'lolMiner',
-        command: `lolMiner --algo KASPA \\
-  --pool stratum+tcp://stratum.wattxchange.app:3342 \\
-  --user YOUR_KASPA_ADDRESS.WORKER \\
-  --pass YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'SRBMiner',
-        command: `SRBMiner-MULTI \\
-  --algorithm kheavyhash \\
-  --pool stratum+tcp://stratum.wattxchange.app:3342 \\
-  --wallet YOUR_KASPA_ADDRESS \\
-  --password YOUR_WTX_ADDRESS`,
-      },
-    ],
-    infoHtml:
-      '<strong>Kaspa</strong> uses the kHeavyHash algorithm and a blockDAG (GHOSTDAG protocol) enabling extremely high block rates. Kaspa uses a gRPC/REST block submission API rather than traditional stratum — the WATTx pool includes a translation layer for standard miner compatibility. KAS payouts use the Kaspa REST API directly; no ElectrumX required.',
-  },
-  {
-    id: 'bit',
-    ticker: 'BIT',
-    name: 'Bitnet',
-    logo: 'https://avatars.githubusercontent.com/u/121768826?v=4',
-    logoFallback: WATT_LOGO,
-    sub: 'SHA-256d · Merge mine BIT and earn WTX simultaneously',
-    algorithm: 'SHA-256d',
-    port: 3343,
-    portLabel: '3343',
-    portColor: 'green',
-    wtxRewardAlgo: 'X25X',
-    statusLabel: 'Coming Soon',
-    statusColor: 'yellow',
-    userField: 'YOUR_BIT_ADDRESS.WORKER_NAME',
-    passField: 'YOUR_WTX_ADDRESS',
-    miners: [
-      {
-        name: 'Antminer S21 / S19 (ASIC)',
-        command: `Pool URL:  stratum+tcp://stratum.wattxchange.app:3343
-Worker:    YOUR_BIT_ADDRESS.WORKER
-Password:  YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'CGMiner / BFGMiner',
-        command: `cgminer \\
-  -o stratum+tcp://stratum.wattxchange.app:3343 \\
-  -u YOUR_BIT_ADDRESS.WORKER \\
-  -p YOUR_WTX_ADDRESS`,
-      },
-      {
-        name: 'CPUMiner',
-        command: `cpuminer -a sha256d \\
-  -o stratum+tcp://stratum.wattxchange.app:3343 \\
-  -u YOUR_BIT_ADDRESS \\
-  -p YOUR_WTX_ADDRESS`,
-      },
-    ],
-    infoHtml:
-      '<strong>Bitnet (BIT)</strong> is a SHA-256d hybrid PoW/PoS blockchain (QTUM fork) with smart contract support. It shares the SHA-256d algorithm with Bitcoin but runs on a separate port (3343) to keep ASIC miners targeted specifically at BIT and WTX. ElectrumX support is planned for trustless payouts and atomic swaps.',
   },
 ];
 
@@ -600,10 +246,9 @@ const MergedMiningView: React.FC = () => {
     return VALID_IDS.includes(chain) ? chain : 'xmr';
   });
   const [copiedKey, setCopiedKey] = useState<string>('');
-  const [activeTab, setActiveTab] = useState<'setup' | 'stats' | 'hashrate'>('hashrate');
+  const [activeTab, setActiveTab] = useState<'setup' | 'hashrate'>('setup');
   const [hashSnapshot, setHashSnapshot] = useState<HashrateSnapshot | null>(null);
   const [hashHistory, setHashHistory] = useState<HashrateHistory>({});
-  const [hashError, setHashError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -616,9 +261,8 @@ const MergedMiningView: React.FC = () => {
         if (cancelled) return;
         setHashSnapshot(snap);
         setHashHistory(hist);
-        setHashError(null);
-      } catch (e) {
-        if (!cancelled) setHashError(e instanceof Error ? e.message : String(e));
+      } catch {
+        // no numbers: the Hashrate tab stays hidden
       }
     };
     void load();
@@ -644,6 +288,10 @@ const MergedMiningView: React.FC = () => {
   }, []);
 
   const coin = COINS.find((c) => c.id === selectedId) ?? COINS[0];
+  // The collector also reports test networks. Only mainnet numbers belong on this page.
+  const mainnetChains = (hashSnapshot?.chains ?? [])
+    .map((c) => ({ ...c, nets: c.nets.filter((n) => n.net === 'mainnet') }))
+    .filter((c) => c.nets.length > 0);
 
   return (
     <div className="flex flex-col h-full min-h-0">
@@ -651,31 +299,23 @@ const MergedMiningView: React.FC = () => {
       <div className="px-6 pt-6 pb-0 flex-shrink-0">
         <h2 className="text-2xl font-bold text-white">WATTx Merged Mining</h2>
         <p className="text-slate-400 text-sm mt-1">
-          Mine any parent chain and earn WTX simultaneously — no extra hardware required
+          Mine Monero, Bitnet, Altcoinchain or BitcoinZ, and the same work earns WTX
         </p>
 
         {/* Tab switcher */}
         <div className="flex gap-1 mt-4 mb-0 border-b border-slate-700/50">
-          <button
-            onClick={() => setActiveTab('hashrate')}
-            className={`px-5 py-2 text-sm font-medium rounded-t-lg transition-colors flex items-center gap-1.5 ${
-              activeTab === 'hashrate'
-                ? 'bg-slate-800 text-yellow-400 border border-b-0 border-slate-700/50'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Activity className="w-4 h-4" /> Hashrate
-          </button>
-          <button
-            onClick={() => setActiveTab('stats')}
-            className={`px-5 py-2 text-sm font-medium rounded-t-lg transition-colors flex items-center gap-1.5 ${
-              activeTab === 'stats'
-                ? 'bg-slate-800 text-yellow-400 border border-b-0 border-slate-700/50'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <BarChart2 className="w-4 h-4" /> Live Pool Stats
-          </button>
+          {mainnetChains.length > 0 && (
+            <button
+              onClick={() => setActiveTab('hashrate')}
+              className={`px-5 py-2 text-sm font-medium rounded-t-lg transition-colors flex items-center gap-1.5 ${
+                activeTab === 'hashrate'
+                  ? 'bg-slate-800 text-yellow-400 border border-b-0 border-slate-700/50'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Activity className="w-4 h-4" /> Hashrate
+            </button>
+          )}
           <button
             onClick={() => setActiveTab('setup')}
             className={`px-5 py-2 text-sm font-medium rounded-t-lg transition-colors flex items-center gap-1.5 ${
@@ -692,12 +332,6 @@ const MergedMiningView: React.FC = () => {
       {/* Per-chain hashrate charts: total network vs WATTx merged hashrate */}
       {activeTab === 'hashrate' && (
         <div className="flex-1 min-h-0 overflow-y-auto px-6 pt-4 pb-6">
-          {hashError && !hashSnapshot && (
-            <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-sm text-slate-300">
-              Hashrate stats unavailable ({hashError}) — the collector at stats.wattxchange.app may
-              be offline.
-            </div>
-          )}
           {hashSnapshot && (
             <>
               <p className="text-xs text-slate-500 mb-4">
@@ -705,7 +339,7 @@ const MergedMiningView: React.FC = () => {
                 the pool's share of each chain. Updated{' '}
                 {new Date(hashSnapshot.updated).toLocaleTimeString()} — refreshes every minute.
               </p>
-              {hashSnapshot.chains.map((c) => (
+              {mainnetChains.map((c) => (
                 <div key={c.chain}>
                   <h2 className="text-sm font-semibold text-white mb-2 capitalize flex items-center gap-2">
                     {c.chain}
@@ -723,45 +357,13 @@ const MergedMiningView: React.FC = () => {
                     stats={c}
                     history={hashHistory[c.chain] ?? []}
                     rewardWtx={
-                      hashSnapshot.wtx_block_reward.testnet ??
-                      hashSnapshot.wtx_block_reward.regtest ??
-                      null
+                      hashSnapshot.wtx_block_reward.mainnet ?? null
                     }
                   />
                 </div>
               ))}
-              {hashSnapshot.chains.length === 0 && (
-                <p className="text-sm text-slate-500">No active merged-mining chains reported.</p>
-              )}
             </>
           )}
-        </div>
-      )}
-
-      {/* Live pool stats — mm.wattxchange.app embedded */}
-      {activeTab === 'stats' && (
-        <div className="flex flex-col flex-1 min-h-0 px-6 pt-4 pb-4">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs text-slate-500 font-mono">mm.wattxchange.app</span>
-            <a
-              href="https://mm.wattxchange.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-yellow-400 hover:text-yellow-300 transition-colors flex items-center gap-1"
-            >
-              Open full page ↗
-            </a>
-          </div>
-          <div className="flex-1 rounded-xl overflow-hidden border border-slate-700/50 bg-slate-900/50 min-h-[480px]">
-            <iframe
-              src="https://mm.wattxchange.app"
-              title="WATTx Merged Mining Pool Stats"
-              className="w-full h-full border-0"
-              style={{ minHeight: 480 }}
-              loading="lazy"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-            />
-          </div>
         </div>
       )}
 

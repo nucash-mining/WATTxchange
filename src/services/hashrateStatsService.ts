@@ -5,7 +5,7 @@
 const STATS_BASE = 'https://stats.wattxchange.app:3345';
 
 export interface ChainNetStats {
-  net: string;            // 'testnet' | 'regtest'
+  net: string;            // 'mainnet' | 'testnet' | 'regtest'
   port: number;
   miners: number;
   shares: number;
@@ -25,7 +25,7 @@ export interface ChainHashrate {
 
 export interface HashrateSnapshot {
   updated: number;
-  wtx_block_reward: { testnet: number | null; regtest: number | null };
+  wtx_block_reward: { mainnet?: number | null; testnet: number | null; regtest: number | null };
   chains: ChainHashrate[];
 }
 

@@ -12,7 +12,7 @@
 <nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/miner-setup.html">Miner setup</a></div></nav>
 <main class="wrap">
 <header class="top"><div><h1>One computer, three jobs</h1>
-<p class="lead">Your CPU mines RandomX. Your GPU answers GH0ST_B0Y EV-LLM jobs, and does Kessler@Home science whenever there are none.</p>
+<p class="lead">Your CPU mines RandomX. Your GPU runs the GH0ST_B0Y EV-LLM for you and the network, and does Kessler@Home science for GooseCoin whenever nobody is using it.</p>
 <p><a class="btn" href="/miner-setup.html#goosecoin">Set up the GPU</a> <a class="btn alt" href="/miner-setup.html#monero">Set up the CPU</a></p></div></header>
 <figure class="shift"><div class="row"><span>CPU</span><div class="bar"><i class="mine" style="flex:1">RandomX mining</i></div></div>
 <div class="row"><span>GPU</span><div class="bar"><i class="sci" style="flex:5">Science</i><i class="llm" style="flex:1.6">LLM job</i><i class="wait" style="flex:1.7">Waiting</i><i class="sci" style="flex:4">Science</i><i class="llm" style="flex:2.4">LLM jobs</i><i class="wait" style="flex:1.7">Waiting</i><i class="sci" style="flex:2.5">Science</i></div></div>
@@ -24,7 +24,7 @@
 <p>You’re paid in WTX for your share of each block. The pool hasn’t found a Monero block since it last started in November, so don’t count on XMR.</p>
 <h2>GPU: GH0ST_B0Y EV-LLM, then science <span class="pill open">Open</span></h2>
 <p>It runs on Linux and Windows. You need BOINC, a <a href="https://kesslerathome.org/signup.php">Kessler@Home account</a> and an agent token from your <a href="https://llm-api.wattxchange.app/dashboard">GH0ST_B0Y dashboard</a>. Windows also needs Python and Ollama. The setup form turns it all into one file to run.</p>
-<ul class="notes"><li>When a job arrives, science pauses and frees the GPU. In our test on an RTX 2080 Super, short jobs were answered in 3 to 7 seconds.</li>
+<ul class="notes"><li>LLM work goes first, whether it’s your own chat in Ollama or a job from another user. Science pauses and frees the GPU. In our test on an RTX 2080 Super, short jobs were answered in 3 to 7 seconds.</li>
 <li>Each interruption cost that test about 20 seconds of science.</li>
 <li>You choose how much GPU time science may use, to keep the card cooler.</li>
 <li>To be paid GOOSE for science, link your Kessler@Home account to your address in the GooseCoin wallet.</li></ul>

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/pools/pool.css">
 </head>
 <body style="--c:#a78bfa">
-<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/miner-setup.html">Miner setup</a></div></nav>
+<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/pools/stats/">Stats</a><a href="/miner-setup.html">Miner setup</a></div></nav>
 <main class="wrap">
 <header class="top"><img src="/pools/logos/alt.png" alt="" width="72" height="72"><div><h1>Altcoinchain pool</h1><p class="lead">Mine Altcoinchain and WATTx with one GPU.</p></div></header>
 <dl class="facts">
@@ -17,7 +17,13 @@
 <div><dt>Algorithm</dt><dd>Ethash</dd></div>
 <div><dt>Hardware</dt><dd>GPU</dd></div>
 <div><dt>Port</dt><dd>3336</dd></div>
+<div data-optional hidden><dt>Miners here now</dt><dd data-live="miners" data-chain="altcoinchain"></dd></div>
+<div data-optional hidden><dt>Block height</dt><dd data-live="height" data-chain="altcoinchain"></dd></div>
+<div data-optional hidden><dt>Blocks in 24 hours</dt><dd data-live="blocks24h" data-chain="altcoinchain"></dd></div>
 </dl>
+<h2 id="stats">Altcoinchain charts</h2>
+<fieldset class="range" aria-label="Time range"><label><input type="radio" name="range" value="24h" checked><span>24 hours</span></label><label><input type="radio" name="range" value="7d"><span>7 days</span></label><label><input type="radio" name="range" value="30d"><span>30 days</span></label></fieldset>
+<div class="charts" style="--c:#a78bfa" data-chain="altcoinchain" data-unit="H/s" data-charts="pool,net,block"></div>
 <div class="body"><section>
 <h2>Connect</h2>
 <p>Replace the two addresses with your own. The <a href="/miner-setup.html#altcoinchain">setup form</a> can check them and save the file for you.</p>
@@ -26,7 +32,7 @@
   --user ALT_ADDRESS+WTX_ADDRESS.rig1 --pass x</pre></figure><figure class="code"><figcaption>lolMiner on Windows<button type="button" data-copy>Copy</button></figcaption><pre>.\lolMiner.exe --algo ETHASH --ethstratum ETHPROXY --pool pools.wattxchange.app:3336 --user ALT_ADDRESS+WTX_ADDRESS.rig1 --pass x</pre></figure>
 <h2>How you’re paid</h2>
 <p>Your share of each WTX block goes straight to your WATTx address, in proportion to the work you did. There’s no balance to withdraw and no minimum. The pool fee is 1%.</p>
-<p>Your ALT address is for your share of any Altcoinchain block the pool finds. It hasn’t found one since it last started in November, so count on WTX only for now.</p>
+<p>Your ALT address is for your share of any Altcoinchain block the pool finds. It hasn’t found one since it last started on December 11, so count on WTX only for now.</p>
 
 <p><a href="https://alt-exp.wattxchange.app">Altcoinchain block explorer</a></p>
 </section>
@@ -34,5 +40,6 @@
 </main>
 <footer><div class="wrap">WATTxchange Pools. Lane status was last checked on December 24, 2026. <a href="https://explorers.wattxchange.app">Block explorers</a></div></footer>
 <script src="/pools/pool.js"></script>
+<script src="/pools/charts.js"></script>
 </body>
 </html>

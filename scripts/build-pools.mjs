@@ -76,20 +76,30 @@ const page = (path, { title, desc, color = '#f5c542', main }) => {
 <link rel="stylesheet" href="/pools/pool.css">
 </head>
 <body style="--c:${color}">
-<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="${FORM}">Miner setup</a></div></nav>
+<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/pools/stats/">Stats</a><a href="${FORM}">Miner setup</a></div></nav>
 <main class="wrap">
 ${main}
 </main>
 <footer><div class="wrap">WATTxchange Pools. Lane status was last checked on December 24, 2026. <a href="https://explorers.wattxchange.app">Block explorers</a></div></footer>
 <script src="/pools/pool.js"></script>
+<script src="/pools/charts.js"></script>
 </body>
 </html>
 `)
 }
 
+// Charts and live numbers are filled in by charts.js; a number with no answer stays hidden.
+const live = (label, key, id) => `<div data-optional hidden><dt>${label}</dt><dd data-live="${key}" data-chain="${id}"></dd></div>`
+const RANGE = `<fieldset class="range" aria-label="Time range">${[['24h', '24 hours'], ['7d', '7 days'], ['30d', '30 days']].map(([v, t], i) =>
+  `<label><input type="radio" name="range" value="${v}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('')}</fieldset>`
+const WTX = { id: 'wattx', name: 'WATTx', logo: 'wtx', color: '#f5c542', algo: 'Four algorithms' }
+const WON = `${live('Pool’s blocks in 24 hours', 'won24h', 'wattx')}${live('Last pool block', 'lastWon', 'wattx')}`
+const STAKE = 'WATTx blocks come from both mining and staking, so not every block is there for a miner to win.'
+const charts = c => `<div class="charts" style="--c:${c.color}" data-chain="${c.id}" data-unit="${c.id === 'bitcoinz' ? 'Sol/s' : 'H/s'}" data-charts="${c.id === 'wattx' ? 'won,block' : lane(c) ? 'pool,net,block' : 'net,block'}"></div>${c.id === 'bitnet' ? '\n<p class="aside">A gap in a line means Bitnet made no blocks at that time.</p>' : ''}`
+
 const PAID = c => `<h2>How you’re paid</h2>
 <p>Your share of each WTX block goes straight to your WATTx address, in proportion to the work you did. There’s no balance to withdraw and no minimum. The pool fee is 1%.</p>
-<p>Your ${c.sym} address is for your share of any ${c.name} block the pool finds. It hasn’t found one since it last started in November, so count on WTX only for now.</p>`
+<p>Your ${c.sym} address is for your share of any ${c.name} block the pool finds. It hasn’t found one since it last started on December 11, so count on WTX only for now.</p>`
 
 const others = id => `<h2>Other pools</h2><ul class="coins">${COINS.filter(c => c.id !== id).map(c =>
   `<li><a href="/pools/${c.id}/">${logo(c.logo, 28)}<span>${c.name}<small>${c.algo}</small></span></a></li>`).join('')}</ul>`
@@ -115,12 +125,18 @@ ${cmds(c.tool, c.cmd)}`
   page(c.id, {
     title: `${c.title || c.name + ' mining pool'} | WATTxchange`, desc: c.lead, color: c.color,
     main: `<header class="top">${logo(c.logo, 72)}<div><h1>${c.title || c.name + ' pool'}</h1><p class="lead">${c.lead}</p></div></header>
-<dl class="facts"${c.api ? ` data-api="${c.api}/api/status"` : ''}>
+<dl class="facts">
 <div><dt>Status</dt><dd>${pill(s)}</dd></div>
 <div><dt>${s === 'gpu' ? 'Project' : 'Algorithm'}</dt><dd>${c.algo}</dd></div>
 <div><dt>Hardware</dt><dd>${c.gear}</dd></div>
 ${s === 'open' ? `<div><dt>Port</dt><dd>${l.port}</dd></div>` : ''}
+${l ? live('Miners here now', 'miners', c.id) : ''}
+${live('Block height', 'height', c.id)}
+${live('Blocks in 24 hours', 'blocks24h', c.id)}
 </dl>
+<h2 id="stats">${c.name} charts</h2>
+${RANGE}
+${charts(c)}
 <div class="body"><section>
 ${connect}
 ${l ? PAID(c) : ''}
@@ -140,7 +156,7 @@ page('', {
   title: 'Mining pools | WATTxchange', desc: 'Merged mining for WATTx on four algorithms, and a pool page for every mineable chain we run.',
   main: `<header class="top"><div><h1>Mine one chain, get paid on WATTx too</h1>
 <p class="lead">Four merged-mining lanes, one for each algorithm. The same work counts for WATTx and a second coin.</p>
-<p><a class="btn" href="${FORM}">Set up a miner</a></p></div></header>
+<p><a class="btn" href="${FORM}">Set up a miner</a> <a class="btn alt" href="/pools/stats/">See live stats</a></p></div></header>
 <h2>Lanes</h2>
 ${board}
 <h2>Pools by coin</h2>
@@ -153,7 +169,11 @@ ${board}
 page('wattx', {
   title: 'WATTx (WTX) mining pool | WATTxchange', desc: 'Mine WATTx on four algorithms, alone or merged with another coin.', color: '#f5c542',
   main: `<header class="top">${logo('wtx', 72)}<div><h1>WATTx pool</h1><p class="lead">Four algorithms, for CPUs, GPUs and SHA-256d ASICs.</p></div></header>
-<dl class="facts" data-api="https://wtx-exp.wattxchange.app/api/status" data-only="height"><div><dt>Block reward</dt><dd>50 WTX</dd></div><div><dt>Pool fee</dt><dd>1%</dd></div><div><dt>Lanes open</dt><dd>${LANES.filter(l => l.state === 'open').length} of ${LANES.length}</dd></div></dl>
+<dl class="facts"><div><dt>Block reward</dt><dd>50 WTX</dd></div><div><dt>Pool fee</dt><dd>1%</dd></div><div><dt>Lanes open</dt><dd>${LANES.filter(l => l.state === 'open').length} of ${LANES.length}</dd></div>${WON}${live('Block height', 'height', 'wattx')}</dl>
+<h2 id="stats">WATTx charts</h2>
+${RANGE}
+${charts(WTX)}
+<p class="aside">${STAKE}</p>
 <h2>Lanes</h2>
 ${board}
 <div class="body"><section>
@@ -176,7 +196,7 @@ page('randomx', {
 <div class="body"><section>
 <h2>CPU: Monero and WATTx ${pill('open')}</h2>
 ${cmds('XMRig', xmrig)}
-<p>You’re paid in WTX for your share of each block. The pool hasn’t found a Monero block since it last started in November, so don’t count on XMR.</p>
+<p>You’re paid in WTX for your share of each block. The pool hasn’t found a Monero block since it last started on December 11, so don’t count on XMR.</p>
 <h2>GPU: GH0ST_B0Y EV-LLM, then science ${pill('open')}</h2>
 <p>It runs on Linux and Windows. You need BOINC, a <a href="https://kesslerathome.org/signup.php">Kessler@Home account</a> and an agent token from your <a href="https://llm-api.wattxchange.app/dashboard">GH0ST_B0Y dashboard</a>. Windows also needs Python and Ollama. The setup form turns it all into one file to run.</p>
 <ul class="notes"><li>LLM work goes first, whether it’s your own chat in Ollama or a job from another user. Science pauses and frees the GPU. In our test on an RTX 2080 Super, short jobs were answered in 3 to 7 seconds.</li>
@@ -184,3 +204,22 @@ ${cmds('XMRig', xmrig)}
 <li>You choose how much GPU time science may use, to keep the card cooler.</li>
 <li>To be paid GOOSE for science, link your Kessler@Home account to your address in the GooseCoin wallet.</li></ul>
 </section><aside>${others('monero')}</aside></div>` })
+
+page('stats', {
+  title: 'Mining pool stats and charts | WATTxchange', desc: 'Live hashrate, miners and blocks for the WATTx pool and every chain we run a mining page for.',
+  main: `<header class="top"><div><h1>Pool stats</h1>
+<p class="lead">The WATTx pool and every chain on these pages, live from our own nodes.</p></div></header>
+<dl class="facts"><div><dt>Miners connected</dt><dd data-live="allminers">–</dd></div><div><dt>WTX blocks won in 24 hours</dt><dd data-live="won24h">–</dd></div><div><dt>Share of all WTX blocks</dt><dd data-live="share">–</dd></div><div><dt>Last WTX block won</dt><dd data-live="lastWon">–</dd></div></dl>
+<h2>All chains now</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="All chains now"><table class="all"><thead><tr><th>Chain</th><th class="num">Network hashrate</th><th class="num">Our pool</th><th class="num">Miners here</th><th class="num">Time between blocks</th><th class="num">Blocks in 24 hours</th></tr></thead><tbody>
+${[WTX, ...COINS].map(c => { const v = k => `<td class="num" data-live="${k}" data-chain="${c.id}">–</td>`, no = t => `<td class="num"><small>${t}</small></td>`
+  return `<tr style="--c:${c.color}"><td><a href="#${c.id}">${logo(c.logo, 26)}${c.name}</a></td>${c.id === 'wattx' ? no('Mined and staked') : v('net')}${lane(c) ? v('pool') + v('miners') : c.id === 'wattx' ? no('All lanes') + '<td class="num" data-live="allminers">–</td>' : no(state(c) === 'gpu' ? 'GPU science only' : 'Not open yet') + no('–')}${v('block')}${v('blocks24h')}</tr>` }).join('\n')}
+</tbody></table></div>
+<p><small data-live="updated"></small></p>
+${RANGE}
+${[WTX, ...COINS].map(c => `<section class="chain" id="${c.id}" style="--c:${c.color}"><h2>${logo(c.logo, 32)}<a href="/pools/${c.id}/">${c.name}</a><small>${c.algo}</small></h2>
+${charts(c)}${c.id === 'wattx' ? `<p class="aside">${STAKE}</p>` : ''}</section>`).join('\n')}
+<h2>Where the numbers come from</h2>
+<ul class="notes"><li>Network hashrate is worked out from the difficulty and times of each chain’s blocks. Points are averages, so a lucky hour doesn’t look like new miners.</li>
+<li>Pool hashrate is worked out from the shares miners send. It has been recorded since December 24, 2026, and jumps around when only a few miners are connected.</li>
+<li>Blocks won are counted on the WATTx chain itself: only blocks that were accepted and paid count.</li></ul>` })

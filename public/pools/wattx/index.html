@@ -9,10 +9,14 @@
 <link rel="stylesheet" href="/pools/pool.css">
 </head>
 <body style="--c:#f5c542">
-<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/miner-setup.html">Miner setup</a></div></nav>
+<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/pools/stats/">Stats</a><a href="/miner-setup.html">Miner setup</a></div></nav>
 <main class="wrap">
 <header class="top"><img src="/pools/logos/wtx.png" alt="" width="72" height="72"><div><h1>WATTx pool</h1><p class="lead">Four algorithms, for CPUs, GPUs and SHA-256d ASICs.</p></div></header>
-<dl class="facts" data-api="https://wtx-exp.wattxchange.app/api/status" data-only="height"><div><dt>Block reward</dt><dd>50 WTX</dd></div><div><dt>Pool fee</dt><dd>1%</dd></div><div><dt>Lanes open</dt><dd>4 of 4</dd></div></dl>
+<dl class="facts"><div><dt>Block reward</dt><dd>50 WTX</dd></div><div><dt>Pool fee</dt><dd>1%</dd></div><div><dt>Lanes open</dt><dd>4 of 4</dd></div><div data-optional hidden><dt>Pool’s blocks in 24 hours</dt><dd data-live="won24h" data-chain="wattx"></dd></div><div data-optional hidden><dt>Last pool block</dt><dd data-live="lastWon" data-chain="wattx"></dd></div><div data-optional hidden><dt>Block height</dt><dd data-live="height" data-chain="wattx"></dd></div></dl>
+<h2 id="stats">WATTx charts</h2>
+<fieldset class="range" aria-label="Time range"><label><input type="radio" name="range" value="24h" checked><span>24 hours</span></label><label><input type="radio" name="range" value="7d"><span>7 days</span></label><label><input type="radio" name="range" value="30d"><span>30 days</span></label></fieldset>
+<div class="charts" style="--c:#f5c542" data-chain="wattx" data-unit="H/s" data-charts="won,block"></div>
+<p class="aside">WATTx blocks come from both mining and staking, so not every block is there for a miner to win.</p>
 <h2>Lanes</h2>
 <div class="board">
 <div class="row head" aria-hidden="true"><span>Algorithm</span><span>Mined with</span><span>Hardware</span><span>Port</span><span>Status</span></div>
@@ -32,5 +36,6 @@
 </main>
 <footer><div class="wrap">WATTxchange Pools. Lane status was last checked on December 24, 2026. <a href="https://explorers.wattxchange.app">Block explorers</a></div></footer>
 <script src="/pools/pool.js"></script>
+<script src="/pools/charts.js"></script>
 </body>
 </html>

@@ -93,12 +93,16 @@ const COINS: CoinData[] = [
     passField: '',
     miners: [
       {
-        name: 'GPU: GH0ST_B0Y agent, science when idle',
+        name: 'GPU on Linux: GH0ST_B0Y agent, science when idle',
         command: `python3 ghostboy-agent.py \\
   --token YOUR_AGENT_TOKEN \\
   --science ~/.local/share/GOOSECOIN-MAIN/science \\
   --science-port 31429 \\
   --science-share 70`,
+      },
+      {
+        name: 'GPU on Windows (Command Prompt): GH0ST_B0Y agent, science when idle',
+        command: `py -3 ghostboy-agent.py --token YOUR_AGENT_TOKEN --science "%LOCALAPPDATA%\\GOOSECOIN-MAIN\\science" --science-port 31429`,
       },
     ],
     infoHtml:

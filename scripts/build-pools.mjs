@@ -104,15 +104,19 @@ const others = id => `<h2>Other pools</h2><ul class="coins">${COINS.filter(c => 
 
 const code = (label, text) => `<figure class="code"><figcaption>${label}<button type="button" data-copy>Copy</button></figcaption><pre>${text}</pre></figure>`
 
+// A miner command as a Linux box and a Windows box ('.\\' works in Command Prompt and PowerShell). Pool settings are the same everywhere.
+const cmds = (tool, cmd) => cmd.startsWith('URL') ? code(tool, cmd)
+  : code(`${tool} on Linux`, './' + cmd) + code(`${tool} on Windows`, '.\\' + cmd.replace(/ \\\n\s*/g, ' ').replace(' ', '.exe '))
+
 for (const c of COINS) {
   const s = state(c), l = lane(c)
   const connect = s === 'open' ? `<h2>Connect</h2>
 <p>${l.test ? 'Replace the address' : 'Replace the two addresses'} with your own. The <a href="${FORM}#${c.id}">setup form</a> can check ${l.test ? 'it' : 'them'} and save the file for you.</p>
-${code(c.tool, c.cmd)}`
+${cmds(c.tool, c.cmd)}`
     : s === 'paused' ? `<h2>This lane is paused</h2>
 <p>The pool has lost its connection to the ${l.test ? c.name + ' test network' : c.name + ' node'}, so it isn’t sending out work. A miner pointed here would earn nothing. Connection details will be here when the lane is back.</p>`
     : s === 'gpu' ? `<h2>Set it up</h2>
-<p>You need Linux, BOINC, a <a href="https://kesslerathome.org/signup.php">Kessler@Home account</a> and an agent token from your <a href="https://llm-api.wattxchange.app/dashboard">GH0ST_B0Y dashboard</a>. The setup form turns them into one file to run.</p>
+<p>It runs on Linux and Windows. You need BOINC, a <a href="https://kesslerathome.org/signup.php">Kessler@Home account</a> and an agent token from your <a href="https://llm-api.wattxchange.app/dashboard">GH0ST_B0Y dashboard</a>. Windows also needs Python and Ollama. The setup form turns it all into one file to run.</p>
 <p><a class="btn" href="${FORM}#goosecoin">Set up your GPU</a></p>`
     : `<h2>Not open yet</h2>
 <p>${`We run a full ${c.name} node, but the mining server for it isn’t built yet, so there’s no address to point a miner at.`}</p>`
@@ -179,10 +183,10 @@ page('randomx', {
 <figcaption>Not to scale. LLM jobs always go first. Science returns after about four minutes without one.</figcaption></figure>
 <div class="body"><section>
 <h2>CPU: Monero and WATTx ${pill('open')}</h2>
-${code('XMRig', xmrig)}
+${cmds('XMRig', xmrig)}
 <p>You’re paid in WTX for your share of each block. The pool hasn’t found a Monero block since it last started in November, so don’t count on XMR.</p>
 <h2>GPU: GH0ST_B0Y EV-LLM, then science ${pill('open')}</h2>
-<p>You need Linux, BOINC, a <a href="https://kesslerathome.org/signup.php">Kessler@Home account</a> and an agent token from your <a href="https://llm-api.wattxchange.app/dashboard">GH0ST_B0Y dashboard</a>. The setup form turns them into one file to run.</p>
+<p>It runs on Linux and Windows. You need BOINC, a <a href="https://kesslerathome.org/signup.php">Kessler@Home account</a> and an agent token from your <a href="https://llm-api.wattxchange.app/dashboard">GH0ST_B0Y dashboard</a>. Windows also needs Python and Ollama. The setup form turns it all into one file to run.</p>
 <ul class="notes"><li>When a job arrives, science pauses and frees the GPU. In our test on an RTX 2080 Super, short jobs were answered in 3 to 7 seconds.</li>
 <li>Each interruption cost that test about 20 seconds of science.</li>
 <li>You choose how much GPU time science may use, to keep the card cooler.</li>

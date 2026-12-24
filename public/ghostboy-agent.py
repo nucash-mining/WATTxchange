@@ -13,7 +13,7 @@ Usage: python3 ghostboy-agent.py --token YOUR_AGENT_TOKEN
                         waiting. DIR is the BOINC client's data folder (the one holding gui_rpc_auth.cfg)
   --science-port N      that client's control port (31416; the GooseCoin mainnet wallet's own client uses 31429)
   --science-idle S      seconds without LLM work before the GPU goes back to science (180)
-  --science-share P     percent of the time science may use the GPU, to keep it cooler (100; Linux only)
+  --science-share P     percent of the time science may use the GPU, to keep it cooler (100; Linux and Windows)
   $KESSLER_KEY          account key from your Kessler@Home account page (123_ and 32 letters and digits): signs that
                         BOINC client in if it isn't yet. The GooseCoin wallet's own client signs in in the wallet
 """
@@ -35,7 +35,7 @@ import urllib.error
 from datetime import datetime
 
 API_BASE = os.environ.get("GHOSTBOY_API", "https://llm-api.wattxchange.app").rstrip("/")  # override with --api
-AGENT_VERSION = "1.3"
+AGENT_VERSION = "1.4"
 AGENT_UA = f"GH0ST_B0Y-node-agent/{AGENT_VERSION} (+https://llm-api.wattxchange.app)"
 OLLAMA_BASE = "http://localhost:11434"
 POLL_INTERVAL = 5      # seconds between job polls
@@ -137,13 +137,11 @@ def detect_ram_gb():
         elif platform.system() == "Windows":
             import ctypes
             class MEMSTATUS(ctypes.Structure):
-                _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
-                             ("dwTotalPhys", ctypes.c_size_t), ("dwAvailPhys", ctypes.c_size_t),
-                             ("dwTotalPageFile", ctypes.c_size_t), ("dwAvailPageFile", ctypes.c_size_t),
-                             ("dwTotalVirtual", ctypes.c_size_t), ("dwAvailVirtual", ctypes.c_size_t)]
-            m = MEMSTATUS()
-            ctypes.windll.kernel32.GlobalMemoryStatus(ctypes.byref(m))
-            return round(m.dwTotalPhys / 2**30)
+                _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total", ctypes.c_ulonglong),
+                            ("rest", ctypes.c_ulonglong * 6)]
+            m = MEMSTATUS(length=ctypes.sizeof(MEMSTATUS))
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)):   # the older call stops at 4 GB
+                return round(m.total / 2**30)
     except Exception:
         pass
     return None
@@ -362,6 +360,51 @@ while True:
     thaw()
 """
 
+# The same for Windows, which has no signals and cannot select() on a pipe. A task's program lives in BOINC's
+# projects folder. The handle stays open while a task is frozen, so a reused process number is never touched.
+LIMITER_WINDOWS = r"""
+import ctypes, os, queue, sys, threading, time
+from ctypes import wintypes as w
+data, run = sys.argv[1], int(sys.argv[2]) / 100
+programs = os.path.normcase(os.path.realpath(os.path.join(os.path.dirname(data), "projects"))) + os.sep
+k, nt = ctypes.WinDLL("kernel32"), ctypes.WinDLL("ntdll")
+k.OpenProcess.restype, k.OpenProcess.argtypes = w.HANDLE, [w.DWORD, w.BOOL, w.DWORD]
+k.CloseHandle.argtypes = nt.NtSuspendProcess.argtypes = nt.NtResumeProcess.argtypes = [w.HANDLE]
+k.QueryFullProcessImageNameW.argtypes = [w.HANDLE, w.DWORD, w.LPWSTR, ctypes.POINTER(w.DWORD)]
+frozen, pids, inbox = [], [], queue.Queue()
+def read():
+    for line in sys.stdin.buffer: inbox.put([int(x) for x in line.split()])
+    inbox.put(None)
+    time.sleep(3600)   # a thread that ends while the process exits can hang the exit
+def freeze(pid):
+    h = k.OpenProcess(0x1800, False, pid)   # suspend/resume, query
+    if not h: return
+    name, size = ctypes.create_unicode_buffer(32768), w.DWORD(32768)
+    if k.QueryFullProcessImageNameW(h, 0, name, ctypes.byref(size)) and \
+            os.path.normcase(os.path.realpath(name.value)).startswith(programs) and nt.NtSuspendProcess(h) >= 0:
+        frozen.append(h)
+    else: k.CloseHandle(h)
+def thaw():
+    while frozen:
+        h = frozen.pop(); nt.NtResumeProcess(h); k.CloseHandle(h)
+def listen(seconds):
+    global pids
+    end = time.monotonic() + seconds
+    while (left := end - time.monotonic()) > 0:
+        try: new = inbox.get(timeout=left)
+        except queue.Empty: return
+        if new is None: thaw(); os._exit(0)
+        old, pids = pids, new
+        if pids != old: return
+threading.Thread(target=read, daemon=True).start()
+while True:
+    listen(run if pids else 3600)
+    for pid in pids: freeze(pid)
+    if frozen: listen(1 - run)
+    thaw()
+"""
+LIMITERS = {"linux": LIMITER, "win32": LIMITER_WINDOWS}
+
 
 class Science:
     """Shares the GPU between BOINC science and LLM work: science runs by default, LLM work goes first.
@@ -460,8 +503,10 @@ class Science:
             return
         if not self.limiter or self.limiter.poll() is not None:
             self.limiter = subprocess.Popen(
-                [sys.executable, "-c", LIMITER, os.path.join(self.folder, "slots"), str(self.share)],
-                stdin=subprocess.PIPE, start_new_session=True)
+                [sys.executable, "-c", LIMITERS[sys.platform], os.path.join(self.folder, "slots"), str(self.share)],
+                stdin=subprocess.PIPE, start_new_session=True,
+                # its own hidden console: closing the agent's window must not kill it while a task is frozen
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         self.limiter.stdin.write((" ".join(pids) + "\n").encode())
         self.limiter.stdin.flush()
 
@@ -791,7 +836,7 @@ def main():
     parser.add_argument("--science", metavar="DIR", default=None, help="BOINC data folder: run its GPU science while no LLM work is waiting")
     parser.add_argument("--science-port", type=int, default=31416, help="Control port of that BOINC client")
     parser.add_argument("--science-idle", type=int, default=180, help="Seconds without LLM work before science gets the GPU back")
-    parser.add_argument("--science-share", type=int, default=100, help="Percent of the time science may use the GPU (Linux)")
+    parser.add_argument("--science-share", type=int, default=100, help="Percent of the time science may use the GPU (Linux and Windows)")
     args = parser.parse_args()
     global HEADLESS, ALLOCATION_FILE
     HEADLESS = args.headless
@@ -863,7 +908,7 @@ def main():
     if args.science:
         global science
         science = Science(args.science, args.science_port, max(0, args.science_idle),
-                          min(100, max(10, args.science_share)) if sys.platform == "linux" else 100)
+                          min(100, max(10, args.science_share)) if sys.platform in LIMITERS else 100)
         threading.Thread(target=science.loop, daemon=True).start()
         if os.environ.get("KESSLER_KEY"):
             threading.Thread(target=science.sign_in, args=(os.environ["KESSLER_KEY"].strip(),), daemon=True).start()

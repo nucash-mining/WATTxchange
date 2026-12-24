@@ -32,7 +32,7 @@ const COINS = [
     lead: 'Mine Monero and WATTx with the same CPU work.', cmd: xmrig, tool: 'XMRig',
     more: ['The RandomX lane also has room for your GPU: see <a href="/pools/randomx/">CPU and GPU together</a>.'] },
   { id: 'goosecoin', name: 'GooseCoin', sym: 'GOOSE', logo: 'goose', color: '#f2d36b', algo: 'Kessler@Home', gear: 'GPU', state: 'gpu', title: 'GooseCoin GPU science',
-    lead: 'Your GPU does Kessler@Home science, and switches to GH0ST_B0Y LLM jobs when they arrive.',
+    lead: 'Your GPU does Kessler@Home science whenever nobody is using it for the LLM: not you, and not anyone else on the GH0ST_B0Y network.',
     more: ['80% of each GooseCoin block pays for Kessler@Home science.',
       'To be paid GOOSE, link your Kessler@Home account to your address in the GooseCoin wallet.',
       'GooseCoin isn’t merge-mined with WATTx. To earn WTX as well, mine with your CPU: see <a href="/pools/randomx/">the RandomX lane</a>.'] },
@@ -176,7 +176,7 @@ ${code('Username', 'PARENT_COIN_ADDRESS+WTX_ADDRESS.rig1')}
 page('randomx', {
   title: 'RandomX lane: CPU mining, LLM and science | WATTxchange', desc: 'Mine with your CPU while your GPU answers LLM jobs and does Kessler@Home science when it’s idle.', color: '#f2d36b',
   main: `<header class="top"><div><h1>One computer, three jobs</h1>
-<p class="lead">Your CPU mines RandomX. Your GPU answers GH0ST_B0Y EV-LLM jobs, and does Kessler@Home science whenever there are none.</p>
+<p class="lead">Your CPU mines RandomX. Your GPU runs the GH0ST_B0Y EV-LLM for you and the network, and does Kessler@Home science for GooseCoin whenever nobody is using it.</p>
 <p><a class="btn" href="${FORM}#goosecoin">Set up the GPU</a> <a class="btn alt" href="${FORM}#monero">Set up the CPU</a></p></div></header>
 <figure class="shift"><div class="row"><span>CPU</span><div class="bar"><i class="mine" style="flex:1">RandomX mining</i></div></div>
 <div class="row"><span>GPU</span><div class="bar"><i class="sci" style="flex:5">Science</i><i class="llm" style="flex:1.6">LLM job</i><i class="wait" style="flex:1.7">Waiting</i><i class="sci" style="flex:4">Science</i><i class="llm" style="flex:2.4">LLM jobs</i><i class="wait" style="flex:1.7">Waiting</i><i class="sci" style="flex:2.5">Science</i></div></div>
@@ -187,7 +187,7 @@ ${cmds('XMRig', xmrig)}
 <p>You’re paid in WTX for your share of each block. The pool hasn’t found a Monero block since it last started in November, so don’t count on XMR.</p>
 <h2>GPU: GH0ST_B0Y EV-LLM, then science ${pill('open')}</h2>
 <p>It runs on Linux and Windows. You need BOINC, a <a href="https://kesslerathome.org/signup.php">Kessler@Home account</a> and an agent token from your <a href="https://llm-api.wattxchange.app/dashboard">GH0ST_B0Y dashboard</a>. Windows also needs Python and Ollama. The setup form turns it all into one file to run.</p>
-<ul class="notes"><li>When a job arrives, science pauses and frees the GPU. In our test on an RTX 2080 Super, short jobs were answered in 3 to 7 seconds.</li>
+<ul class="notes"><li>LLM work goes first, whether it’s your own chat in Ollama or a job from another user. Science pauses and frees the GPU. In our test on an RTX 2080 Super, short jobs were answered in 3 to 7 seconds.</li>
 <li>Each interruption cost that test about 20 seconds of science.</li>
 <li>You choose how much GPU time science may use, to keep the card cooler.</li>
 <li>To be paid GOOSE for science, link your Kessler@Home account to your address in the GooseCoin wallet.</li></ul>

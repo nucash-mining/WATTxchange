@@ -342,7 +342,7 @@ function pickCoin() {
 }
 function note() {
   $('coin-note').textContent = SOFT[$('soft').value].science
-    ? "Your GPU does Kessler@Home science and switches to GH0ST_B0Y LLM jobs when they arrive. To be paid GOOSE for the science, link your Kessler@Home account to your address in the GooseCoin wallet."
+    ? "Your GPU does Kessler@Home science whenever it isn't running the LLM, for you in Ollama or for other users on the GH0ST_B0Y network. To be paid GOOSE for the science, link your Kessler@Home account to your address in the GooseCoin wallet."
     : (coin.test ? `This port is merge-mined with a ${coin.name} test network. You earn WTX here, but no real ${coin.sym}, so leave the ${coin.name} address blank.`
     : `You earn WTX for your share of the work. Don't count on ${coin.sym} as well: this pool hasn't confirmed any ${coin.sym} payouts to miners yet.`)
     + (coin.paused ? ` This lane is paused: it isn't sending out work, so a miner pointed here earns nothing until it's back.` : '')

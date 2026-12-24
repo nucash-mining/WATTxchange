@@ -106,7 +106,7 @@ const COINS: CoinData[] = [
       },
     ],
     infoHtml:
-      '<a href="/miner-setup.html#goosecoin" target="_blank" rel="noopener" style="color:#facc15;text-decoration:underline"><strong>Open the setup form</strong></a> to enter your Kessler@Home account key and save a ready-made file for your GPU.<br><br><strong>How it works:</strong> 80% of each GooseCoin block pays for Kessler@Home science. When an LLM job arrives, the agent pauses science and your GPU answers the job. After about four minutes without LLM work, science gets the GPU back. The two take turns, so an hour spent on LLM jobs earns LLM host pay, not science credit. To be paid GOOSE, link your Kessler@Home account to your address in the GooseCoin wallet.<br><br>GooseCoin is not merge-mined with WATTx.',
+      '<a href="/miner-setup.html#goosecoin" target="_blank" rel="noopener" style="color:#facc15;text-decoration:underline"><strong>Open the setup form</strong></a> to enter your Kessler@Home account key and save a ready-made file for your GPU.<br><br><strong>How it works:</strong> 80% of each GooseCoin block pays for Kessler@Home science. When you use the LLM in Ollama, or a job arrives from another user on the network, the agent pauses science and gives the LLM your GPU. After about four minutes without LLM work, science gets the GPU back. The two take turns, so an hour spent on LLM jobs earns LLM host pay, not science credit. To be paid GOOSE, link your Kessler@Home account to your address in the GooseCoin wallet.<br><br>GooseCoin is not merge-mined with WATTx.',
   },
   {
     id: 'alt',

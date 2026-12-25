@@ -163,6 +163,13 @@ export const NODE_ENDPOINTS: Record<string, NodeEndpoint> = {
     electrumReady: true,
     explorer: env('VITE_BTCZ_EXPLORER') || 'https://explorer.btcz.rocks'
   },
+  IXC: {
+    symbol: 'IXC',
+    name: 'iXcoin',
+    protocol: 'UTXO',
+    electrum: [{ url: env('VITE_IXC_ELECTRUM_WSS') || 'electrum-ixc.wattxchange.app:443', protocol: 'WSS' }],
+    electrumReady: true
+  },
   XMR: {
     symbol: 'XMR',
     name: 'Monero',

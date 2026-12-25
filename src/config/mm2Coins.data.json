@@ -625,6 +625,23 @@
       },
       "chain_id": 1313114,
       "verified": true
+    },
+    {
+      "coin": "IXC",
+      "name": "ixcoin",
+      "fname": "iXcoin",
+      "rpcport": 8338,
+      "pubtype": 138,
+      "p2shtype": 5,
+      "wiftype": 128,
+      "txfee": 10000,
+      "mm2": 1,
+      "required_confirmations": 3,
+      "avg_blocktime": 600,
+      "protocol": {
+        "type": "UTXO"
+      },
+      "verified": true
     }
   ]
 }

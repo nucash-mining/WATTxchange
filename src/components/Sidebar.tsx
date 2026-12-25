@@ -1,12 +1,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Wallet, TrendingUp, Gamepad2, ArrowLeftRight, Settings, ShoppingCart, Server, Zap, Search, Cpu, Coins, Link2, ShieldCheck, BookOpen, Boxes, ExternalLink, Droplets } from 'lucide-react';
+import { Wallet, TrendingUp, Gamepad2, ArrowLeftRight, Settings, ShoppingCart, Server, Zap, Search, Cpu, Coins, Link2, ShieldCheck, BookOpen, Boxes, ExternalLink, Droplets, Bot } from 'lucide-react';
 import { useDeviceDetect } from '../hooks/useDeviceDetect';
 import DatcordLogo from './DatcordLogo';
 
 interface SidebarProps {
   currentView: string;
-  onViewChange: (view: 'wallet' | 'dex' | 'defi' | 'bridge' | 'mining' | 'swap' | 'settings' | 'marketplace' | 'nodes' | 'nuchain' | 'explorer' | 'pool' | 'validators' | 'orderbook' | 'datcord' | 'liquidity') => void;
+  onViewChange: (view: 'wallet' | 'dex' | 'defi' | 'bridge' | 'mining' | 'swap' | 'settings' | 'marketplace' | 'nodes' | 'nuchain' | 'explorer' | 'pool' | 'validators' | 'orderbook' | 'datcord' | 'liquidity' | 'ghostboy') => void;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
@@ -27,6 +27,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
     { id: 'mining', label: 'Mining Game', icon: Gamepad2 },
     { id: 'nuchain', label: 'nuChain L2', icon: Zap },
     { id: 'datcord', label: 'Datcord', icon: DatcordLogo },
+    { id: 'ghostboy', label: 'GH0ST_B0Y AI', icon: Bot },
     { id: 'marketplace', label: 'Tech Marketplace', icon: ShoppingCart },
     { id: 'swap', label: 'Atomic Swap', icon: ArrowLeftRight },
     { id: 'settings', label: 'Settings', icon: Settings },
@@ -44,7 +45,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
               key={item.id}
               onClick={() => item.href
                 ? window.open(item.href, '_blank', 'noopener,noreferrer')
-                : onViewChange(item.id as 'wallet' | 'nodes' | 'dex' | 'defi' | 'bridge' | 'mining' | 'marketplace' | 'swap' | 'settings' | 'nuchain' | 'explorer' | 'pool' | 'orderbook')}
+                : onViewChange(item.id as Parameters<SidebarProps['onViewChange']>[0])}
               className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                 isActive
                   ? item.id === 'nuchain'

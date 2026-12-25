@@ -883,6 +883,24 @@ class MM2Service {
     return key;
   }
 
+  /** The signed-in seed the swap engine is running on, for the user's own backup; null before it boots. */
+  getActiveSeed(): { seed: string; kind: 'login' } | null {
+    return this.bootedSeed ? { seed: this.bootedSeed, kind: 'login' } : null;
+  }
+
+  /**
+   * Export one enabled coin's private key (kdf `show_priv_key`): WIF for UTXO
+   * coins, hex for EVM coins. Runs locally in the browser engine — the key never
+   * leaves this page.
+   */
+  async exportPrivKey(coin: string): Promise<string> {
+    const r = await this.rpcCall<{ result: { coin: string; priv_key: string } }>('show_priv_key', { coin });
+    if ('error' in r && (r as { error?: string }).error) throw new Error(String((r as { error?: string }).error));
+    const key = (r as { result?: { priv_key?: string } }).result?.priv_key;
+    if (!key) throw new Error(`No key returned for ${coin}`);
+    return key;
+  }
+
   /**
    * Get enabled coins
    */

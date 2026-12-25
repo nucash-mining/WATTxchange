@@ -42,6 +42,27 @@ interface GasFees {
   custom?: { gasPrice: string; estimatedTime: string };
 }
 
+/** The WATTxchange price collector — Kraken + CMC + CoinPaprika + CoinGecko +
+ *  DexScreener, aggregated server-side so no visitor hits a rate limit. */
+const STATS_RELAY_URL = 'https://stats.wattxchange.app:3345/api/prices';
+
+/** On-chain price aggregator for WATTxchange's own tokens (ALT, WATT, WTX),
+ *  which are listed on no CEX or general DEX aggregator. It derives USD from
+ *  DEX pool reserves (QuickSwap WATTv2/WPOL, SwapinDEX wALT/WATT) and the
+ *  WATT⇄WTX desk ratio. The stats relay above now also carries these three, so
+ *  this is a direct fallback for when the relay is mid-restart. */
+const BRIDGE_PRICES_URL = 'https://bridge.wattxchange.app/api/prices';
+const ECOSYSTEM_SYMBOLS = ['ALT', 'WATT', 'WTX'];
+
+/** One coin as served by /api/prices on the stats collector. */
+interface RelayCoin {
+  symbol: string;
+  price: number;
+  changePercent24h?: number;
+  volume24h?: number;
+  marketCap?: number;
+}
+
 class PriceService {
   private cache = new Map<string, { data: PriceData; timestamp: number }>();
   private cacheTimeout = 30000; // 30 seconds
@@ -98,29 +119,15 @@ class PriceService {
         'RTM': 'rtm-raptoreum',
         'SOL': 'sol-solana'
       }
-    }
+    },
   };
 
   // Exchange rates - 100,000 ALT = 0.00016 BTC
   private readonly ALT_TO_BTC_RATE = 0.00016 / 100000;
 
-  // Fallback prices for when APIs are unavailable
-  private fallbackPrices: Record<string, Partial<PriceData>> = {
-    ALT: { symbol: 'ALT', price: 0.000173, changePercent24h: 0, volume24h: 1000000, marketCap: 173000 },
-    BTC: { symbol: 'BTC', price: 50000, changePercent24h: 2.0, volume24h: 500, marketCap: 1000000000000 },
-    ETH: { symbol: 'ETH', price: 3500, changePercent24h: 2.9, volume24h: 2000, marketCap: 420000000000 },
-    LTC: { symbol: 'LTC', price: 120, changePercent24h: 4.3, volume24h: 800, marketCap: 8800000000 },
-    XMR: { symbol: 'XMR', price: 180, changePercent24h: -2.7, volume24h: 300, marketCap: 3300000000 },
-    DOGE: { symbol: 'DOGE', price: 0.08, changePercent24h: 6.7, volume24h: 50000, marketCap: 11000000000 },
-    GHOST: { symbol: 'GHOST', price: 2.25, changePercent24h: 7.1, volume24h: 125000, marketCap: 45000000 },
-    TROLL: { symbol: 'TROLL', price: 0.000045, changePercent24h: 7.1, volume24h: 2500000, marketCap: 900000 },
-    HTH: { symbol: 'HTH', price: 0.00012, changePercent24h: 3.5, volume24h: 150000, marketCap: 1200000 },
-    RTM: { symbol: 'RTM', price: 0.00085, changePercent24h: 2.8, volume24h: 350000, marketCap: 8500000 },
-    BNB: { symbol: 'BNB', price: 310, changePercent24h: 1.8, volume24h: 2500000, marketCap: 47000000000 },
-    MATIC: { symbol: 'MATIC', price: 0.42, changePercent24h: 3.2, volume24h: 850000, marketCap: 4200000000 },
-    AVAX: { symbol: 'AVAX', price: 24.5, changePercent24h: 2.1, volume24h: 420000, marketCap: 9500000000 },
-    OP: { symbol: 'OP', price: 1.85, changePercent24h: 4.7, volume24h: 180000, marketCap: 1900000000 }
-  };
+  // The hardcoded fallback price table was removed: it had drifted years out
+  // of date (BTC $50,000, XMR $180) and any source outage rendered those as if
+  // they were live quotes. Missing prices now surface as "—" instead.
 
   async getPrice(symbol: string): Promise<PriceData | null> {
     try {
@@ -140,11 +147,26 @@ class PriceService {
         return relayed;
       }
 
-      // Try multiple APIs and average the results
+      // ALT/WATT/WTX are on no CEX, so the relay is the only feed that carries
+      // them — if it is briefly down, go straight to the on-chain aggregator
+      // the relay itself sources them from, rather than letting them blank out.
+      const onchain = await this.fetchFromBridgeAggregator(symbol);
+      if (onchain) {
+        this.cache.set(symbol, { data: onchain, timestamp: Date.now() });
+        return onchain;
+      }
+
+      // Secondary: CoinGecko straight from the visitor's own browser. Their IP
+      // is not the shared server pool, so the free tier often works for them
+      // even while our collector is being 429'd.
+      //
+      // CoinMarketCap was removed from this path: it has no key configured so
+      // it failed 100% of the time, adding latency and console noise to every
+      // lookup. Xeggex was removed entirely. CoinPaprika is also gone — its
+      // free tier answers 402 once the hourly cap is hit and it sends no CORS
+      // header on that response, so the browser only ever sees a network error.
       const prices = await Promise.allSettled([
-        this.fetchFromCoinMarketCap(symbol),
         this.fetchFromCoinGecko(symbol),
-        this.fetchFromCoinPaprika(symbol)
       ]);
 
       const validPrices = prices
@@ -154,8 +176,22 @@ class PriceService {
         .map(result => result.value);
 
       if (validPrices.length === 0) {
-        console.warn(`No valid prices found for ${symbol}, using fallback`);
-        return this.createFallbackPrice(symbol);
+        // Last resort for ALT only: derive USD from the fixed ALT/BTC peg and a
+        // live BTC price. This is a labelled estimate, not a stale constant, so
+        // it reflects today's BTC — far better than "—" for the chain's own coin
+        // when every live source is unreachable.
+        const altPeg = await this.deriveAltFromPeg(symbol);
+        if (altPeg) {
+          this.cache.set(symbol, { data: altPeg, timestamp: Date.now() });
+          return altPeg;
+        }
+
+        // Return null rather than a hardcoded guess. The old fallback table
+        // shipped BTC at $50,000 and XMR at $180 and was years out of date, so
+        // an outage showed confidently wrong numbers instead of nothing. The UI
+        // renders null as "—".
+        console.warn(`No price source available for ${symbol}`);
+        return null;
       }
 
       // Calculate average price from multiple sources
@@ -167,18 +203,22 @@ class PriceService {
       return averagePrice;
     } catch (error) {
       console.error(`Error fetching price for ${symbol}:`, error);
-      return this.createFallbackPrice(symbol);
+      return null;
     }
   }
 
-  // Shared snapshot from our stats collector (Binance primary, CoinGecko for
-  // the long tail). One upstream call serves every visitor, so no rate limits.
-  private statsRelayCache: { data: Record<string, any>; timestamp: number } | null = null;
+  // Shared snapshot from our stats collector (Kraken primary, CoinGecko for the
+  // long tail). One upstream call serves every visitor, so no rate limits.
+  // Binance was dropped from the collector — it answers 451 to that host.
+  private statsRelayCache: {
+    data: Record<string, RelayCoin>;
+    timestamp: number;
+  } | null = null;
 
   private async fetchFromStatsRelay(symbol: string): Promise<PriceData | null> {
     try {
       if (!this.statsRelayCache || Date.now() - this.statsRelayCache.timestamp > this.cacheTimeout) {
-        const res = await fetch('https://stats.wattxchange.app:3345/api/prices', {
+        const res = await fetch(STATS_RELAY_URL, {
           signal: AbortSignal.timeout(8000),
         });
         if (!res.ok) return null;
@@ -203,6 +243,59 @@ class PriceService {
     } catch {
       return null;
     }
+  }
+
+  // On-chain aggregator cache (shared snapshot of ALT/WATT/WTX USD prices).
+  private bridgeCache: { data: Record<string, number>; timestamp: number } | null = null;
+
+  private async fetchFromBridgeAggregator(symbol: string): Promise<PriceData | null> {
+    // Only our own ecosystem tokens come from here; every other symbol is served
+    // by the relay / CoinGecko and must not depend on the bridge being up.
+    if (!ECOSYSTEM_SYMBOLS.includes(symbol)) return null;
+    try {
+      if (!this.bridgeCache || Date.now() - this.bridgeCache.timestamp > this.cacheTimeout) {
+        const res = await fetch(BRIDGE_PRICES_URL, { signal: AbortSignal.timeout(8000) });
+        if (!res.ok) return null;
+        const body = await res.json();
+        if (!body?.usd) return null;
+        this.bridgeCache = { data: body.usd, timestamp: Date.now() };
+      }
+      const price = this.bridgeCache.data[symbol];
+      if (typeof price !== 'number' || !(price > 0)) return null;
+      return {
+        symbol,
+        price,
+        change24h: 0,
+        changePercent24h: 0,
+        high24h: price * 1.1,
+        low24h: price * 0.9,
+        volume24h: 0,
+        marketCap: 0,
+        lastUpdated: new Date(),
+        source: 'WATTxchange on-chain',
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  private async deriveAltFromPeg(symbol: string): Promise<PriceData | null> {
+    if (symbol !== 'ALT') return null;
+    const btc = await this.fetchFromStatsRelay('BTC');
+    if (!btc || !(btc.price > 0)) return null;
+    const price = btc.price * this.ALT_TO_BTC_RATE;
+    return {
+      symbol,
+      price,
+      change24h: 0,
+      changePercent24h: 0,
+      high24h: price * 1.1,
+      low24h: price * 0.9,
+      volume24h: 0,
+      marketCap: 0,
+      lastUpdated: new Date(),
+      source: 'ALT/BTC peg (est.)',
+    };
   }
 
   private async fetchFromCoinMarketCap(symbol: string): Promise<PriceData | null> {
@@ -317,6 +410,7 @@ class PriceService {
     }
   }
 
+
   private calculateAveragePrice(prices: PriceData[]): PriceData {
     if (prices.length === 1) return prices[0];
 
@@ -339,21 +433,6 @@ class PriceService {
     };
   }
 
-  private createFallbackPrice(symbol: string): PriceData {
-    const fallback = this.fallbackPrices[symbol];
-    return {
-      symbol,
-      price: fallback?.price || 0,
-      change24h: fallback?.price ? fallback.price * ((fallback.changePercent24h || 0) / 100) : 0,
-      changePercent24h: fallback?.changePercent24h || 0,
-      high24h: fallback?.price ? fallback.price * 1.1 : 0,
-      low24h: fallback?.price ? fallback.price * 0.9 : 0,
-      volume24h: fallback?.volume24h || 0,
-      marketCap: fallback?.marketCap || 0,
-      lastUpdated: new Date(),
-      source: 'Fallback'
-    };
-  }
 
   async getGasFees(chainId: number): Promise<GasFees> {
     try {
@@ -432,9 +511,9 @@ class PriceService {
           prices.set(symbol, price);
         }
       } catch (error) {
+        // Omit the symbol entirely rather than substituting a stale constant —
+        // callers already handle a missing price by rendering "—".
         console.error(`Failed to get price for ${symbol}:`, error);
-        const fallbackPrice = this.createFallbackPrice(symbol);
-        prices.set(symbol, fallbackPrice);
       }
     });
 
@@ -462,12 +541,28 @@ class PriceService {
     this.gasFeeCache.clear();
   }
 
+  /**
+   * Is the app actually getting live prices?
+   *
+   * This must test the feed the app USES, which is our own collector — not
+   * CoinGecko. It previously pinged CoinGecko, which is permanently rate-limited
+   * from a shared IP, so the UI showed "Fallback Data" while the WATTxchange
+   * feed was serving perfectly good live prices.
+   */
   async testConnection(): Promise<boolean> {
     try {
-      const response = await fetch('https://api.coingecko.com/api/v3/ping', {
-        signal: AbortSignal.timeout(5000)
+      const res = await fetch(STATS_RELAY_URL, { signal: AbortSignal.timeout(6000) });
+      if (res.ok) {
+        const body = await res.json();
+        // A payload with no coins is a dead feed, not a healthy one.
+        if (body && body.coins && Object.keys(body.coins).length > 0) return true;
+      }
+    } catch { /* fall through to the secondary check */ }
+    try {
+      const res = await fetch('https://api.coingecko.com/api/v3/ping', {
+        signal: AbortSignal.timeout(5000),
       });
-      return response.ok;
+      return res.ok;
     } catch {
       return false;
     }

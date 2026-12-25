@@ -10,6 +10,7 @@ import NodeStatus from './wallet/NodeStatus';
 import BalanceCard from './wallet/BalanceCard';
 import MobileWalletCard from './mobile/MobileWalletCard';
 import TransactionHistory from './wallet/TransactionHistory';
+import KeyBackupPanel from './wallet/KeyBackupPanel';
 import WalletAuth from './wallet/WalletAuth';
 import RPCNodeManager from './wallet/RPCNodeManager';
 import TradingBotManager from './wallet/TradingBotManager';
@@ -624,6 +625,7 @@ const WalletView: React.FC = () => {
 
       {/* Transaction History */}
       {!isMobile && <TransactionHistory />}
+      <KeyBackupPanel />
 
       {/* Mobile Transaction History */}
       {isMobile && (

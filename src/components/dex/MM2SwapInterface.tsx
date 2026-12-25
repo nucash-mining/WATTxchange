@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useMM2 } from '../../hooks/useMM2';
+import KeyBackupPanel from '../wallet/KeyBackupPanel';
 import { getCoinConfig } from '../../config/mm2Coins';
 import { getEndpoint } from '../../config/nodeEndpoints';
 
@@ -390,6 +391,7 @@ const MM2SwapInterface: React.FC = () => {
           </div>
         )}
       </div>
+      <div className="mt-4"><KeyBackupPanel /></div>
     </motion.div>
   );
 };

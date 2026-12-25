@@ -60,6 +60,16 @@ export default {
       backdropBlur: {
         xs: '2px',
       },
+      // Opacity steps used throughout the app that are NOT in Tailwind's
+      // default scale (0,5,10,20,25,30,40,50,60,70,75,80,90,95,100). Without
+      // these, color/opacity modifiers like `bg-slate-800/98` generate NO rule
+      // and the element renders fully transparent — e.g. the DEX network/chain
+      // dropdown had no background and appeared to sit *behind* the cards.
+      opacity: {
+        12: '0.12',
+        15: '0.15',
+        98: '0.98',
+      },
     },
   },
   plugins: [],

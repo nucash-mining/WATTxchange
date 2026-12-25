@@ -172,7 +172,7 @@ class MM2Service {
   private netid: number =
     Number((import.meta as { env?: Record<string, string> }).env?.VITE_MM2_NETID) || 42;
   private seednodes: string[] = ((import.meta as { env?: Record<string, string> }).env
-    ?.VITE_MM2_SEEDNODES || '')
+    ?.VITE_MM2_SEEDNODES || 'kdf-seed.wattxchange.app')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
@@ -829,6 +829,30 @@ class MM2Service {
   }
 
   /**
+   * The seed the swap engine is running on, for the user's own backup.
+   * `login` = their wallet mnemonic; `session` = a throwaway seed generated
+   * because nobody was signed in (funds sent to it are lost on reload unless
+   * this seed is saved); null when the engine hasn't booted.
+   */
+  getActiveSeed(): { seed: string; kind: 'login' | 'session' } | null {
+    if (!this.bootedSeed) return null;
+    return { seed: this.bootedSeed, kind: this.bootedSeed === walletService.getMnemonic() ? 'login' : 'session' };
+  }
+
+  /**
+   * Export one enabled coin's private key (kdf `show_priv_key`): WIF for UTXO
+   * coins, hex for EVM coins. Runs locally in the browser engine — the key never
+   * leaves this page.
+   */
+  async exportPrivKey(coin: string): Promise<string> {
+    const r = await this.rpcCall<{ result: { coin: string; priv_key: string } }>('show_priv_key', { coin });
+    if ('error' in r && (r as { error?: string }).error) throw new Error(String((r as { error?: string }).error));
+    const key = (r as { result?: { priv_key?: string } }).result?.priv_key;
+    if (!key) throw new Error(`No key returned for ${coin}`);
+    return key;
+  }
+
+  /**
    * Get enabled coins
    */
   async getEnabledCoins(): Promise<{ result: Array<{ ticker: string; address: string }> } | null> {
@@ -994,19 +1018,23 @@ class MM2Service {
         console.error(`enableCoinAuto: no EVM RPC for ${coin}`);
         return null;
       }
-      const swapContract =
-        (import.meta as any).env?.[`VITE_${coin.toUpperCase()}_SWAP_CONTRACT`];
+      const envKey = `VITE_${coin.toUpperCase().replace('-', '_')}_SWAP_CONTRACT`;
+      const swapContract = (import.meta as any).env?.[envKey] || endpoint.swapContract;
       if (!swapContract) {
-        console.warn(
-          `enableCoinAuto: VITE_${coin.toUpperCase()}_SWAP_CONTRACT not set — ` +
-            `${coin} atomic swaps need the etomic swap contract deployed on chain.`
+        throw new Error(
+          `${coin} swaps need an EtomicSwap contract on its chain and none is configured yet ` +
+            `(set ${envKey} once it is deployed).`
         );
+      }
+      // A token needs its gas coin enabled first.
+      if (cfg.protocol.type === 'ERC20' && endpoint.platform) {
+        await this.enableCoinAuto(endpoint.platform);
       }
       const response = await this.rpcCall<Balance>('enable', {
         coin,
-        urls: [rpc],
+        urls: [rpc, ...(endpoint.evmRpcFallbacks ?? [])],
         swap_contract_address: swapContract,
-        fallback_swap_contract: swapContract,
+        fallback_swap_contract: endpoint.fallbackSwapContract || swapContract,
         tx_history: true
       });
       if ('error' in response) {

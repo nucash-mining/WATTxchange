@@ -49,7 +49,16 @@ export interface NodeEndpoint {
   explorer?: string;
   /** True when the live infrastructure for this coin runs a TESTNET chain. */
   testnet?: boolean;
+  /** Extra EVM RPCs tried after `evmRpc` (kdf takes a list). */
+  evmRpcFallbacks?: string[];
+  /** kdf EtomicSwap contract on this EVM chain (ETH/ERC20 swaps need one). */
+  swapContract?: string;
+  fallbackSwapContract?: string;
+  /** ERC20 tokens: the platform coin that pays gas (ETH, MATIC, BNB). */
+  platform?: string;
 }
+
+import majorCoinEndpoints from './majorCoinEndpoints.json';
 
 const importMetaEnv: Record<string, string | undefined> = import.meta.env || {};
 
@@ -165,6 +174,8 @@ export const NODE_ENDPOINTS: Record<string, NodeEndpoint> = {
     symbol: 'ALT',
     name: 'Altcoinchain',
     protocol: 'ETH',
+    // EtomicSwap contract on Altcoinchain (2330).
+    swapContract: '0x90727eE061967B9C38a1B92f9cf829dED9f9139F',
     evmRpc: env('VITE_ALT_RPC') || 'https://rpc.wattxchange.app',
     evmWs: env('VITE_ALT_WS') || 'wss://alt-ws.wattxchange.app',
     explorer: env('VITE_ALT_EXPLORER') || 'https://alt-explorer.wattxchange.app'
@@ -205,6 +216,34 @@ export const NODE_ENDPOINTS: Record<string, NodeEndpoint> = {
   }
 };
 
+// Major coins from the canonical Komodo coin list (KomodoPlatform/coins):
+// WSS electrums (the only kind a browser can reach) and EVM RPCs + swap contracts.
+type MajorEp = { name: string; protocol: CoinProtocol; wss?: string[]; evmRpc?: string[]; swapContract?: string; fallbackSwapContract?: string; explorer?: string };
+const ERC20_PLATFORM: Record<string, string> = { ERC20: 'ETH', PLG20: 'MATIC', BEP20: 'BNB' };
+for (const [sym, e] of Object.entries(majorCoinEndpoints as Record<string, MajorEp>)) {
+  const wss: ElectrumEndpoint[] = (e.wss ?? []).map((url) => ({ url, protocol: 'WSS' }));
+  const existing = NODE_ENDPOINTS[sym];
+  if (existing) {
+    // Keep our own servers first, add the public WSS ones so the browser engine can always connect.
+    if (wss.length) {
+      existing.electrum = [...(existing.electrum ?? []), ...wss.filter((w) => !existing.electrum?.some((x) => x.url === w.url))];
+      existing.electrumReady = true;
+    }
+    continue;
+  }
+  const platform = sym.includes('-') ? ERC20_PLATFORM[sym.split('-')[1]] : undefined;
+  NODE_ENDPOINTS[sym] = {
+    symbol: sym,
+    name: e.name,
+    protocol: e.protocol,
+    ...(wss.length ? { electrum: wss, electrumReady: true } : {}),
+    ...(e.evmRpc?.length ? { evmRpc: env(`VITE_${sym.replace('-', '_')}_RPC`) || e.evmRpc[0], evmRpcFallbacks: e.evmRpc.slice(1) } : {}),
+    ...(e.swapContract ? { swapContract: e.swapContract, fallbackSwapContract: e.fallbackSwapContract ?? e.swapContract } : {}),
+    ...(platform ? { platform } : {}),
+    ...(e.explorer ? { explorer: e.explorer } : {}),
+  };
+}
+
 /** Resolve a coin's endpoint record (case-insensitive). */
 export function getEndpoint(symbol: string): NodeEndpoint | undefined {
   return NODE_ENDPOINTS[symbol.toUpperCase()];
@@ -217,13 +256,18 @@ export function coinsWithElectrum(): string[] {
     .map((e) => e.symbol);
 }
 
+/** EVM coins can only swap once an EtomicSwap contract exists on their chain. */
+export function hasSwapContract(e: NodeEndpoint): boolean {
+  return !!(e.swapContract || env(`VITE_${e.symbol.replace('-', '_')}_SWAP_CONTRACT`));
+}
+
 /**
  * Coins actually tradeable on the mm2 DeFi Hub right now: EVM coins, plus UTXO
  * coins whose ElectrumX server is live (`electrumReady`).
  */
 export function tradeableCoins(): string[] {
   return Object.values(NODE_ENDPOINTS)
-    .filter((e) => e.protocol === 'ETH' || e.protocol === 'ERC20' || e.electrumReady)
+    .filter((e) => (e.protocol === 'ETH' || e.protocol === 'ERC20') ? hasSwapContract(e) : e.electrumReady)
     .map((e) => e.symbol);
 }
 

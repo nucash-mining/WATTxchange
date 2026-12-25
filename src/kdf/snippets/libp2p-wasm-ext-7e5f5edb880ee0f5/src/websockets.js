@@ -41,6 +41,11 @@ const multiaddr_to_ws = (addr) => {
 		if (parsed[1] == 'ip6') {
 			return proto + "://[" + parsed[2] + "]:" + parsed[3] + url;
 		} else {
+			// WATTxchange: kdf always dials its netid-derived port (7975), which Cloudflare
+			// does not carry. Our seed is published on the default HTTPS port instead.
+			if (proto == 'wss' && parsed[2] == 'kdf-seed.wattxchange.app') {
+				return proto + "://" + parsed[2] + url;
+			}
 			return proto + "://" + parsed[2] + ":" + parsed[3] + url;
 		}
 	}

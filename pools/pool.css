@@ -96,3 +96,5 @@ footer{margin-top:72px;border-top:1px solid var(--line);color:var(--dim);font-si
 .board a>:nth-child(1){grid-area:1/1}.board a>:nth-child(5){grid-area:1/2}.board a>:nth-child(2){grid-area:2/1/auto/3}.board a>:nth-child(3){grid-area:3/1;color:var(--dim)}.board a>:nth-child(4){grid-area:3/2;color:var(--dim)}
 .board a>:nth-child(4)::before{content:"Port "}}
 @media(max-width:620px){.top:has(img){flex-direction:column;gap:14px}.shift .bar{flex-direction:column}.shift .bar i{flex:none!important;padding:8px 12px;text-align:left}.shift .row{align-items:start}}
+.pill.coming{color:#f2d36b;border-color:#75652f}
+.soonbox{border:1px solid #75652f;border-radius:12px;padding:4px 20px 6px;margin:26px 0;max-width:68ch}.soonbox h2{margin-top:14px}

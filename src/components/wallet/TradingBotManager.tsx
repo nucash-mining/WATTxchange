@@ -34,7 +34,7 @@ const TradingBotManager: React.FC<TradingBotManagerProps> = ({ isOpen, onClose }
   const [isRunning, setIsRunning] = useState(false);
   const [showAddExchange, setShowAddExchange] = useState(false);
   const [showAddStrategy, setShowAddStrategy] = useState(false);
-  const [selectedExchange, setSelectedExchange] = useState<string>('xeggex');
+  const [selectedExchange, setSelectedExchange] = useState<string>('kraken');
   const [apiKey, setApiKey] = useState('');
   const [apiSecret, setApiSecret] = useState('');
   const [apiPassword, setApiPassword] = useState('');
@@ -46,7 +46,6 @@ const TradingBotManager: React.FC<TradingBotManagerProps> = ({ isOpen, onClose }
 
   // Mock data for demonstration
   const supportedExchanges = [
-    { id: 'xeggex', name: 'XeggeX' },
     { id: 'kraken', name: 'Kraken' },
     { id: 'binance', name: 'Binance' },
     { id: 'tradeogre', name: 'TradeOgre' },
@@ -98,15 +97,6 @@ const TradingBotManager: React.FC<TradingBotManagerProps> = ({ isOpen, onClose }
     // In a real implementation, this would fetch from the API
     setExchanges([
       {
-        exchange_id: 'xeggex',
-        name: 'XeggeX',
-        api_key: '********',
-        api_secret: '********',
-        permission_level: 'read_only',
-        enabled: true,
-        test_mode: false
-      },
-      {
         exchange_id: 'kraken',
         name: 'Kraken',
         api_key: '********',
@@ -128,7 +118,7 @@ const TradingBotManager: React.FC<TradingBotManagerProps> = ({ isOpen, onClose }
     setActiveStrategy('grid_trading');
     setIsRunning(false);
     setStrategyParams({
-      exchange_id: 'xeggex',
+      exchange_id: 'kraken',
       symbol: 'BTC/USDT',
       lower_price: 50000,
       upper_price: 60000,

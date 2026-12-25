@@ -13,7 +13,6 @@ A Python-based trading bot for WATTxchange that supports multiple exchanges and 
 
 ## Supported Exchanges
 
-- XeggeX
 - Kraken
 - Binance
 - TradeOgre
@@ -43,8 +42,8 @@ The trading bot can be configured via the API or by directly editing the configu
 
 ```json
 {
-  "exchange_id": "xeggex",
-  "name": "XeggeX",
+  "exchange_id": "kraken",
+  "name": "Kraken",
   "api_key": "your_api_key",
   "api_secret": "your_api_secret",
   "permission_level": "read_only",
@@ -59,7 +58,7 @@ The trading bot can be configured via the API or by directly editing the configu
 {
   "strategy_id": "grid_trading",
   "parameters": {
-    "exchange_id": "xeggex",
+    "exchange_id": "kraken",
     "symbol": "BTC/USDT",
     "lower_price": 50000,
     "upper_price": 60000,

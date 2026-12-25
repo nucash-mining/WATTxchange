@@ -1,14 +1,3 @@
-interface XeggeXTicker {
-  symbol: string;
-  lastPrice: string;
-  priceChange: string;
-  priceChangePercent: string;
-  highPrice: string;
-  lowPrice: string;
-  volume: string;
-  quoteVolume: string;
-}
-
 interface CoinMarketCapResponse {
   data: {
     [key: string]: {
@@ -109,11 +98,6 @@ class PriceService {
         'RTM': 'rtm-raptoreum',
         'SOL': 'sol-solana'
       }
-    },
-    xeggex: {
-      baseUrl: 'https://api.xeggex.com/api/v2',
-      key: '66bba1cd7ab93af0c1869e2b6c26e572',
-      secret: 'adbfd5ef52be687bb42b952b978d77d8fd8b5470c8ab24ee'
     }
   };
 
@@ -160,8 +144,7 @@ class PriceService {
       const prices = await Promise.allSettled([
         this.fetchFromCoinMarketCap(symbol),
         this.fetchFromCoinGecko(symbol),
-        this.fetchFromCoinPaprika(symbol),
-        this.fetchFromXeggex(symbol)
+        this.fetchFromCoinPaprika(symbol)
       ]);
 
       const validPrices = prices
@@ -330,52 +313,6 @@ class PriceService {
       };
     } catch (error) {
       console.warn(`CoinPaprika API failed for ${symbol}:`, error);
-      return null;
-    }
-  }
-
-  private async fetchFromXeggex(symbol: string): Promise<PriceData | null> {
-    try {
-      const tradingPair = symbol === 'ALT' ? 'ALT_USDT' : 
-                         symbol === 'GHOST' ? 'GHOST_USDT' :
-                         symbol === 'TROLL' ? 'TROLL_USDT' :
-                         symbol === 'HTH' ? 'HTH_USDT' :
-                         symbol === 'RTM' ? 'RTM_USDT' :
-                         `${symbol}_USDT`;
-      
-      const response = await fetch(
-        `${this.apis.xeggex.baseUrl}/ticker/24hr?symbol=${tradingPair}`,
-        {
-          headers: {
-            'Accept': 'application/json',
-            'X-API-KEY': this.apis.xeggex.key,
-          },
-          signal: AbortSignal.timeout(10000)
-        }
-      );
-      
-      if (!response.ok) throw new Error(`XeggeX API error: ${response.status}`);
-
-      const ticker: XeggeXTicker = await response.json();
-      
-      if (!ticker || typeof ticker.lastPrice !== 'string') {
-        throw new Error('Invalid XeggeX response format');
-      }
-
-      return {
-        symbol,
-        price: parseFloat(ticker.lastPrice) || 0,
-        change24h: parseFloat(ticker.priceChange) || 0,
-        changePercent24h: parseFloat(ticker.priceChangePercent) || 0,
-        high24h: parseFloat(ticker.highPrice) || 0,
-        low24h: parseFloat(ticker.lowPrice) || 0,
-        volume24h: parseFloat(ticker.volume) || 0,
-        marketCap: 0, // Not provided by XeggeX
-        lastUpdated: new Date(),
-        source: 'XeggeX'
-      };
-    } catch (error) {
-      console.warn(`XeggeX API failed for ${symbol}:`, error);
       return null;
     }
   }

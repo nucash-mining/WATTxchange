@@ -24,7 +24,7 @@ interface Exchange {
 const ExchangeApiManager: React.FC<ExchangeApiManagerProps> = ({ isOpen, onClose }) => {
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
-  const [selectedExchange, setSelectedExchange] = useState<string>('xeggex');
+  const [selectedExchange, setSelectedExchange] = useState<string>('kraken');
   const [apiKey, setApiKey] = useState('');
   const [apiSecret, setApiSecret] = useState('');
   const [apiPassword, setApiPassword] = useState('');
@@ -38,7 +38,6 @@ const ExchangeApiManager: React.FC<ExchangeApiManagerProps> = ({ isOpen, onClose
 
   // Supported exchanges
   const supportedExchanges = [
-    { id: 'xeggex', name: 'XeggeX', logo: 'https://xeggex.com/img/logos/xeggex_icon_blue.svg', website: 'https://xeggex.com' },
     { id: 'kraken', name: 'Kraken', logo: 'https://assets.kraken.com/kraken-logo-purple.png', website: 'https://kraken.com' },
     { id: 'binance', name: 'Binance', logo: 'https://public.bnbstatic.com/image/cms/blog/20200707/631c823b-886e-4e46-b21f-c3d5f0e9b1d6.png', website: 'https://binance.com' },
     { id: 'tradeogre', name: 'TradeOgre', logo: 'https://tradeogre.com/images/ogre.png', website: 'https://tradeogre.com' },

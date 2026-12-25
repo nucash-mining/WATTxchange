@@ -150,15 +150,6 @@ class TradingBotConfig:
 # Default supported exchanges
 DEFAULT_EXCHANGES = [
     {
-        "exchange_id": "xeggex",
-        "name": "XeggeX",
-        "api_key": "",
-        "api_secret": "",
-        "permission_level": "read_only",
-        "enabled": True,
-        "test_mode": False
-    },
-    {
         "exchange_id": "kraken",
         "name": "Kraken",
         "api_key": "",

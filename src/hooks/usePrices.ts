@@ -36,35 +36,6 @@ export const usePrices = (symbols: string[] = ['ALT', 'BTC', 'ETH', 'LTC', 'XMR'
     } catch (err) {
       console.error('Error fetching prices:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch prices');
-      
-      // If we have no prices at all, set fallback prices
-      if (prices.size === 0) {
-        const fallbackPrices = new Map<string, PriceData>();
-        symbols.forEach(symbol => {
-          fallbackPrices.set(symbol, {
-            symbol,
-            price: symbol === 'ALT' ? 0.000173 : 
-                   symbol === 'BTC' ? 50000 :
-                   symbol === 'ETH' ? 3500 :
-                   symbol === 'LTC' ? 120 :
-                   symbol === 'XMR' ? 180 :
-                   symbol === 'DOGE' ? 0.08 :
-                   symbol === 'GHOST' ? 2.25 : 
-                   symbol === 'TROLL' ? 0.000045 :
-                   symbol === 'HTH' ? 0.00012 : 0,
-            change24h: 0,
-            changePercent24h: 0,
-            high24h: 0,
-            low24h: 0,
-            volume24h: 0,
-            marketCap: 0,
-            lastUpdated: new Date(),
-            source: 'Fallback'
-          });
-        });
-        setPrices(fallbackPrices);
-        setLastUpdated(new Date());
-      }
     } finally {
       setLoading(false);
     }
@@ -83,7 +54,7 @@ export const usePrices = (symbols: string[] = ['ALT', 'BTC', 'ETH', 'LTC', 'XMR'
 
   const formatPrice = (symbol: string, decimals: number = 6): string => {
     const price = getPrice(symbol);
-    if (!price || isNaN(price.price)) return '$0.00';
+    if (!price || isNaN(price.price)) return '—';
     
     if (price.price < 0.01) {
       return `$${price.price.toFixed(decimals)}`;
@@ -94,7 +65,7 @@ export const usePrices = (symbols: string[] = ['ALT', 'BTC', 'ETH', 'LTC', 'XMR'
   const formatChange = (symbol: string): { value: string; isPositive: boolean } => {
     const price = getPrice(symbol);
     if (!price || price.changePercent24h === null || price.changePercent24h === undefined || isNaN(price.changePercent24h)) {
-      return { value: '0.00%', isPositive: true };
+      return { value: '—', isPositive: true };
     }
     
     const isPositive = price.changePercent24h >= 0;

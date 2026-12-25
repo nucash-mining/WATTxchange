@@ -6,7 +6,6 @@ import { usePrices } from '../hooks/usePrices';
 import { walletService } from '../services/walletService';
 // import { realRPCNodeService } from '../services/realRPCNodeService';
 import MoneroWalletWorking from './wallet/MoneroWalletWorking';
-import NodeStatus from './wallet/NodeStatus';
 import BalanceCard from './wallet/BalanceCard';
 import MobileWalletCard from './mobile/MobileWalletCard';
 import TransactionHistory from './wallet/TransactionHistory';
@@ -262,7 +261,7 @@ const WalletView: React.FC = () => {
     
     return {
       ...chain,
-      usdValue: `$${usdValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      usdValue: priceData ? `$${usdValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—',
       priceData,
       balanceNum
     };
@@ -350,14 +349,14 @@ const WalletView: React.FC = () => {
             )}
             {!isMobile && (
               <div className="flex items-center space-x-1">
-                {apiConnected === true ? (
+                {apiConnected === true && !pricesError ? (
                   <Wifi className="w-3 h-3 text-emerald-400" />
-                ) : apiConnected === false ? (
+                ) : apiConnected === false || pricesError ? (
                   <WifiOff className="w-3 h-3 text-red-400" />
                 ) : null}
                 <span className="text-xs text-slate-500">
-                  {apiConnected === true ? 'Multi-API Connected' : 
-                   apiConnected === false ? 'Fallback Data' : 'Connecting...'}
+                  {apiConnected === true && !pricesError ? 'Multi-API Connected' : 
+                   apiConnected === false || pricesError ? 'Prices unavailable' : 'Connecting...'}
                 </span>
               </div>
             )}
@@ -455,7 +454,7 @@ const WalletView: React.FC = () => {
           <div className="flex items-center space-x-2">
             <AlertCircle className="w-5 h-5 text-red-400" />
             <p className="text-red-400 font-medium">
-              Price data may be outdated. Using fallback prices.
+              Live prices are unavailable right now, so dollar values are missing.
             </p>
           </div>
         </motion.div>
@@ -471,7 +470,7 @@ const WalletView: React.FC = () => {
         <div className="text-center">
           <p className="text-slate-400 text-sm">Total Portfolio Value</p>
           <h3 className={`${isMobile ? 'text-3xl' : 'text-4xl'} font-bold bg-gradient-to-r from-yellow-400 to-emerald-400 bg-clip-text text-transparent`}>
-            {showBalances ? `$${totalUsdValue.toLocaleString()}` : '••••••'}
+            {!showBalances ? '••••••' : prices.size ? `$${totalUsdValue.toLocaleString()}` : '—'}
           </h3>
           {pricesLoading && (
             <p className="text-sm text-slate-500 mt-2">Updating prices...</p>
@@ -495,10 +494,10 @@ const WalletView: React.FC = () => {
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold">Market Prices</h3>
             <div className="flex items-center space-x-2 text-sm">
-              {apiConnected === true ? (
+              {apiConnected === true && !pricesError ? (
                 <span className="text-emerald-400">Multi-API Average</span>
               ) : (
-                <span className="text-yellow-400">Fallback Data</span>
+                <span className="text-yellow-400">Unavailable</span>
               )}
             </div>
           </div>
@@ -515,7 +514,7 @@ const WalletView: React.FC = () => {
                   <p className="text-lg font-bold">
                     {formatPrice(chain.symbol, chain.symbol === 'ALT' ? 6 : 2)}
                   </p>
-                  <div className={`flex items-center justify-center space-x-1 text-sm ${
+                  {chain.priceData && <div className={`flex items-center justify-center space-x-1 text-sm ${
                     change.isPositive ? 'text-emerald-400' : 'text-red-400'
                   }`}>
                     {change.isPositive ? (
@@ -524,7 +523,7 @@ const WalletView: React.FC = () => {
                       <TrendingDown className="w-3 h-3" />
                     )}
                     <span>{change.value}</span>
-                  </div>
+                  </div>}
                 </div>
               );
             })}
@@ -553,7 +552,7 @@ const WalletView: React.FC = () => {
                   <p className="text-sm font-bold">
                     {formatPrice(chain.symbol, chain.symbol === 'ALT' ? 6 : 2)}
                   </p>
-                  <div className={`flex items-center justify-center space-x-1 text-xs ${
+                  {chain.priceData && <div className={`flex items-center justify-center space-x-1 text-xs ${
                     change.isPositive ? 'text-emerald-400' : 'text-red-400'
                   }`}>
                     {change.isPositive ? (
@@ -562,16 +561,13 @@ const WalletView: React.FC = () => {
                       <TrendingDown className="w-2 h-2" />
                     )}
                     <span>{change.value}</span>
-                  </div>
+                  </div>}
                 </div>
               );
             })}
           </div>
         </motion.div>
       )}
-
-      {/* Node Status */}
-      {!isMobile && <NodeStatus />}
 
       {/* Balance Cards */}
       {!isMobile ? (
@@ -623,9 +619,10 @@ const WalletView: React.FC = () => {
         </div>
       )}
 
+      <KeyBackupPanel />
+
       {/* Transaction History */}
       {!isMobile && <TransactionHistory />}
-      <KeyBackupPanel />
 
       {/* Mobile Transaction History */}
       {isMobile && (

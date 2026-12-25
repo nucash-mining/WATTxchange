@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Server, Activity, Shield, Cpu, RefreshCw, Settings, Play, Square, Wifi } from 'lucide-react';
+import { Server, Activity, Shield, Cpu, Settings, Wifi } from 'lucide-react';
+import NodeStatus from './wallet/NodeStatus';
 import RPCNodeManager from './wallet/RPCNodeManager';
 import RealNodeConnectionModal from './nodes/RealNodeConnectionModal';
-import toast from 'react-hot-toast';
 import { NODE_ENDPOINTS, ORACLE_HOST, type NodeEndpoint } from '../config/nodeEndpoints';
 
 /** Map each Nodes tab to its symbol in the nodeEndpoints registry. */
@@ -61,56 +61,6 @@ const NodesView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'bitcoin' | 'ethereum' | 'litecoin' | 'monero' | 'altcoin' | 'ghost' | 'troll' | 'hth' | 'raptoreum'>('bitcoin');
   const [showNodeManager, setShowNodeManager] = useState(false);
   const [showRealNodeConnection, setShowRealNodeConnection] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [nodeStatus, setNodeStatus] = useState<Record<string, { running: boolean; syncing: boolean; blockHeight: number; connections: number; lastBlock: Date }>>({
-    bitcoin: { running: true, syncing: false, blockHeight: 824567, connections: 8, lastBlock: new Date(Date.now() - 10 * 60 * 1000) },
-    ethereum: { running: true, syncing: false, blockHeight: 19245678, connections: 12, lastBlock: new Date(Date.now() - 5 * 60 * 1000) },
-    litecoin: { running: false, syncing: false, blockHeight: 2567890, connections: 0, lastBlock: new Date(Date.now() - 2 * 60 * 60 * 1000) },
-    monero: { running: false, syncing: false, blockHeight: 3124567, connections: 0, lastBlock: new Date(Date.now() - 3 * 60 * 60 * 1000) },
-    altcoin: { running: true, syncing: false, blockHeight: 1234567, connections: 6, lastBlock: new Date(Date.now() - 2 * 60 * 1000) },
-    ghost: { running: true, syncing: false, blockHeight: 987654, connections: 5, lastBlock: new Date(Date.now() - 15 * 60 * 1000) },
-    troll: { running: false, syncing: false, blockHeight: 456789, connections: 0, lastBlock: new Date(Date.now() - 5 * 60 * 60 * 1000) },
-    hth: { running: true, syncing: false, blockHeight: 789123, connections: 7, lastBlock: new Date(Date.now() - 8 * 60 * 1000) },
-    raptoreum: { running: false, syncing: false, blockHeight: 1234567, connections: 0, lastBlock: new Date(Date.now() - 2 * 60 * 60 * 1000) }
-  });
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    
-    // Simulate refreshing node status
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    // Update with new random data
-    const updatedStatus = { ...nodeStatus };
-    Object.keys(updatedStatus).forEach(key => {
-      if (updatedStatus[key].running) {
-        updatedStatus[key].blockHeight += Math.floor(Math.random() * 10);
-        updatedStatus[key].connections = Math.max(1, Math.floor(Math.random() * 15));
-        updatedStatus[key].lastBlock = new Date();
-      }
-    });
-    
-    setNodeStatus(updatedStatus);
-    setIsRefreshing(false);
-    toast.success('Node status refreshed');
-  };
-
-  const toggleNodeRunning = (node: string) => {
-    const updatedStatus = { ...nodeStatus };
-    updatedStatus[node].running = !updatedStatus[node].running;
-    
-    if (updatedStatus[node].running) {
-      updatedStatus[node].connections = Math.floor(Math.random() * 10) + 1;
-      updatedStatus[node].lastBlock = new Date();
-      toast.success(`${node.charAt(0).toUpperCase() + node.slice(1)} node started`);
-    } else {
-      updatedStatus[node].connections = 0;
-      toast.success(`${node.charAt(0).toUpperCase() + node.slice(1)} node stopped`);
-    }
-    
-    setNodeStatus(updatedStatus);
-  };
-
   const getNodeIcon = (node: string) => {
     switch (node) {
       case 'bitcoin':
@@ -326,7 +276,7 @@ const NodesView: React.FC = () => {
       >
         <div>
           <h2 className="text-3xl font-bold">Blockchain Nodes</h2>
-          <p className="text-slate-400 mt-1">Manage your full and light nodes</p>
+          <p className="text-slate-400 mt-1">Live status of the network's nodes, and how to run your own</p>
         </div>
         
         <div className="flex items-center space-x-3">
@@ -348,18 +298,10 @@ const NodesView: React.FC = () => {
             <Settings className="w-4 h-4" />
             <span>RPC Settings</span>
           </motion.button>
-          <motion.button
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            className="flex items-center space-x-2 px-4 py-2 bg-yellow-600 hover:bg-yellow-700 rounded-lg transition-colors disabled:opacity-50"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </motion.button>
         </div>
       </motion.div>
+
+      <NodeStatus />
 
       {/* Node Selection Tabs */}
       <div className="flex items-center space-x-2 overflow-x-auto pb-2">
@@ -379,7 +321,6 @@ const NodesView: React.FC = () => {
               {getNodeIcon(node)}
             </span>
             <span className="capitalize">{node === 'hth' ? 'HTH' : node === 'raptoreum' ? 'RTM' : node}</span>
-            <div className={`w-2 h-2 rounded-full ${nodeStatus[node].running ? 'bg-emerald-400' : 'bg-red-400'}`}></div>
           </motion.button>
         ))}
       </div>
@@ -406,31 +347,9 @@ const NodesView: React.FC = () => {
                 </div>
               </div>
             </div>
-            <div className="flex items-center space-x-2">
-              <div className={`w-2 h-2 rounded-full ${nodeStatus[activeTab].running ? 'bg-emerald-400' : 'bg-red-400'}`}></div>
-              <span className="text-sm">{nodeStatus[activeTab].running ? 'Running' : 'Stopped'}</span>
-            </div>
           </div>
 
           <div className="space-y-4">
-            <div className="flex justify-between">
-              <span className="text-slate-400">Status:</span>
-              <span className={nodeStatus[activeTab].running ? 'text-emerald-400' : 'text-red-400'}>
-                {nodeStatus[activeTab].running ? (nodeStatus[activeTab].syncing ? 'Syncing' : 'Synced') : 'Offline'}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Block Height:</span>
-              <span>{nodeStatus[activeTab].blockHeight.toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Connections:</span>
-              <span>{nodeStatus[activeTab].connections}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Last Block:</span>
-              <span>{nodeStatus[activeTab].lastBlock.toLocaleTimeString()}</span>
-            </div>
             <div className="flex justify-between">
               <span className="text-slate-400">Consensus:</span>
               <div className="flex items-center space-x-1">
@@ -440,29 +359,6 @@ const NodesView: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-6">
-            {nodeStatus[activeTab].running ? (
-              <motion.button
-                onClick={() => toggleNodeRunning(activeTab)}
-                className="w-full flex items-center justify-center space-x-2 py-2 bg-red-600/20 hover:bg-red-600/30 rounded-lg text-sm font-medium transition-colors border border-red-500/30"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Square className="w-4 h-4" />
-                <span>Stop Node</span>
-              </motion.button>
-            ) : (
-              <motion.button
-                onClick={() => toggleNodeRunning(activeTab)}
-                className="w-full flex items-center justify-center space-x-2 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 rounded-lg text-sm font-medium transition-colors border border-emerald-500/30"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Play className="w-4 h-4" />
-                <span>Start Node</span>
-              </motion.button>
-            )}
-          </div>
         </motion.div>
 
         <motion.div
@@ -656,12 +552,6 @@ const NodesView: React.FC = () => {
                     <span className="text-slate-400">Minimum Stake Age:</span>
                     <span>3 hours</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Staking Status:</span>
-                    <span className={nodeStatus.ghost.running ? 'text-emerald-400' : 'text-red-400'}>
-                      {nodeStatus.ghost.running ? 'Active' : 'Inactive'}
-                    </span>
-                  </div>
                 </div>
               </div>
             </div>
@@ -687,12 +577,6 @@ const NodesView: React.FC = () => {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Mining Status:</span>
-                    <span className={nodeStatus.troll.running ? 'text-emerald-400' : 'text-red-400'}>
-                      {nodeStatus.troll.running ? 'Active' : 'Inactive'}
-                    </span>
-                  </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">Mining Hardware:</span>
                     <span>CPU/GPU</span>
@@ -727,12 +611,6 @@ const NodesView: React.FC = () => {
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Mining Status:</span>
-                    <span className={nodeStatus.raptoreum.running ? 'text-emerald-400' : 'text-red-400'}>
-                      {nodeStatus.raptoreum.running ? 'Active' : 'Inactive'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
                     <span className="text-slate-400">SmartNodes:</span>
                     <span>Supported</span>
                   </div>
@@ -745,96 +623,6 @@ const NodesView: React.FC = () => {
             </div>
           )}
 
-          {/* Node Management */}
-          <div className="mt-6">
-            <h4 className="font-medium text-yellow-400 mb-3">Node Management</h4>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-slate-900/50 rounded-lg p-4 border border-slate-700/30">
-                <h5 className="font-medium mb-2">Configuration</h5>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Node Type:</span>
-                    <span>{activeTab === 'ethereum' ? 'Light' : 'Full'}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Auto-start:</span>
-                    <span>Enabled</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Pruning:</span>
-                    <span>{activeTab === 'bitcoin' || activeTab === 'litecoin' ? 'Enabled' : 'Disabled'}</span>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="bg-slate-900/50 rounded-lg p-4 border border-slate-700/30">
-                <h5 className="font-medium mb-2">Network</h5>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Inbound Connections:</span>
-                    <span>{Math.floor(nodeStatus[activeTab].connections / 2)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Outbound Connections:</span>
-                    <span>{Math.ceil(nodeStatus[activeTab].connections / 2)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Network Type:</span>
-                    <span>IPv4 + IPv6</span>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="bg-slate-900/50 rounded-lg p-4 border border-slate-700/30">
-                <h5 className="font-medium mb-2">Storage</h5>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Blockchain Size:</span>
-                    <span>
-                      {activeTab === 'bitcoin' ? '500 GB' : 
-                       activeTab === 'ethereum' ? '950 GB' : 
-                       activeTab === 'litecoin' ? '80 GB' : 
-                       activeTab === 'monero' ? '150 GB' : 
-                       activeTab === 'altcoin' ? '45 GB' : 
-                       activeTab === 'ghost' ? '15 GB' : 
-                       activeTab === 'troll' ? '5 GB' : 
-                       activeTab === 'hth' ? '8 GB' : 
-                       activeTab === 'raptoreum' ? '50 GB' : '0 GB'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Free Space:</span>
-                    <span>1.2 TB</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Database Engine:</span>
-                    <span>{activeTab === 'raptoreum' ? 'Berkeley DB' : 'LevelDB'}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Node Logs */}
-          <div className="mt-6">
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="font-medium text-yellow-400">Node Logs</h4>
-              <span className="text-xs text-slate-400">Last 5 entries</span>
-            </div>
-            <div className="bg-slate-900/70 rounded-lg p-4 border border-slate-700/50 font-mono text-xs h-32 overflow-y-auto">
-              {nodeStatus[activeTab].running ? (
-                <div className="space-y-1">
-                  <p><span className="text-blue-400">[{new Date().toLocaleTimeString()}]</span> Block height: {nodeStatus[activeTab].blockHeight}</p>
-                  <p><span className="text-blue-400">[{new Date(Date.now() - 30000).toLocaleTimeString()}]</span> Received block header from peer 0x742d35Cc</p>
-                  <p><span className="text-blue-400">[{new Date(Date.now() - 60000).toLocaleTimeString()}]</span> Connected to {nodeStatus[activeTab].connections} peers</p>
-                  <p><span className="text-blue-400">[{new Date(Date.now() - 90000).toLocaleTimeString()}]</span> Synchronization status: {nodeStatus[activeTab].syncing ? 'in progress' : 'complete'}</p>
-                  <p><span className="text-blue-400">[{new Date(Date.now() - 120000).toLocaleTimeString()}]</span> Node started successfully</p>
-                </div>
-              ) : (
-                <p><span className="text-red-400">[{new Date().toLocaleTimeString()}]</span> Node is not running</p>
-              )}
-            </div>
-          </div>
         </motion.div>
       </div>
 

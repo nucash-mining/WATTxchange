@@ -9,6 +9,7 @@
 
 import { WATTXCHANGE_COINS, getCoinConfig, electrumFor, toKdfCoinsFile } from '../config/mm2Coins';
 import { getEndpoint, tradeableCoins } from '../config/nodeEndpoints';
+import { ethers } from 'ethers';
 import { bootKdf, kdfRpc, kdfIsUp } from '../kdf/kdfClient';
 import { walletService } from './walletService';
 
@@ -151,6 +152,20 @@ interface MM2Error {
 }
 
 type MM2Response<T> = T | MM2Error;
+
+/**
+ * Zcash-style coins (BTCZ, ZEC) start their addresses with two version bytes. The
+ * engine's offline key list leaves the first one out, which gives an address that does
+ * not exist on the chain, so put it back.
+ */
+function withTwoBytePrefix(coin: string, address: string): string {
+  const { taddr, pubtype } = (getCoinConfig(coin) ?? {}) as { taddr?: number; pubtype?: number };
+  if (!taddr || pubtype === undefined) return address;
+  const raw = ethers.getBytes(ethers.toBeHex(ethers.decodeBase58(address)));
+  if (raw.length !== 25 || raw[0] !== pubtype) return address;
+  const body = ethers.concat([new Uint8Array([taddr]), raw.slice(0, 21)]);
+  return ethers.encodeBase58(ethers.concat([body, ethers.dataSlice(ethers.sha256(ethers.sha256(body)), 0, 4)]));
+}
 
 /** Calls that commit funds, so they must run on the signed-in wallet. */
 const ORDER_METHODS = new Set(['setprice', 'buy', 'sell', 'withdraw']);
@@ -883,22 +898,29 @@ class MM2Service {
     return key;
   }
 
-  /** The signed-in seed the swap engine is running on, for the user's own backup; null before it boots. */
-  getActiveSeed(): { seed: string; kind: 'login' } | null {
-    return this.bootedSeed ? { seed: this.bootedSeed, kind: 'login' } : null;
-  }
-
   /**
-   * Export one enabled coin's private key (kdf `show_priv_key`): WIF for UTXO
-   * coins, hex for EVM coins. Runs locally in the browser engine — the key never
-   * leaves this page.
+   * Address and private key of every coin in the swap wallet. The engine works these
+   * out on its own, so no coin has to be connected first. It has its own way of turning
+   * the seed into keys: these addresses differ from the ones other wallets make from the
+   * same words. Nothing leaves this page.
    */
-  async exportPrivKey(coin: string): Promise<string> {
-    const r = await this.rpcCall<{ result: { coin: string; priv_key: string } }>('show_priv_key', { coin });
-    if ('error' in r && (r as { error?: string }).error) throw new Error(String((r as { error?: string }).error));
-    const key = (r as { result?: { priv_key?: string } }).result?.priv_key;
-    if (!key) throw new Error(`No key returned for ${coin}`);
-    return key;
+  async swapWalletKeys(): Promise<{ coin: string; address: string; privKey: string }[]> {
+    const coins = [...new Set(tradeableCoins())].filter((c) => getCoinConfig(c));
+    const read = async (list: string[]) => {
+      const r = await this.request<{ result: { coin: string; address: string; priv_key: string }[] | { result: { coin: string; address: string; priv_key: string }[] } }>(
+        'get_private_keys', { mmrpc: '2.0', id: 1, params: { coins: list, mode: 'iguana' } });
+      const rows = Array.isArray(r.result) ? r.result : r.result.result;
+      return rows.map((k) => ({ coin: k.coin, address: withTwoBytePrefix(k.coin, k.address), privKey: k.priv_key }));
+    };
+    try {
+      return await read(coins);
+    } catch {
+      // One coin the engine can't derive fails the whole list, so ask one at a time.
+      const out = [];
+      for (const c of coins) out.push(...(await read([c]).catch(() => [])));
+      if (!out.length) throw new Error('The swap engine did not return any keys.');
+      return out;
+    }
   }
 
   /**

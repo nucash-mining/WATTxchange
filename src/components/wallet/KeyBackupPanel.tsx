@@ -44,11 +44,26 @@ async function decryptPayload(f: BackupFile, password: string): Promise<Payload>
   }
 }
 
+type Entry = { id: string; coin: string; address: string; privKey: string };
+
+/** The main wallet's addresses. ETH, ALT and WATT share one, so each address is listed once. */
+function walletEntries(): Entry[] {
+  const byAddress = new Map<string, Entry>();
+  for (const chain of walletService.getSupportedChains()) for (const a of walletService.getAllAddresses(chain)) {
+    const e = byAddress.get(a.address);
+    if (!e) byAddress.set(a.address, { id: `wallet:${a.address}`, coin: chain, address: a.address, privKey: a.privateKey });
+    else if (!e.coin.split(', ').includes(chain)) e.coin += `, ${chain}`;
+  }
+  return [...byAddress.values()];
+}
+
 const KeyBackupPanel: React.FC = () => {
   const [seed, setSeed] = useState<{ seed: string; kind: string } | null>(null);
+  const [wallet, setWallet] = useState<Entry[] | null>(null);
+  const [swap, setSwap] = useState<Entry[]>([]);
+  const [loadingSwap, setLoadingSwap] = useState(false);
+  const [shown, setShown] = useState<Set<string>>(new Set());
   const [showSeed, setShowSeed] = useState(false);
-  const [keys, setKeys] = useState<Record<string, { address?: string; privKey: string }>>({});
-  const [coins, setCoins] = useState<{ ticker: string; address: string }[]>([]);
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [msg, setMsg] = useState('');
@@ -58,39 +73,46 @@ const KeyBackupPanel: React.FC = () => {
 
   const load = async () => {
     setMsg('');
-    const s = mm2Service.getActiveSeed() ?? (walletService.getMnemonic() ? { seed: walletService.getMnemonic() as string, kind: 'login' } : null);
-    if (!s) { setMsg('The swap wallet has not started yet. Open the Atomic Swap tab (or sign in) first.'); return; }
-    setSeed(s);
-    const en = await mm2Service.getEnabledCoins().catch(() => null);
-    setCoins(en?.result ?? []);
+    const own = walletEntries();
+    const phrase = walletService.getMnemonic();
+    if (!own.length && !phrase) { setMsg('Sign in to your wallet first.'); return; }
+    setWallet(own);
+    setSeed(phrase ? { seed: phrase, kind: 'login' } : null);
+    if (!phrase) return;
+    setLoadingSwap(true);
+    try {
+      const active = mm2Service.getActiveSeed();
+      if (active && active.seed !== phrase) throw new Error('it is still on the wallet you used before. Reload the page and sign in again');
+      setSwap((await mm2Service.swapWalletKeys()).map((k) => ({ id: `swap:${k.coin}`, ...k })));
+    } catch (e) {
+      setMsg(`Could not read the swap wallet: ${(e as Error).message}`);
+    } finally { setLoadingSwap(false); }
   };
 
-  const revealKey = async (ticker: string, address: string) => {
-    try {
-      const k = await mm2Service.exportPrivKey(ticker);
-      setKeys(prev => ({ ...prev, [ticker]: { address, privKey: k } }));
-    } catch (e) {
-      setMsg(`${ticker}: ${(e as Error).message}`);
-    }
-  };
+  const toggle = (id: string) => setShown((prev) => {
+    const next = new Set(prev);
+    if (!next.delete(id)) next.add(id);
+    return next;
+  });
 
   const download = async () => {
-    if (!seed) return;
+    if (!wallet) return;
+    if (loadingSwap) { setMsg('Wait for the swap wallet addresses to load, so the backup includes them.'); return; }
+    if (seed && !swap.length) { setMsg('The swap wallet addresses did not load, so the backup would be missing them. Press Reload and try again.'); return; }
     if (pw.length < 10) { setMsg('Use a password of at least 10 characters.'); return; }
     if (pw !== pw2) { setMsg('The passwords do not match.'); return; }
     setMsg('Encrypting…');
-    const all = { ...keys };
-    for (const c of coins) {
-      if (all[c.ticker]) continue;
-      try { all[c.ticker] = { address: c.address, privKey: await mm2Service.exportPrivKey(c.ticker) }; } catch { /* coin without exportable key */ }
-    }
-    const file = await encryptPayload({ seed: seed.seed, seedKind: seed.kind, keys: all, created: new Date().toISOString() }, pw);
+    const all: Payload['keys'] = {};
+    for (const e of wallet) if (e.privKey) all[`Wallet ${e.coin} ${e.address}`] = { address: e.address, privKey: e.privKey };
+    for (const e of swap) all[`Swap wallet ${e.coin}`] = { address: e.address, privKey: e.privKey };
+    if (!seed && !Object.keys(all).length) { setMsg('There are no keys here to back up. Export them from your browser wallet.'); return; }
+    const file = await encryptPayload({ seed: seed?.seed ?? '', seedKind: seed?.kind ?? 'none', keys: all, created: new Date().toISOString() }, pw);
     const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url; a.download = `wattxchange-key-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     setPw(''); setPw2('');
-    setMsg(`Backup downloaded with the seed and ${Object.keys(all).length} coin key(s). Keep the file and its password in separate places.`);
+    setMsg(`Backup downloaded with ${seed ? 'the seed and ' : ''}${Object.keys(all).length} private keys. Keep the file and its password in separate places.`);
   };
 
   const pickFile = async (f: File | undefined) => {
@@ -107,7 +129,7 @@ const KeyBackupPanel: React.FC = () => {
   const useRestoredSeed = async () => {
     if (!restored) return;
     if (!ethers.Mnemonic.isValidMnemonic(restored.seed)) {
-      setMsg('This backup holds a session seed, not a 12/24-word phrase. Import its per-coin keys into a wallet instead.');
+      setMsg('This backup has no 12 or 24-word phrase. Import its private keys into a wallet instead.');
       return;
     }
     await walletService.initializeFromMnemonic(restored.seed);
@@ -116,19 +138,37 @@ const KeyBackupPanel: React.FC = () => {
 
   const copy = (t: string) => { void navigator.clipboard?.writeText(t); setMsg('Copied. Clear your clipboard when you are done.'); };
 
+  const list = (entries: Entry[]) => entries.map((e) => (
+    <div key={e.id} className="bg-gray-800/50 rounded-lg px-3 py-2 space-y-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <b className="min-w-[4rem]">{e.coin}</b>
+        <span className="font-mono text-xs text-gray-400 break-all flex-1 min-w-0">{e.address}</span>
+        {e.privKey
+          ? <button onClick={() => toggle(e.id)} aria-label={`${shown.has(e.id) ? 'Hide' : 'Show'} private key for ${e.coin} ${e.address}`} className="text-yellow-300 hover:text-yellow-200 text-xs">{shown.has(e.id) ? 'Hide private key' : 'Show private key'}</button>
+          : <span className="text-xs text-gray-500">Kept in your browser wallet. Export it there.</span>}
+      </div>
+      {shown.has(e.id) && (
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-xs break-all select-all">{e.privKey}</span>
+          <button onClick={() => copy(e.privKey)} aria-label={`Copy private key for ${e.coin}`} className="text-gray-400 hover:text-white"><Copy className="w-4 h-4" /></button>
+        </div>
+      )}
+    </div>
+  ));
+
   return (
     <div className="bg-gray-900/70 border border-gray-800 rounded-xl p-4 space-y-4 text-sm">
       <h3 className="font-semibold flex items-center gap-2"><KeyRound className="w-4 h-4 text-yellow-400" /> Back up your keys</h3>
       <div className="flex gap-2 text-amber-200 bg-amber-900/20 border border-amber-800/50 rounded-lg p-3">
         <ShieldAlert className="w-5 h-5 flex-shrink-0" />
-        <span>Anyone with your seed phrase or a private key can take the coins. WATTxchange never sees them: they are read from the swap engine running in this page, and the backup file is encrypted here before you download it.</span>
+        <span>Anyone with your seed phrase or a private key can take the coins. WATTxchange never sees them: they are read inside this page, and the backup file is encrypted here before you download it.</span>
       </div>
 
-      {!seed ? (
-        <button onClick={() => void load()} className="bg-yellow-500 hover:bg-yellow-400 text-black font-semibold px-4 py-2 rounded-lg">Load my keys</button>
+      {!wallet ? (
+        <button onClick={() => void load()} className="bg-yellow-500 hover:bg-yellow-400 text-black font-semibold px-4 py-2 rounded-lg">Show my addresses</button>
       ) : (
         <>
-          <div className="space-y-2">
+          {seed && <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-gray-300">
                 Seed phrase
@@ -139,29 +179,28 @@ const KeyBackupPanel: React.FC = () => {
               </div>
             </div>
             <div className={`font-mono bg-black/50 border border-gray-700 rounded-lg p-3 break-words select-all ${showSeed ? '' : 'blur-sm select-none'}`}>{showSeed ? seed.seed : 'hidden hidden hidden hidden hidden hidden hidden hidden hidden hidden hidden hidden'}</div>
-          </div>
+          </div>}
 
-          <div className="space-y-1">
-            <div className="text-gray-300">Private key for each coin</div>
-            {!coins.length && <div className="text-gray-500">No coins enabled in the swap wallet yet.</div>}
-            {coins.map(c => (
-              <div key={c.ticker} className="flex flex-wrap items-center gap-2 bg-gray-800/50 rounded-lg px-3 py-2">
-                <b className="w-16">{c.ticker}</b>
-                <span className="font-mono text-xs text-gray-400 truncate flex-1 min-w-0">{c.address}</span>
-                {keys[c.ticker] ? (
-                  <>
-                    <span className="font-mono text-xs break-all select-all">{keys[c.ticker].privKey}</span>
-                    <button onClick={() => copy(keys[c.ticker].privKey)} className="text-gray-400 hover:text-white"><Copy className="w-4 h-4" /></button>
-                  </>
-                ) : (
-                  <button onClick={() => void revealKey(c.ticker, c.address)} className="text-yellow-300 hover:text-yellow-200 text-xs">Show key</button>
-                )}
+          {wallet.length > 0 && (
+            <div className="space-y-1">
+              <div className="text-gray-300">Your wallet addresses</div>
+              {list(wallet)}
+            </div>
+          )}
+
+          {seed && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-gray-300">Your swap wallet addresses</span>
+                <button onClick={() => void load()} disabled={loadingSwap} className="text-xs text-gray-400 hover:text-white">{loadingSwap ? 'Loading…' : 'Reload'}</button>
               </div>
-            ))}
-          </div>
+              <p className="text-xs text-amber-200">Atomic swaps use these addresses, which are different from the ones above. Other wallets won't find these coins from your seed phrase, so save these private keys too.</p>
+              {list(swap)}
+            </div>
+          )}
 
           <div className="space-y-2">
-            <div className="text-gray-300">Encrypted backup file (seed + every coin key)</div>
+            <div className="text-gray-300">Encrypted backup file with everything above</div>
             <div className="flex flex-wrap gap-2">
               <input type="password" value={pw} onChange={e => setPw(e.target.value)} placeholder="Backup password (10+ characters)" className="bg-gray-800 border border-gray-700 rounded px-3 py-1.5 flex-1 min-w-[200px]" />
               <input type="password" value={pw2} onChange={e => setPw2(e.target.value)} placeholder="Repeat password" className="bg-gray-800 border border-gray-700 rounded px-3 py-1.5 flex-1 min-w-[200px]" />
@@ -182,10 +221,10 @@ const KeyBackupPanel: React.FC = () => {
         </div>
         {restored && (
           <div className="bg-black/40 border border-gray-700 rounded-lg p-3 space-y-2">
-            <div className="text-gray-400 text-xs">Backup from {new Date(restored.created).toLocaleString()} · {Object.keys(restored.keys).length} coin key(s)</div>
-            <div className="font-mono break-words select-all">{restored.seed}</div>
+            <div className="text-gray-400 text-xs">Backup from {new Date(restored.created).toLocaleString()} · {Object.keys(restored.keys).length} private keys</div>
+            {restored.seed && <div className="font-mono break-words select-all">{restored.seed}</div>}
             {Object.entries(restored.keys).map(([t, k]) => <div key={t} className="font-mono text-xs break-all"><b>{t}</b> {k.address} · {k.privKey}</div>)}
-            <button onClick={() => void useRestoredSeed()} className="bg-yellow-500 hover:bg-yellow-400 text-black font-semibold px-3 py-1.5 rounded-lg">Sign in with this seed</button>
+            {restored.seed && <button onClick={() => void useRestoredSeed()} className="bg-yellow-500 hover:bg-yellow-400 text-black font-semibold px-3 py-1.5 rounded-lg">Sign in with this seed</button>}
           </div>
         )}
       </div>

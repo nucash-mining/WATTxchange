@@ -8,7 +8,7 @@ const FORM = '/miner-setup.html'
 
 // open: the lane hands out work. paused: the port answers but sends no work. soon: no mining server yet.
 // gpu: GPU science only, no mining.
-const STATE = { open: 'Open', paused: 'Paused', soon: 'Not open yet', gpu: 'GPU science' }
+const STATE = { coming: 'Coming soon', open: 'Open', paused: 'Paused', soon: 'Not open yet', gpu: 'GPU science' }
 
 // The merged-mining stratums. A lane is open only if a test miner gets a job from it.
 const LANES = [
@@ -24,6 +24,11 @@ const eth = `lolMiner --algo ETHASH --ethstratum ETHPROXY \\\n  --pool ${HOST}:3
 const asic = (port, sym) => `URL:      stratum+tcp://${HOST}:${port}\nUser:     ${sym}_ADDRESS+WTX_ADDRESS.rig1\nPassword: x`
 const BLOCKED = 'Connected but no work arriving? Some routers and internet providers block mining messages. Try another connection.'
 
+// The node kit's page and links appear once its downloads are published.
+const KIT_LIVE = false
+// Height set in WATTx's code (nAuxPowForkHeight); the date is worked out from recent block times.
+const GOOSE_START = 'WATTx block 150,000, around January 22, 2027'
+
 const COINS = [
   { id: 'monero', name: 'Monero', sym: 'XMR', logo: 'xmr', color: '#ff8a3d', algo: 'RandomX', gear: 'CPU',
     lead: 'Mine Monero and WATTx with the same CPU work.', cmd: xmrig, tool: 'XMRig',
@@ -31,8 +36,7 @@ const COINS = [
   { id: 'goosecoin', name: 'GooseCoin', sym: 'GOOSE', logo: 'goose', color: '#f2d36b', algo: 'Kessler@Home', gear: 'GPU', state: 'gpu', title: 'GooseCoin GPU science',
     lead: 'Your GPU does Kessler@Home science whenever nobody is using it for the LLM: not you, and not anyone else on the GH0ST_B0Y network.',
     more: ['80% of each GooseCoin block pays for Kessler@Home science.',
-      'To be paid GOOSE, link your Kessler@Home account to your address in the GooseCoin wallet.',
-      'GooseCoin isn’t merge-mined with WATTx. To earn WTX as well, mine with your CPU: see <a href="/pools/randomx/">the RandomX lane</a>.'] },
+      'To be paid GOOSE, link your Kessler@Home account to your address in the GooseCoin wallet.'] },
   { id: 'bitnet', name: 'Bitnet', sym: 'BITN', logo: 'bitn', color: '#59c3ff', algo: 'SHA-256d', gear: 'ASIC', api: 'https://bitn-exp.wattxchange.app',
     lead: 'Point a SHA-256d miner here to mine Bitnet and WATTx together.', cmd: asic(3334, 'BITN'), tool: 'Your miner’s pool settings', more: [BLOCKED] },
   { id: 'bitcoinz', name: 'BitcoinZ', sym: 'BTCZ', logo: 'btcz', color: '#f7b84b', algo: 'Equihash 144,5', gear: 'GPU',
@@ -60,6 +64,8 @@ const lane = c => LANES.find(l => l.coin === c.id)
 const state = c => c.state || lane(c).state
 const coin = id => COINS.find(c => c.id === id)
 const pill = s => `<span class="pill ${s}">${STATE[s]}</span>`
+const goose = `<div class="soonbox"><h2>GooseCoin and WATTx together ${pill('coming')}</h2>
+<p>Your CPU will mine both coins with the same RandomX work. It starts at <strong>${GOOSE_START}</strong>. GooseCoin pays its miners 20% of each block.</p></div>`
 const logo = (f, n = 40) => f ? `<img src="/pools/logos/${f}.png" alt="" width="${n}" height="${n}">` : ''
 
 const page = (path, { title, desc, color = '#f5c542', main }) => {
@@ -76,7 +82,7 @@ const page = (path, { title, desc, color = '#f5c542', main }) => {
 <link rel="stylesheet" href="/pools/pool.css">
 </head>
 <body style="--c:${color}">
-<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/pools/stats/">Stats</a><a href="${FORM}">Miner setup</a></div></nav>
+<nav><div class="wrap"><a class="home" href="/pools/">WATTxchange Pools</a><a href="/pools/wattx/">WATTx</a><a href="/pools/randomx/">RandomX lane</a><a href="/pools/stats/">Stats</a>${KIT_LIVE ? '<a href="/pools/node-kit/">Run nodes</a>' : ''}<a href="${FORM}">Miner setup</a></div></nav>
 <main class="wrap">
 ${main}
 </main>
@@ -139,6 +145,7 @@ ${RANGE}
 ${charts(c)}
 <div class="body"><section>
 ${connect}
+${c.id === 'goosecoin' ? goose : ''}
 ${l ? PAID(c) : ''}
 ${c.more ? `<h2>Good to know</h2><ul class="notes">${c.more.map(m => `<li>${m}</li>`).join('')}</ul>` : ''}
 ${c.site || c.api ? `<p><a href="${c.site || c.api}">${c.name} block explorer</a></p>` : ''}
@@ -159,6 +166,7 @@ page('', {
 <p><a class="btn" href="${FORM}">Set up a miner</a> <a class="btn alt" href="/pools/stats/">See live stats</a></p></div></header>
 <h2>Lanes</h2>
 ${board}
+${goose}
 <h2>Pools by coin</h2>
 <ul class="coins big"><li><a href="/pools/wattx/">${logo('wtx', 40)}<span>WATTx<small>All four algorithms</small></span></a></li>${COINS.map(c =>
   `<li><a href="/pools/${c.id}/">${logo(c.logo, 40)}<span>${c.name}<small>${c.algo}</small></span>${pill(state(c))}</a></li>`).join('')}</ul>
@@ -183,6 +191,7 @@ ${code('Username', 'PARENT_COIN_ADDRESS+WTX_ADDRESS.rig1')}
 <p>The pool refuses a login without a valid WATTx address, so a typo can’t send your WTX to someone else.</p>
 <h2>How you’re paid</h2>
 <p>Each WTX block pays the connected miners directly, in proportion to the work they did. There’s no balance to withdraw and no minimum.</p>
+<p>If one address, or everyone on one internet connection, does more than half of a chain’s mining, the pool keeps the reward for the part above half.</p>
 </section><aside>${others('wattx')}</aside></div>` })
 
 page('randomx', {
@@ -197,6 +206,7 @@ page('randomx', {
 <h2>CPU: Monero and WATTx ${pill('open')}</h2>
 ${cmds('XMRig', xmrig)}
 <p>You’re paid in WTX for your share of each block. The pool hasn’t found a Monero block since it last started on December 11, so don’t count on XMR.</p>
+${goose}
 <h2>GPU: GH0ST_B0Y EV-LLM, then science ${pill('open')}</h2>
 <p>It runs on Linux and Windows. You need BOINC, a <a href="https://kesslerathome.org/signup.php">Kessler@Home account</a> and an agent token from your <a href="https://llm-api.wattxchange.app/dashboard">GH0ST_B0Y dashboard</a>. Windows also needs Python and Ollama. The setup form turns it all into one file to run.</p>
 <ul class="notes"><li>LLM work goes first, whether it’s your own chat in Ollama or a job from another user. Science pauses and frees the GPU. In our test on an RTX 2080 Super, short jobs were answered in 3 to 7 seconds.</li>
@@ -221,5 +231,37 @@ ${[WTX, ...COINS].map(c => `<section class="chain" id="${c.id}" style="--c:${c.c
 ${charts(c)}${c.id === 'wattx' ? `<p class="aside">${STAKE}</p>` : ''}</section>`).join('\n')}
 <h2>Where the numbers come from</h2>
 <ul class="notes"><li>Network hashrate is worked out from the difficulty and times of each chain’s blocks. Points are averages, so a lucky hour doesn’t look like new miners.</li>
-<li>Pool hashrate is worked out from the shares miners send. It has been recorded since December 24, 2026, and jumps around when only a few miners are connected.</li>
+<li>Pool hashrate is worked out from the shares miners send, counting each as the easiest kind. Bigger miners get harder shares, so with them connected the real figure is higher. It has been recorded since December 24, 2026, and jumps around when only a few miners are connected.</li>
 <li>Blocks won are counted on the WATTx chain itself: only blocks that were accepted and paid count.</li></ul>` })
+
+const KIT = 'https://github.com/WATTxChain/WATTx/releases/download/v0.1.8/'
+const DISK = [['WATTx', 'wtx', 3, 'Needed for your own pool'], ['Monero', 'xmr', 125, 'CPU'], ['GooseCoin', 'goose', 2, 'CPU'], ['Bitnet', 'bitn', 8, 'ASIC'],
+  ['Altcoinchain', 'alt', 25, 'GPU'], ['BitcoinZ', 'btcz', 30, 'GPU'], ['HelpTheHomeless', 'hth', 8, 'CPU or GPU'], ['Flopcoin', 'flop', 4, 'ASIC']]
+const total = DISK.reduce((n, d) => n + d[2], 0)
+
+if (KIT_LIVE) page('node-kit', {
+  title: 'WATTx Node Kit for Windows and Linux | WATTxchange', desc: 'Run WATTx and the seven chains mined with it, your own merged-mining pool, and GPU work, from one app.',
+  main: `<header class="top">${logo('wtx', 72)}<div><h1>Run all the nodes from one app</h1>
+<p class="lead">WATTx, the seven chains mined together with it, a pool of your own, CPU mining, and your GPU for the EV-LLM and GooseCoin science.</p>
+<p><a class="btn" href="${KIT}wattx-node-kit-win64.zip">Download for Windows</a> <a class="btn" href="${KIT}wattx-node-kit-linux64.tar.gz">Download for Linux</a></p>
+<p><small>64-bit Windows 10 or 11, or Ubuntu 22.04 or newer. <a href="${KIT}SHA256SUMS">Checksums</a></small></p></div></header>
+<div class="body"><section>
+<h2>Install</h2>
+<p><strong>Windows:</strong> right-click the download, choose Extract All, and open <code>wattx-node-kit.exe</code>. The app has no paid signing certificate, so Windows may warn you: choose More info, then Run anyway. If the firewall asks, allow private networks.</p>
+<p><strong>Linux:</strong></p>
+${code('In a terminal', 'tar xzf wattx-node-kit-linux64.tar.gz\n./wattx-node-kit/wattx-node-kit')}
+<h2>Run nodes</h2>
+<p>Tick the coins you want. The app downloads each one, checks it against a known checksum and starts it. It keeps its own copies and doesn’t touch wallets you already have.</p>
+<p>All eight need about ${total} GB. To use another drive, change the folder in Settings first.</p>
+<ul class="coins">${DISK.map(([n, l, gb, gear]) => `<li><div>${logo(l, 28)}<span>${n}<small>About ${gb} GB. ${gear}</small></span></div></li>`).join('')}</ul>
+<p>Monero takes a day or more to sync. BitcoinZ on Linux needs Ubuntu 24.04 or newer.</p>
+<h2>Run your own pool</h2>
+<p>Tick WATTx and at least one other coin, and wait until both say Ready. Save your payout addresses, then tick the pool. The app shows the address for your miners.</p>
+<h2>Mine with your CPU</h2>
+<p>Mine Monero and WATTx now, on our pool or your own. GooseCoin and WATTx opens at WATTx block 150,000, around January 22, 2027. Antivirus programs often block mining software, so you may need to allow the miner.</p>
+<h2>Use your GPU</h2>
+<p>Your GPU answers EV-LLM questions first. It does Kessler@Home science only while nobody needs the LLM: not you, and not anyone else on the network. Press Set up my GPU in the app. You need:</p>
+<ul class="notes"><li>an agent token from <a href="https://llm.wattxchange.app/contribute/">GH0ST_B0Y</a></li><li>a free <a href="https://kesslerathome.org/signup.php">Kessler@Home account</a>, linked to your address in the GooseCoin wallet so you’re paid GOOSE</li><li>on Windows, <a href="https://python.org">Python</a> and <a href="https://ollama.com">Ollama</a></li></ul>
+<h2>Stop or uninstall</h2>
+<p>Untick a coin and wait for Stopped. Ending a node from the Task Manager can damage its data. To uninstall, stop every node, close the kit and delete its folder. If you made a wallet with one of the nodes, back it up from <code>data</code> first.</p>
+</section><aside>${others('')}</aside></div>` })

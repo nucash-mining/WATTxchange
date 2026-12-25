@@ -170,6 +170,15 @@ export const NODE_ENDPOINTS: Record<string, NodeEndpoint> = {
     electrum: [{ url: env('VITE_IXC_ELECTRUM_WSS') || 'electrum-ixc.wattxchange.app:443', protocol: 'WSS' }],
     electrumReady: true
   },
+  THA: {
+    symbol: 'THA',
+    name: 'THA',
+    protocol: 'UTXO',
+    // Our server trims headers to 80 bytes, which kdf needs to time refunds.
+    electrum: [{ url: env('VITE_THA_ELECTRUM_WSS') || 'electrum-tha.wattxchange.app:443', protocol: 'WSS' }],
+    electrumReady: true,
+    explorer: 'https://tha-exp.wattxchange.app'
+  },
   XMR: {
     symbol: 'XMR',
     name: 'Monero',

@@ -99,7 +99,9 @@ export const NODE_ENDPOINTS: Record<string, NodeEndpoint> = {
     protocol: 'UTXO',
     nativeRpc: env('VITE_GHOST_RPC') || `${ORACLE_HOST}:51725`,
     electrum: [{ url: env('VITE_GHOST_ELECTRUM') || 'electrum-ghost.wattxchange.app:443', protocol: 'WSS' }],
-    electrumReady: true,
+    // Not swappable: kdf can't parse GHOST's 112-byte headers or its transaction
+    // format, so it can never tell when a refund is due. The server itself is fine.
+    electrumReady: false,
     explorer: env('VITE_GHOST_EXPLORER') || 'https://explorer.ghostbyjohnmcafee.com'
   },
   TROLL: {

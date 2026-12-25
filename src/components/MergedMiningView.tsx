@@ -179,6 +179,16 @@ Password: x`,
 
 const VALID_IDS = COINS.map((c) => c.id);
 
+const GUIDES: { label: string; href: string }[] = [
+  { label: 'All mining pools', href: '/pools/' },
+  { label: 'Pool stats and charts', href: '/pools/stats/' },
+  { label: 'Miner setup form', href: '/miner-setup.html' },
+  { label: 'CPU mining with GPU science or LLM jobs', href: '/pools/randomx/' },
+  { label: 'GH0ST_B0Y LLM', href: 'https://llm.wattxchange.app/' },
+  { label: 'Run a GH0ST_B0Y node', href: 'https://llm.wattxchange.app/run-a-node' },
+  { label: 'GH0ST_B0Y hosting docs', href: 'https://llm.wattxchange.app/docs/hosting' },
+];
+
 // ── Stat card ─────────────────────────────────────────────────────────────────
 interface StatCardProps {
   label: string;
@@ -301,6 +311,21 @@ const MergedMiningView: React.FC = () => {
         <p className="text-slate-400 text-sm mt-1">
           Mine Monero, Bitnet, Altcoinchain or BitcoinZ, and the same work earns WTX
         </p>
+
+        <nav aria-label="Pools, stats and guides" className="flex flex-wrap gap-2 mt-3">
+          {GUIDES.map((g) => (
+            <a
+              key={g.href}
+              href={g.href}
+              target="_blank"
+              rel="noopener"
+              className="px-3 py-1.5 rounded-md text-xs font-medium bg-slate-700/60 text-slate-300
+                hover:bg-slate-600/60 hover:text-white border border-slate-600/50 transition-colors"
+            >
+              {g.label}
+            </a>
+          ))}
+        </nav>
 
         {/* Tab switcher */}
         <div className="flex gap-1 mt-4 mb-0 border-b border-slate-700/50">

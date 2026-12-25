@@ -570,14 +570,7 @@ const WalletView: React.FC = () => {
       )}
 
       {/* Node Status */}
-      {!isMobile && (
-        <NodeStatus
-          // Only pass the chains of nodeType 'full' or 'light', conforming to Chain[]
-          chains={chainsWithPrices.filter(
-            (chain) => chain.nodeType === 'full' || chain.nodeType === 'light'
-          )}
-        />
-      )}
+      {!isMobile && <NodeStatus />}
 
       {/* Balance Cards */}
       {!isMobile ? (

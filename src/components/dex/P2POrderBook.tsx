@@ -4,6 +4,8 @@ import { mm2Service } from '../../services/mm2Service';
 import { walletService } from '../../services/walletService';
 import { WATTXCHANGE_COINS } from '../../config/mm2Coins';
 import { tradeableCoins } from '../../config/nodeEndpoints';
+import { explain } from '../../services/valueTrade';
+import { toDecimal } from '../../services/fillPlanner';
 
 /**
  * P2P order book: every resting order people have posted for a pair, from two
@@ -32,6 +34,8 @@ type Row = {
   id: string;
   mine?: boolean;
   take?: string;          // PartyBot command
+  exact?: { numer: string; denom: string }; // price as the engine holds it
+  min?: number;           // smallest fill, in base
   expires?: number;
 };
 
@@ -53,6 +57,7 @@ const P2POrderBook: React.FC<{ initialBase?: string; initialRel?: string }> = ({
   const [price, setPrice] = useState('');
   const [amount, setAmount] = useState('');
   const [msg, setMsg] = useState('');
+  const [taking, setTaking] = useState<{ id: string; amount: string } | null>(null);
 
   const atomicOk = swappable.has(base) && swappable.has(rel);
 
@@ -73,16 +78,19 @@ const P2POrderBook: React.FC<{ initialBase?: string; initialRel?: string }> = ({
       setPbState('ok');
     } catch { setPbState('down'); }
     // Atomic swap maker orders
-    if (atomicOk) {
+    if (atomicOk && !walletService.getMnemonic()) {
+      setNote('Sign in on the Wallet tab to see atomic swap orders. The swap engine runs in your browser on your own wallet.');
+    } else if (atomicOk) {
       const ob = await mm2Service.getOrderbook(base, rel).catch(() => null);
-      type E = { price: string; max_volume?: string; base_max_volume?: string; maxvolume?: string; uuid: string; is_mine?: boolean };
+      type E = { price: string; max_volume?: string; base_max_volume?: string; maxvolume?: string; uuid: string; is_mine?: boolean; price_fraction?: Row['exact']; base_min_volume?: string };
+      const more = (e: E) => ({ exact: e.price_fraction, min: e.base_min_volume ? Number(e.base_min_volume) : undefined });
       const vol = (e: E, isBid: boolean) => {
         if (e.base_max_volume) return Number(e.base_max_volume);
         const v = Number(e.max_volume ?? e.maxvolume ?? 0);
         return isBid ? v / Number(e.price) : v;   // legacy bids quote volume in rel
       };
-      for (const e of (ob?.asks ?? []) as unknown as E[]) out.push({ venue: 'atomic', side: 'ask', price: Number(e.price), volume: vol(e, false), id: e.uuid, mine: e.is_mine });
-      for (const e of (ob?.bids ?? []) as unknown as E[]) out.push({ venue: 'atomic', side: 'bid', price: Number(e.price), volume: vol(e, true), id: e.uuid, mine: e.is_mine });
+      for (const e of (ob?.asks ?? []) as unknown as E[]) out.push({ venue: 'atomic', side: 'ask', price: Number(e.price), volume: vol(e, false), id: e.uuid, mine: e.is_mine, ...more(e) });
+      for (const e of (ob?.bids ?? []) as unknown as E[]) out.push({ venue: 'atomic', side: 'bid', price: Number(e.price), volume: vol(e, true), id: e.uuid, mine: e.is_mine, ...more(e) });
       if (!ob) setNote('Swap engine not connected yet — atomic orders appear once it boots (it runs in your browser).');
     } else {
       const why = NO_ATOMIC[base] || NO_ATOMIC[rel];
@@ -127,13 +135,20 @@ const P2POrderBook: React.FC<{ initialBase?: string; initialRel?: string }> = ({
     setMsg('');
     if (r.venue === 'partybot') { void navigator.clipboard?.writeText(r.take || ''); setMsg(`Copied "${r.take}". Run it in any Discord server with PartyBot to take this escrow offer.`); return; }
     if (!requireLogin()) return;
+    const n = Number(taking?.amount);
+    if (!(n > 0) || n > r.volume) { setMsg(`Enter an amount up to ${fmt(r.volume)} ${base}.`); return; }
+    if (r.min && n < r.min) { setMsg(`The smallest fill for this order is ${fmt(r.min)} ${base}.`); return; }
     try {
+      setMsg('Contacting the other wallet…');
       await mm2Service.enableCoinAuto(base); await mm2Service.enableCoinAuto(rel);
-      const res = r.side === 'ask'
-        ? await mm2Service.buy(base, rel, String(r.price), String(r.volume))
-        : await mm2Service.sell(base, rel, String(r.price), String(r.volume));
-      setMsg(res ? `Swap started (${res.result.uuid.slice(0, 8)}). Keep this tab open until it completes; progress is on the Atomic Swap tab.` : 'The engine did not accept the swap.');
-    } catch (e) { setMsg(`Could not start the swap: ${(e as Error).message}`); }
+      // Take this exact order or nothing: an unmatched request must not turn into a resting order.
+      const res = await mm2Service.request<{ result: { uuid: string } }>(r.side === 'ask' ? 'buy' : 'sell', {
+        base, rel, volume: toDecimal(n), price: r.exact ?? toDecimal(r.price, 18),
+        order_type: { type: 'FillOrKill' }, match_by: { type: 'Orders', data: [r.id] },
+      });
+      setTaking(null);
+      setMsg(`Swap requested (${res.result.uuid.slice(0, 8)}). If the other wallet is online it starts within 30 seconds. Keep this tab open until it completes; progress is on the Atomic Swap tab.`);
+    } catch (e) { setMsg(`Could not start the swap: ${explain(e)}`); }
   };
 
   const cancel = async (r: Row) => {
@@ -142,8 +157,8 @@ const P2POrderBook: React.FC<{ initialBase?: string; initialRel?: string }> = ({
     void load();
   };
 
-  const RowView: React.FC<{ r: Row }> = ({ r }) => (
-    <tr className="border-t border-gray-800/60">
+  const rowView = (r: Row) => (
+    <tr key={r.id} className="border-t border-gray-800/60">
       <td className={`px-2 py-1 font-mono ${r.side === 'ask' ? 'text-red-300' : 'text-emerald-300'}`}>{fmt(r.price)}</td>
       <td className="px-2 py-1 font-mono text-right">{fmt(r.volume, 6)}</td>
       <td className="px-2 py-1 font-mono text-right text-gray-400">{fmt(r.price * r.volume, 6)}</td>
@@ -152,12 +167,17 @@ const P2POrderBook: React.FC<{ initialBase?: string; initialRel?: string }> = ({
       </td>
       <td className="px-2 py-1 text-right">
         {r.mine ? <button onClick={() => void cancel(r)} className="text-gray-400 hover:text-white inline-flex items-center gap-1"><X className="w-3 h-3" />Cancel</button>
-          : <button onClick={() => void take(r)} className="text-yellow-300 hover:text-yellow-200 inline-flex items-center gap-1">{r.venue === 'partybot' && <Copy className="w-3 h-3" />}{r.side === 'ask' ? 'Buy' : 'Sell'}</button>}
+          : taking?.id === r.id ? <span className="inline-flex items-center gap-1">
+              <input autoFocus aria-label={`Amount of ${base}`} value={taking.amount} onChange={e => setTaking({ id: r.id, amount: e.target.value })} inputMode="decimal" className="w-24 bg-gray-800 border border-gray-700 rounded px-1.5 py-0.5 text-white" />
+              <button onClick={() => void take(r)} className="text-yellow-300 hover:text-yellow-200">Confirm</button>
+              <button onClick={() => setTaking(null)} aria-label="Back" className="text-gray-400 hover:text-white"><X className="w-3 h-3" /></button>
+            </span>
+          : <button onClick={() => r.venue === 'partybot' ? void take(r) : setTaking({ id: r.id, amount: toDecimal(r.volume) })} className="text-yellow-300 hover:text-yellow-200 inline-flex items-center gap-1">{r.venue === 'partybot' && <Copy className="w-3 h-3" />}{r.side === 'ask' ? 'Buy' : 'Sell'}</button>}
       </td>
     </tr>
   );
 
-  const Table: React.FC<{ title: string; list: Row[] }> = ({ title, list }) => (
+  const table = (title: string, list: Row[]) => (
     <div className="min-w-0">
       <div className="text-xs text-gray-400 mb-1">{title} ({list.length})</div>
       <table className="w-full text-xs">
@@ -165,7 +185,7 @@ const P2POrderBook: React.FC<{ initialBase?: string; initialRel?: string }> = ({
           <th className="text-left px-2 font-normal">Price ({rel})</th><th className="text-right px-2 font-normal">Amount ({base})</th>
           <th className="text-right px-2 font-normal">Total ({rel})</th><th className="text-left px-2 font-normal">Venue</th><th />
         </tr></thead>
-        <tbody>{list.length ? list.map(r => <RowView key={r.id} r={r} />) : <tr><td colSpan={5} className="px-2 py-3 text-gray-500">No orders yet. Post the first one.</td></tr>}</tbody>
+        <tbody>{list.length ? list.map(rowView) : <tr><td colSpan={5} className="px-2 py-3 text-gray-500">No orders yet. Post the first one.</td></tr>}</tbody>
       </table>
     </div>
   );
@@ -187,8 +207,8 @@ const P2POrderBook: React.FC<{ initialBase?: string; initialRel?: string }> = ({
       </div>
       {note && <div className="text-xs text-amber-200 flex gap-1.5"><Info className="w-4 h-4 flex-shrink-0" />{note}</div>}
       <div className="grid md:grid-cols-2 gap-4">
-        <Table title={`Asks: selling ${base}`} list={asks} />
-        <Table title={`Bids: buying ${base}`} list={bids} />
+        {table(`Asks: selling ${base}`, asks)}
+        {table(`Bids: buying ${base}`, bids)}
       </div>
       {spread !== null && <div className="text-xs text-gray-400">Best ask {fmt(asks[0].price)} · best bid {fmt(bids[0].price)} · spread {spread.toFixed(2)}%</div>}
 

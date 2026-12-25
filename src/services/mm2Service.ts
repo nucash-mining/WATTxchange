@@ -152,6 +152,12 @@ interface MM2Error {
 
 type MM2Response<T> = T | MM2Error;
 
+/** Calls that commit funds, so they must run on the signed-in wallet. */
+const ORDER_METHODS = new Set(['setprice', 'buy', 'sell', 'withdraw']);
+
+/** localStorage list of maker orders posted by valueTrade.ts. */
+export const TRACKED_OFFERS_KEY = 'wx_tracked_offers';
+
 class MM2Service {
   private rpcUrl: string = 'http://127.0.0.1:7783';
   private rpcPassword: string = '';
@@ -330,19 +336,19 @@ class MM2Service {
 
   /**
    * Boot the in-browser kdf (WASM) engine and block until its RPC is up.
-   * Idempotent. Seed priority: explicit `passphrase` → the unlocked login
-   * seed (walletService) → a random view-only session seed. Using the login
-   * seed means kdf derives the SAME UTXO addresses the user owns, so swap
-   * deposits are recoverable. The random session seed is view-only: fine for
-   * browsing orderbooks, but funds sent to its derived address are lost on
-   * reload — so the UI must require login before taking a funded swap.
+   * Idempotent. Boots with `passphrase`, or else the unlocked login seed, so kdf
+   * derives the same UTXO addresses the user owns and swap deposits are recoverable.
+   * It never boots on a throwaway seed for browsing: kdf can't change seed without a
+   * page reload (restarting it in place leaves it cut off from the swap network), so
+   * signing in afterwards would leave swaps running on a wallet the user doesn't own.
    */
   async startWasm(passphrase?: string): Promise<void> {
     if (!this.useWasm) return;
     if (kdfIsUp()) { this.isRunning = true; return; }
     if (this.wasmBooting) return this.wasmBooting;
 
-    const seed = passphrase ?? walletService.getMnemonic() ?? this.generateSessionSeed();
+    const seed = passphrase ?? walletService.getMnemonic();
+    if (!seed) throw new Error('Sign in on the Wallet tab to use the swap engine.');
     this.bootedSeed = seed;
     this.wasmBooting = bootKdf(
       {
@@ -356,15 +362,36 @@ class MM2Service {
       (level, line) => {
         if (level <= 2) console.warn('[kdf]', line);
       }
-    ).then(() => { this.isRunning = true; });
+    ).then(async () => {
+      this.isRunning = true;
+      await this.cancelLeftoverOffers();
+    });
 
     return this.wasmBooting;
   }
 
-  private generateSessionSeed(): string {
-    const words = new Uint32Array(8);
-    crypto.getRandomValues(words);
-    return 'wattxchange-session-' + Array.from(words, (w) => w.toString(16)).join('');
+  /**
+   * The engine restores maker orders after a reload, at their old prices. Offers from
+   * valueTrade.ts must not come back stale and unlisted, so cancel them before any
+   * coin is enabled. Ones this seed doesn't own stay listed for later.
+   */
+  private async cancelLeftoverOffers(): Promise<void> {
+    let ids: string[] = [];
+    try { ids = JSON.parse(localStorage.getItem(TRACKED_OFFERS_KEY) || '[]'); } catch { return; }
+    const kept: string[] = [];
+    for (const uuid of ids) {
+      const res = await kdfRpc<{ result?: string }>({ userpass: this.userpass, method: 'cancel_order', uuid }).catch(() => null);
+      if (res?.result !== 'success') kept.push(uuid);
+    }
+    localStorage.setItem(TRACKED_OFFERS_KEY, JSON.stringify(kept.slice(-200)));
+  }
+
+  /** Raw engine call that throws the engine's own message when it refuses. */
+  async request<T>(method: string, params: Record<string, unknown> = {}): Promise<T> {
+    const res = await this.rpcCall<T>(method, params);
+    const error = (res as Partial<MM2Error>)?.error;
+    if (error) throw new Error(error);
+    return res as T;
   }
 
   /**
@@ -391,6 +418,10 @@ class MM2Service {
     try {
       if (this.useWasm) {
         await this.startWasm();
+        const own = walletService.getMnemonic();
+        if (ORDER_METHODS.has(method) && own && this.isBootedWithDifferentSeed(own)) {
+          throw new Error('The swap engine is still on the wallet you used before. Reload the page and sign in again.');
+        }
         return (await kdfRpc<MM2Response<T>>(body));
       }
 

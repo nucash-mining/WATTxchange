@@ -13,6 +13,7 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import P2POrderBook from './dex/P2POrderBook';
+import ValueTradePanel from './dex/ValueTradePanel';
 import { RefreshCw, Search, Radio, ArrowRightLeft, Server, Cloud, Star } from 'lucide-react';
 import {
   swapRouterService, AggBook, ArbSnapshot, Market, BookLevel,
@@ -278,7 +279,8 @@ export default function OrderbookView() {
           </div>
         </div>
       </div>
-      <div className="mt-3">
+      <div className="mt-3 space-y-3">
+        <ValueTradePanel />
         <P2POrderBook initialBase={sel?.base} initialRel={sel?.rel} />
       </div>
     </div>

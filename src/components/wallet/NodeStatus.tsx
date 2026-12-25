@@ -12,17 +12,12 @@ type Status = 'synced' | 'syncing' | 'offline';
 interface FleetNode {
   symbol: string;
   name: string;
-  role?: string;
   status: Status;
   height: number | null;
   peers: number | null;
 }
 
 interface Machine {
-  id: string;
-  label: string;
-  /** null until the first probe finishes. */
-  online: boolean | null;
   checkedAt: string | null;
   nodes: FleetNode[];
 }
@@ -36,7 +31,31 @@ const STATUS = {
   offline: { Icon: AlertCircle, text: 'text-red-400', card: 'border-red-500/30 bg-red-500/10' }
 } as const;
 
-const NodeCard: React.FC<{ node: FleetNode }> = ({ node }) => {
+interface Coin extends FleetNode {
+  /** How many nodes run this coin, and how many of them answer. */
+  total: number;
+  up: number;
+}
+
+const RANK: Record<Status, number> = { synced: 2, syncing: 1, offline: 0 };
+
+/** One entry per coin, showing its healthiest node, since any one of them can serve it. */
+function byCoin(nodes: FleetNode[]): Coin[] {
+  const coins = new Map<string, Coin>();
+  for (const n of nodes) {
+    const up = n.status === 'offline' ? 0 : 1;
+    const c = coins.get(n.symbol);
+    if (!c) {
+      coins.set(n.symbol, { ...n, total: 1, up });
+      continue;
+    }
+    const better = RANK[n.status] > RANK[c.status] || (n.status === c.status && (n.height ?? 0) > (c.height ?? 0));
+    coins.set(n.symbol, { ...(better ? n : c), total: c.total + 1, up: c.up + up });
+  }
+  return [...coins.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+const NodeCard: React.FC<{ node: Coin }> = ({ node }) => {
   const { Icon, text, card } = STATUS[node.status];
   return (
     <div className={`p-4 rounded-lg border ${card}`}>
@@ -52,7 +71,7 @@ const NodeCard: React.FC<{ node: FleetNode }> = ({ node }) => {
         <Icon className={`w-4 h-4 shrink-0 ${text}`} />
       </div>
       <div className="text-xs text-slate-400">
-        {node.symbol}{node.role ? ` ${node.role} node` : ' full node'}
+        {node.symbol} · {node.total === 1 ? '1 node' : node.up === node.total ? `${node.total} nodes` : `${node.up} of ${node.total} nodes up`}
       </div>
       <div className="mt-1 text-xs">
         <span className={`capitalize ${text}`}>{node.status}</span>
@@ -123,25 +142,9 @@ const NodeStatus: React.FC = () => {
       )}
       {!machines && !failed && <p className="text-sm text-slate-400">Checking nodes...</p>}
 
-      <div className="space-y-6">
-        {machines?.map((machine) => (
-          <div key={machine.id}>
-            <div className="flex items-center space-x-2 mb-3">
-              <h4 className="font-medium">{machine.label}</h4>
-              <span className={`text-xs ${machine.online === false ? 'text-red-400' : 'text-slate-400'}`}>
-                {machine.online === null
-                  ? 'Checking...'
-                  : machine.online
-                    ? `${machine.nodes.length} nodes`
-                    : 'Machine unreachable'}
-              </span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-              {machine.nodes.map((node) => (
-                <NodeCard key={`${node.symbol}-${node.role ?? 'full'}`} node={node} />
-              ))}
-            </div>
-          </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+        {byCoin(nodes).map((coin) => (
+          <NodeCard key={coin.symbol} node={coin} />
         ))}
       </div>
     </motion.div>

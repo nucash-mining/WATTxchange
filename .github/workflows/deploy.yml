@@ -31,6 +31,8 @@ jobs:
       - name: Build (root base for custom domain)
         env:
           VITE_BASE: /
+          # The bundle needs over 3 GB to build; Node's default 2 GB limit aborts.
+          NODE_OPTIONS: --max-old-space-size=6144
         run: npm run build
 
       - name: Publish to gh-pages

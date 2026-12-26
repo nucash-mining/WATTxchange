@@ -170,5 +170,5 @@ export const LP_KNOWN_TOKENS: Record<string, { label: string; priceKey?: string 
 /** On-chain USD prices (bridge aggregator) and the market feed for stablecoins. */
 export const LP_PRICE_SOURCES = {
   bridge: 'https://bridge.wattxchange.app/api/prices',
-  stats: 'https://stats.wattxchange.app:3345/api/prices',
+  stats: 'https://stats-api.wattxchange.app/api/prices',
 };

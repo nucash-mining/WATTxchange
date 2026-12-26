@@ -51,7 +51,6 @@ const WalletView: React.FC = () => {
     formatChange, 
     refetch: refetchPrices, 
     lastUpdated,
-    apiConnected,
     getTotalValue
   } = usePrices(['ALT', 'BTC', 'ETH', 'LTC', 'XMR', 'DOGE', 'GHOST', 'TROLL', 'HTH', 'RTM']);
 
@@ -349,14 +348,14 @@ const WalletView: React.FC = () => {
             )}
             {!isMobile && (
               <div className="flex items-center space-x-1">
-                {apiConnected === true && !pricesError ? (
+                {prices.size > 0 && !pricesError ? (
                   <Wifi className="w-3 h-3 text-emerald-400" />
-                ) : apiConnected === false || pricesError ? (
+                ) : !pricesLoading || pricesError ? (
                   <WifiOff className="w-3 h-3 text-red-400" />
                 ) : null}
                 <span className="text-xs text-slate-500">
-                  {apiConnected === true && !pricesError ? 'Multi-API Connected' : 
-                   apiConnected === false || pricesError ? 'Prices unavailable' : 'Connecting...'}
+                  {prices.size > 0 && !pricesError ? 'Live prices' : 
+                   !pricesLoading || pricesError ? 'Prices unavailable' : 'Connecting...'}
                 </span>
               </div>
             )}
@@ -494,8 +493,8 @@ const WalletView: React.FC = () => {
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold">Market Prices</h3>
             <div className="flex items-center space-x-2 text-sm">
-              {apiConnected === true && !pricesError ? (
-                <span className="text-emerald-400">Multi-API Average</span>
+              {prices.size > 0 && !pricesError ? (
+                <span className="text-emerald-400">Live prices</span>
               ) : (
                 <span className="text-yellow-400">Unavailable</span>
               )}
@@ -514,7 +513,8 @@ const WalletView: React.FC = () => {
                   <p className="text-lg font-bold">
                     {formatPrice(chain.symbol, chain.symbol === 'ALT' ? 6 : 2)}
                   </p>
-                  {chain.priceData && <div className={`flex items-center justify-center space-x-1 text-sm ${
+                  {chain.priceData?.source?.includes('est.') && <p className="text-xs text-slate-500">estimate</p>}
+                  {chain.priceData && !chain.priceData.source?.includes('est.') && <div className={`flex items-center justify-center space-x-1 text-sm ${
                     change.isPositive ? 'text-emerald-400' : 'text-red-400'
                   }`}>
                     {change.isPositive ? (
@@ -552,7 +552,8 @@ const WalletView: React.FC = () => {
                   <p className="text-sm font-bold">
                     {formatPrice(chain.symbol, chain.symbol === 'ALT' ? 6 : 2)}
                   </p>
-                  {chain.priceData && <div className={`flex items-center justify-center space-x-1 text-xs ${
+                  {chain.priceData?.source?.includes('est.') && <p className="text-xs text-slate-500">estimate</p>}
+                  {chain.priceData && !chain.priceData.source?.includes('est.') && <div className={`flex items-center justify-center space-x-1 text-xs ${
                     change.isPositive ? 'text-emerald-400' : 'text-red-400'
                   }`}>
                     {change.isPositive ? (

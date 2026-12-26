@@ -57,7 +57,9 @@ export const usePrices = (symbols: string[] = ['ALT', 'BTC', 'ETH', 'LTC', 'XMR'
     if (!price || isNaN(price.price)) return '—';
     
     if (price.price < 0.01) {
-      return `$${price.price.toFixed(decimals)}`;
+      // Enough digits to show a tiny price instead of rounding it to $0.00.
+      const digits = Math.max(decimals, Math.min(12, 2 - Math.floor(Math.log10(price.price))));
+      return `$${price.price.toFixed(digits)}`;
     }
     return `$${price.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };

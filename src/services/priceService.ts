@@ -44,7 +44,7 @@ interface GasFees {
 
 /** The WATTxchange price collector — Kraken + CMC + CoinPaprika + CoinGecko +
  *  DexScreener, aggregated server-side so no visitor hits a rate limit. */
-const STATS_RELAY_URL = 'https://stats.wattxchange.app:3345/api/prices';
+const STATS_RELAY_URL = 'https://stats-api.wattxchange.app/api/prices';
 
 /** On-chain price aggregator for WATTxchange's own tokens (ALT, WATT, WTX),
  *  which are listed on no CEX or general DEX aggregator. It derives USD from
@@ -61,6 +61,7 @@ interface RelayCoin {
   changePercent24h?: number;
   volume24h?: number;
   marketCap?: number;
+  source?: string;
 }
 
 class PriceService {
@@ -228,6 +229,9 @@ class PriceService {
       }
       const c = this.statsRelayCache.data[symbol];
       if (!c || typeof c.price !== 'number') return null;
+      // FreiExchange reports its 1-satoshi floor as the last price even when a coin has
+      // no trades at all. That is an empty market, not a price.
+      if (c.source?.startsWith('freiexchange') && !c.volume24h) return null;
       return {
         symbol,
         price: c.price,

@@ -1,8 +1,8 @@
 // Live merged-mining hashrate stats from the pool's collector service
-// (stats.wattxchange.app — polls the WATTx stratum dashboards and each parent
+// (stats-api.wattxchange.app — polls the WATTx stratum dashboards and each parent
 // chain's real network hashrate).
 
-const STATS_BASE = 'https://stats.wattxchange.app:3345';
+const STATS_BASE = 'https://stats-api.wattxchange.app';
 
 export interface ChainNetStats {
   net: string;            // 'mainnet' | 'testnet' | 'regtest'

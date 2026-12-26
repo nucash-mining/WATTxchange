@@ -25,7 +25,7 @@ const asic = (port, sym) => `URL:      stratum+tcp://${HOST}:${port}\nUser:     
 const BLOCKED = 'Connected but no work arriving? Some routers and internet providers block mining messages. Try another connection.'
 
 // The node kit's page and links appear once its downloads are published.
-const KIT_LIVE = false
+const KIT_LIVE = true
 // Height set in WATTx's code (nAuxPowForkHeight); the date is worked out from recent block times.
 const GOOSE_START = 'WATTx block 150,000, around January 22, 2027'
 

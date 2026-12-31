@@ -11,7 +11,7 @@ import { HTLC_VAULT_ABI } from '../config/bridgeContracts';
 
 const API_BASE =
   (import.meta as { env?: Record<string, string> }).env?.VITE_WATT_BRIDGE_API ??
-  'http://127.0.0.1:8791';
+  'https://bridge.wattxchange.app';
 
 export type BridgeChainKey = 'alt' | 'polygon' | 'bsv';
 

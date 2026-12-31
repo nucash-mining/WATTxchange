@@ -8,7 +8,6 @@ import { walletService } from '../services/walletService';
 import MoneroWalletWorking from './wallet/MoneroWalletWorking';
 import BalanceCard from './wallet/BalanceCard';
 import MobileWalletCard from './mobile/MobileWalletCard';
-import TransactionHistory from './wallet/TransactionHistory';
 import KeyBackupPanel from './wallet/KeyBackupPanel';
 import WalletAuth from './wallet/WalletAuth';
 import RPCNodeManager from './wallet/RPCNodeManager';
@@ -612,8 +611,6 @@ const WalletView: React.FC = () => {
       )}
 
       <KeyBackupPanel />
-
-      <TransactionHistory />
 
       {/* RPC Node Manager Modal */}
       <RPCNodeManager

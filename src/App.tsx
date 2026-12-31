@@ -19,6 +19,7 @@ import ValidatorsView from './components/ValidatorsView';
 import DatcordView from './components/DatcordView';
 import LiquidityView from './components/LiquidityView';
 import GhostBoyView from './components/GhostBoyView';
+import EnergyView from './components/EnergyView';
 import MobileNavbar from './components/mobile/MobileNavbar';
 import { useDeviceDetect } from './hooks/useDeviceDetect';
 import type { ViewType } from './config/navigation';
@@ -27,7 +28,7 @@ import type { ViewType } from './config/navigation';
 const VIEW_ALIASES: Record<string, ViewType> = {
   wallet: 'wallet', nodes: 'nodes', dex: 'dex', defi: 'defi', bridge: 'bridge',
   mining: 'mining', marketplace: 'marketplace', swap: 'swap', settings: 'settings',
-  nuchain: 'nuchain', explorer: 'explorer', pool: 'pool', validators: 'validators', orderbook: 'orderbook', book: 'orderbook', datcord: 'datcord', liquidity: 'liquidity', lp: 'liquidity', ghostboy: 'ghostboy', ghost: 'ghostboy', llm: 'ghostboy', ai: 'ghostboy',
+  nuchain: 'nuchain', explorer: 'explorer', pool: 'pool', validators: 'validators', orderbook: 'orderbook', book: 'orderbook', datcord: 'datcord', liquidity: 'liquidity', lp: 'liquidity', ghostboy: 'ghostboy', ghost: 'ghostboy', llm: 'ghostboy', ai: 'ghostboy', energy: 'energy', solar: 'energy',
   // short forms used by the dedicated subdomains (dex./mm./exp.wattxchange.app
   // redirect here with these fragments)
   mm: 'pool', 'merged-mining': 'pool', pools: 'pool', exp: 'explorer',
@@ -164,6 +165,8 @@ function App() {
         return <DatcordView />;
       case 'ghostboy':
         return <GhostBoyView />;
+      case 'energy':
+        return <EnergyView />;
       case 'nuchain':
         return <NuChainView />;
       case 'marketplace':

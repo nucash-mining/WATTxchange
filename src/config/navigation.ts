@@ -1,10 +1,10 @@
 // The one list of sections. The desktop sidebar and the mobile menu both render
 // from it, so a section added here shows up on every screen size.
 import type { ComponentType } from 'react';
-import { Wallet, TrendingUp, Gamepad2, ArrowLeftRight, Settings, ShoppingCart, Server, Zap, Search, Cpu, Coins, Link2, ShieldCheck, BookOpen, Boxes, Droplets, Bot, Store } from 'lucide-react';
+import { Wallet, TrendingUp, Gamepad2, ArrowLeftRight, Settings, ShoppingCart, Server, Zap, Search, Cpu, Coins, Link2, ShieldCheck, BookOpen, Boxes, Droplets, Bot, Store, Sun } from 'lucide-react';
 import DatcordLogo from '../components/DatcordLogo';
 
-export type ViewType = 'wallet' | 'nodes' | 'dex' | 'defi' | 'bridge' | 'mining' | 'marketplace' | 'swap' | 'settings' | 'nuchain' | 'explorer' | 'pool' | 'validators' | 'orderbook' | 'datcord' | 'liquidity' | 'ghostboy';
+export type ViewType = 'wallet' | 'nodes' | 'dex' | 'defi' | 'bridge' | 'mining' | 'marketplace' | 'swap' | 'settings' | 'nuchain' | 'explorer' | 'pool' | 'validators' | 'orderbook' | 'datcord' | 'liquidity' | 'ghostboy' | 'energy';
 
 type NavIcon = ComponentType<{ className?: string }>;
 export interface NavView { id: ViewType; label: string; icon: NavIcon; href?: undefined }
@@ -27,6 +27,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'nuchain', label: 'nuChain L2', icon: Zap },
   { id: 'datcord', label: 'Datcord', icon: DatcordLogo },
   { id: 'ghostboy', label: 'GH0ST_B0Y AI', icon: Bot },
+  { id: 'energy', label: 'WATTx Energy', icon: Sun },
   { id: 'marketplace', label: 'Tech Marketplace', icon: ShoppingCart },
   { id: 'swap', label: 'Atomic Swap', icon: ArrowLeftRight },
   { id: 'settings', label: 'Settings', icon: Settings },

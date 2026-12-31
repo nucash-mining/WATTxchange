@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, ArrowDownLeft, MoreHorizontal } from 'lucide-react';
+import { ArrowUpRight, ArrowDownLeft, Wallet } from 'lucide-react';
 
 interface MobileWalletCardProps {
   chain: {
@@ -15,7 +15,8 @@ interface MobileWalletCardProps {
   showBalance: boolean;
   onReceive: () => void;
   onSend: () => void;
-  onMore: () => void;
+  /** Opens the coin's full wallet; the button is hidden for coins that have none. */
+  onMore?: () => void;
 }
 
 const MobileWalletCard: React.FC<MobileWalletCardProps> = ({ 
@@ -53,12 +54,14 @@ const MobileWalletCard: React.FC<MobileWalletCardProps> = ({
             </div>
           </div>
         </div>
-        <button 
-          className="p-1 hover:bg-slate-700/50 rounded-lg transition-colors"
-          onClick={onMore}
-        >
-          <MoreHorizontal className="w-4 h-4" />
-        </button>
+        {onMore && (
+          <button
+            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-slate-700/50 hover:bg-slate-700 rounded-lg transition-colors"
+            onClick={onMore}
+          >
+            <Wallet className="w-3.5 h-3.5" /> Full wallet
+          </button>
+        )}
       </div>
 
       <div className="space-y-1">

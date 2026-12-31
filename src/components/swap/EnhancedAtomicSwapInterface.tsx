@@ -366,7 +366,7 @@ const EnhancedAtomicSwapInterface: React.FC<EnhancedAtomicSwapInterfaceProps> = 
                       value={fromAmount}
                       onChange={(e) => setFromAmount(e.target.value)}
                       placeholder="0.00"
-                      className="bg-transparent text-2xl font-bold outline-none flex-1"
+                      className="bg-transparent text-2xl font-bold outline-none flex-1 min-w-0"
                     />
                     
                     <select
@@ -416,7 +416,7 @@ const EnhancedAtomicSwapInterface: React.FC<EnhancedAtomicSwapInterfaceProps> = 
                       value={toAmount}
                       onChange={(e) => setToAmount(e.target.value)}
                       placeholder="0.00"
-                      className="bg-transparent text-2xl font-bold outline-none flex-1"
+                      className="bg-transparent text-2xl font-bold outline-none flex-1 min-w-0"
                     />
                     
                     <select

@@ -46,10 +46,10 @@ export default function NetworkSwitch({ compact = false }: { compact?: boolean }
   const label = busy ? 'Switching…' : cur ? cur.name : chainId != null ? `Chain ${chainId}` : 'Network';
   return (
     <div className="relative" ref={box}>
-      <button onClick={() => setOpen((v) => !v)} title="Switch network"
-        className={`flex items-center gap-2 bg-gray-900/50 hover:bg-gray-800/50 border border-gray-700 rounded-lg transition-colors ${compact ? 'px-2 py-1 text-xs' : 'px-3 py-2 text-sm'}`}>
+      <button onClick={() => setOpen((v) => !v)} title="Switch network" aria-label={`Switch network (${label})`}
+        className={`flex items-center gap-2 bg-gray-900/50 hover:bg-gray-800/50 border border-gray-700 rounded-lg transition-colors ${compact ? 'px-2 py-2 text-xs' : 'px-3 py-2 text-sm'}`}>
         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: chainId != null ? DOT[chainId] ?? '#64748b' : '#64748b' }} />
-        <span className="font-medium whitespace-nowrap">{compact && cur ? cur.native.symbol : label}</span>
+        {(!compact || cur) && <span className="font-medium whitespace-nowrap">{compact && cur ? cur.native.symbol : label}</span>}
         <ChevronDown className="w-4 h-4 text-gray-400" />
       </button>
       {open && (

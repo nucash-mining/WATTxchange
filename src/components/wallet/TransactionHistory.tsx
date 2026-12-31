@@ -38,7 +38,7 @@ const TransactionHistory: React.FC = () => {
 
   return (
     <motion.div
-      className="bg-gray-900/30 backdrop-blur-xl rounded-xl p-6 border border-gray-800"
+      className="bg-gray-900/30 backdrop-blur-xl rounded-xl p-4 md:p-6 border border-gray-800"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.5 }}

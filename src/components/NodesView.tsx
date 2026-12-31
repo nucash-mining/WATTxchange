@@ -270,7 +270,7 @@ const NodesView: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <motion.div 
-        className="flex items-center justify-between"
+        className="flex flex-col max-md:gap-4 md:flex-row md:items-center md:justify-between"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -279,7 +279,7 @@ const NodesView: React.FC = () => {
           <p className="text-slate-400 mt-1">Live status of the network's nodes, and how to run your own</p>
         </div>
         
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-3 max-md:text-sm max-md:[&>button]:whitespace-nowrap">
           <motion.button
             onClick={() => setShowRealNodeConnection(true)}
             className="flex items-center space-x-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
@@ -379,7 +379,7 @@ const NodesView: React.FC = () => {
                     <>
                       <div className="flex justify-between items-center">
                         <span className="text-slate-400">Host:</span>
-                        <span className="font-mono flex items-center gap-2">
+                        <span className="font-mono flex items-center gap-2 min-w-0 break-all">
                           {net.host}
                           {net.isOracle && (
                             <span className="px-1.5 py-0.5 rounded text-[10px] bg-orange-500/20 text-orange-300 border border-orange-500/30">
@@ -395,9 +395,9 @@ const NodesView: React.FC = () => {
                         </div>
                       )}
                       {net.electrum && (
-                        <div className="flex justify-between items-center">
+                        <div className="flex justify-between items-center gap-3">
                           <span className="text-slate-400">ElectrumX:</span>
-                          <span className="font-mono flex items-center gap-2">
+                          <span className="font-mono flex items-center gap-2 min-w-0 break-all">
                             {net.electrum}
                             <span
                               className={`px-1.5 py-0.5 rounded text-[10px] border ${

@@ -73,7 +73,7 @@ function TechMarketplaceView() {
     <div className="min-h-screen bg-black text-white">
       {/* Header */}
       <div className="bg-gray-900/30 backdrop-blur-xl border-b border-gray-800 p-6">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col max-md:gap-4 md:flex-row md:items-center md:justify-between mb-6">
           <div>
             <h1 className="text-3xl font-bold text-yellow-500">Tech Marketplace</h1>
             <p className="text-gray-400 mt-1">Discover and rent cutting-edge technology</p>

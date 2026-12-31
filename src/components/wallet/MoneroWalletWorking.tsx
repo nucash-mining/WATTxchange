@@ -638,14 +638,14 @@ export const MoneroWalletWorking: React.FC<MoneroWalletWorkingProps> = ({ onClos
         className="bg-slate-900 rounded-xl shadow-2xl w-full max-w-6xl h-[90vh] flex flex-col"
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-700">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center">
+        <div className="flex items-center justify-between gap-3 p-6 max-md:p-4 border-b border-slate-700">
+          <div className="flex items-center space-x-3 min-w-0">
+            <div className="w-8 h-8 shrink-0 bg-orange-500 rounded-full flex items-center justify-center">
               <span className="text-white font-bold">X</span>
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-white">Monero Wallet</h2>
-              <div className="flex items-center space-x-4 text-sm">
+              <h2 className="text-2xl max-md:text-xl font-bold text-white">Monero Wallet</h2>
+              <div className="flex items-center space-x-4 text-sm max-md:flex-col max-md:items-start max-md:space-x-0 max-md:text-xs">
                 <div className={`flex items-center space-x-1 ${connections.node ? 'text-emerald-400' : 'text-red-400'}`}>
                   {connections.node ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
                   <span>Node {connections.node ? 'Connected' : 'Disconnected'}</span>
@@ -657,7 +657,7 @@ export const MoneroWalletWorking: React.FC<MoneroWalletWorkingProps> = ({ onClos
               </div>
             </div>
           </div>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2 shrink-0">
             <motion.button
               onClick={handleRefresh}
               disabled={isRefreshing || isConnecting}
@@ -686,14 +686,14 @@ export const MoneroWalletWorking: React.FC<MoneroWalletWorkingProps> = ({ onClos
         )}
 
         {/* Tabs */}
-        <div className="flex border-b border-slate-700">
+        <div className="flex border-b border-slate-700 max-md:overflow-x-auto scrollbar-hide max-md:shrink-0">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             return (
               <motion.button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as TabType)}
-                className={`flex items-center space-x-2 px-6 py-4 transition-colors ${
+                className={`flex items-center space-x-2 px-6 max-md:px-4 py-4 max-md:shrink-0 transition-colors ${
                   activeTab === tab.id
                     ? 'border-b-2 border-orange-500 text-orange-400 bg-slate-800/50'
                     : 'text-slate-400 hover:text-white hover:bg-slate-800/30'

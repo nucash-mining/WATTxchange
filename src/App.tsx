@@ -21,8 +21,8 @@ import LiquidityView from './components/LiquidityView';
 import GhostBoyView from './components/GhostBoyView';
 import MobileNavbar from './components/mobile/MobileNavbar';
 import { useDeviceDetect } from './hooks/useDeviceDetect';
+import type { ViewType } from './config/navigation';
 
-type ViewType = 'wallet' | 'nodes' | 'dex' | 'defi' | 'bridge' | 'mining' | 'marketplace' | 'swap' | 'settings' | 'nuchain' | 'explorer' | 'pool' | 'validators' | 'orderbook' | 'datcord' | 'liquidity' | 'ghostboy';
 
 const VIEW_ALIASES: Record<string, ViewType> = {
   wallet: 'wallet', nodes: 'nodes', dex: 'dex', defi: 'defi', bridge: 'bridge',

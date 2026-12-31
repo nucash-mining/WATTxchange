@@ -61,7 +61,7 @@ const WalletConnect: React.FC = () => {
           whileTap={{ scale: 0.95 }}
         >
           <Wallet className="w-4 h-4" />
-          <span>{isMobile ? 'Sign in' : 'Sign in'}</span>
+          <span className="whitespace-nowrap">Sign in</span>
         </motion.button>
       ) : (
         <div className={`flex items-center ${isMobile ? 'space-x-2' : 'space-x-3'}`}>
@@ -77,7 +77,7 @@ const WalletConnect: React.FC = () => {
               </span>
             </div>
             {isConnected && (
-              <div className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-slate-400`}>
+              <div className={`${isMobile ? 'text-[10px] max-w-[6rem] [&_div]:truncate' : 'text-xs'} text-slate-400`}>
                 {isAltcoinchain ? (
                   <div className="space-y-1">
                     <div>ALT: {parseFloat(altBalance || '0').toFixed(4)}</div>

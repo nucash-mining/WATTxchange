@@ -319,7 +319,7 @@ const AtomicSwapForm: React.FC = () => {
                     value={sendAmount}
                     onChange={(e) => setSendAmount(e.target.value)}
                     placeholder="0.00"
-                    className="bg-transparent text-2xl font-bold outline-none flex-1"
+                    className="bg-transparent text-2xl font-bold outline-none flex-1 min-w-0"
                   />
                   
                   <select
@@ -367,7 +367,7 @@ const AtomicSwapForm: React.FC = () => {
                     value={receiveAmount}
                     onChange={(e) => setReceiveAmount(e.target.value)}
                     placeholder="0.00"
-                    className="bg-transparent text-2xl font-bold outline-none flex-1"
+                    className="bg-transparent text-2xl font-bold outline-none flex-1 min-w-0"
                   />
                   
                   <select

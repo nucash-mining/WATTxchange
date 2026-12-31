@@ -1,42 +1,21 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Wallet, TrendingUp, Gamepad2, ArrowLeftRight, Settings, ShoppingCart, Server, Zap, Search, Cpu, Coins, Link2, ShieldCheck, BookOpen, Boxes, ExternalLink, Droplets, Bot } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { useDeviceDetect } from '../hooks/useDeviceDetect';
-import DatcordLogo from './DatcordLogo';
+import { NAV_ITEMS, ViewType } from '../config/navigation';
 
 interface SidebarProps {
   currentView: string;
-  onViewChange: (view: 'wallet' | 'dex' | 'defi' | 'bridge' | 'mining' | 'swap' | 'settings' | 'marketplace' | 'nodes' | 'nuchain' | 'explorer' | 'pool' | 'validators' | 'orderbook' | 'datcord' | 'liquidity' | 'ghostboy') => void;
+  onViewChange: (view: ViewType) => void;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
   const { isMobile } = useDeviceDetect();
-  
-  const menuItems: Array<{ id: string; label: string; icon: React.ComponentType<{ className?: string }>; href?: string }> = [
-    { id: 'wallet', label: 'Wallet', icon: Wallet },
-    { id: 'nodes', label: 'Nodes', icon: Server },
-    { id: 'validators', label: 'Validators', icon: ShieldCheck },
-    { id: 'explorer', label: 'Explorer', icon: Search },
-    { id: 'explorers', label: 'Block Explorers', icon: Boxes, href: 'https://explorers.wattxchange.app' },
-    { id: 'pool', label: 'Mining Pools', icon: Cpu },
-    { id: 'dex', label: 'DEX', icon: TrendingUp },
-    { id: 'liquidity', label: 'Liquidity', icon: Droplets },
-    { id: 'orderbook', label: 'Orderbook', icon: BookOpen },
-    { id: 'defi', label: 'DeFi Hub', icon: Coins },
-    { id: 'bridge', label: 'Bridge', icon: Link2 },
-    { id: 'mining', label: 'Mining Game', icon: Gamepad2 },
-    { id: 'nuchain', label: 'nuChain L2', icon: Zap },
-    { id: 'datcord', label: 'Datcord', icon: DatcordLogo },
-    { id: 'ghostboy', label: 'GH0ST_B0Y AI', icon: Bot },
-    { id: 'marketplace', label: 'Tech Marketplace', icon: ShoppingCart },
-    { id: 'swap', label: 'Atomic Swap', icon: ArrowLeftRight },
-    { id: 'settings', label: 'Settings', icon: Settings },
-  ];
 
   return (
     <aside className={`${isMobile ? 'w-64 bg-black/95' : 'w-64 bg-black/50'} backdrop-blur-xl border-r border-gray-800 p-4 h-full`}>
       <nav className="space-y-2">
-        {menuItems.map((item, index) => {
+        {NAV_ITEMS.map((item, index) => {
           const Icon = item.icon;
           const isActive = currentView === item.id;
           
@@ -45,7 +24,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
               key={item.id}
               onClick={() => item.href
                 ? window.open(item.href, '_blank', 'noopener,noreferrer')
-                : onViewChange(item.id as Parameters<SidebarProps['onViewChange']>[0])}
+                : onViewChange(item.id as ViewType)}
               className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                 isActive
                   ? item.id === 'nuchain'

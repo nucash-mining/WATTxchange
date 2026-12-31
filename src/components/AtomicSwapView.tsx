@@ -39,7 +39,7 @@ const AtomicSwapView: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <motion.div 
-        className="flex items-center justify-between"
+        className="flex flex-col max-md:gap-4 md:flex-row md:items-center md:justify-between"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -48,7 +48,7 @@ const AtomicSwapView: React.FC = () => {
           <p className="text-slate-400 mt-1">Trustless P2P cryptocurrency trading</p>
         </div>
         
-        <div className="flex items-center space-x-2 bg-slate-800/50 rounded-lg p-1">
+        <div className="flex items-center space-x-2 bg-slate-800/50 rounded-lg p-1 max-md:overflow-x-auto scrollbar-hide max-md:[&>button]:whitespace-nowrap max-md:[&>button]:shrink-0">
           <button
             onClick={() => setActiveTab('swap')}
             className={`px-4 py-2 rounded-md transition-colors ${

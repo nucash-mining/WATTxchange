@@ -37,7 +37,7 @@ const NuChainView: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <motion.div 
-        className="flex items-center justify-between"
+        className="flex flex-col max-md:gap-4 md:flex-row md:items-center md:justify-between"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -54,7 +54,7 @@ const NuChainView: React.FC = () => {
           <div className="mt-3"><AddWalletButtons /></div>
         </div>
         
-        <div className="flex items-center space-x-2 bg-slate-800/50 rounded-lg p-1">
+        <div className="flex items-center space-x-2 bg-slate-800/50 rounded-lg p-1 max-md:overflow-x-auto scrollbar-hide max-md:[&>button]:whitespace-nowrap max-md:[&>button]:shrink-0">
           <button
             onClick={() => setActiveTab('dashboard')}
             className={`px-4 py-2 rounded-md transition-colors ${
@@ -148,18 +148,18 @@ const NuChainView: React.FC = () => {
         </div>
       </motion.div>
 
-      {/* nuChain Architecture Overview */}
+      {/* nuChain Architecture Overview. On phones only the dashboard shows it: above the other tabs it pushes their content off screen. */}
       <motion.div
-        className="bg-gradient-to-r from-purple-600/10 to-blue-600/10 border border-purple-500/30 rounded-xl p-6"
+        className={`bg-gradient-to-r from-purple-600/10 to-blue-600/10 border border-purple-500/30 rounded-xl p-6 max-md:p-3 ${activeTab === 'dashboard' ? '' : 'max-md:hidden'}`}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
       >
         <div className="flex items-start space-x-4">
-          <div className="p-3 bg-purple-600/20 rounded-lg">
+          <div className="p-3 bg-purple-600/20 rounded-lg max-md:hidden">
             <Zap className="w-6 h-6 text-purple-400" />
           </div>
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <h3 className="text-lg font-semibold text-purple-400 mb-2">nuChain architecture (chain-id nuchain_28277-1, EVM 28277)</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <div className="bg-slate-800/50 rounded-lg p-4">

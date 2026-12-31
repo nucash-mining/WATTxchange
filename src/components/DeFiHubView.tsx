@@ -653,7 +653,7 @@ const DeFiHubView: React.FC = () => {
       <div className="relative z-10 space-y-6 p-4">
         {/* Header */}
         <motion.div
-          className="flex items-center justify-between"
+          className="flex flex-col max-md:gap-4 md:flex-row md:items-center md:justify-between"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           style={{ animation: 'flicker 4s infinite' }}
@@ -722,7 +722,7 @@ const DeFiHubView: React.FC = () => {
             <button
               key={tab}
               onClick={() => selectTab(tab)}
-              className={`flex-1 py-3 uppercase tracking-wider text-sm transition-all ${
+              className={`flex-1 py-3 uppercase tracking-wider max-md:tracking-normal text-sm max-md:text-xs transition-all ${
                 activeTab === tab
                   ? 'bg-yellow-900/30 text-yellow-400'
                   : 'text-yellow-800 hover:text-yellow-600'

@@ -306,7 +306,7 @@ const MergedMiningView: React.FC = () => {
   return (
     <div className="flex flex-col h-full min-h-0">
       {/* Page-level header */}
-      <div className="px-6 pt-6 pb-0 flex-shrink-0">
+      <div className="px-6 pt-6 max-md:px-2 max-md:pt-2 pb-0 flex-shrink-0">
         <h2 className="text-2xl font-bold text-white">WATTx Merged Mining</h2>
         <p className="text-slate-400 text-sm mt-1">
           Mine Monero, Bitnet, Altcoinchain or BitcoinZ, and the same work earns WTX
@@ -356,7 +356,7 @@ const MergedMiningView: React.FC = () => {
 
       {/* Per-chain hashrate charts: total network vs WATTx merged hashrate */}
       {activeTab === 'hashrate' && (
-        <div className="flex-1 min-h-0 overflow-y-auto px-6 pt-4 pb-6">
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 max-md:px-2 pt-4 pb-6">
           {hashSnapshot && (
             <>
               <p className="text-xs text-slate-500 mb-4">
@@ -393,23 +393,23 @@ const MergedMiningView: React.FC = () => {
       )}
 
       {/* Body: sidebar + main — miner setup tab */}
-      {activeTab === 'setup' && <div className="flex flex-1 min-h-0 overflow-hidden">
+      {activeTab === 'setup' && <div className="flex max-md:flex-col flex-1 min-h-0 overflow-hidden">
         {/* ── Sidebar ── */}
         <aside
-          className="w-52 flex-shrink-0 bg-slate-900/60 border-r border-slate-700/50
-            overflow-y-auto flex flex-col"
+          className="w-52 max-md:w-full flex-shrink-0 bg-slate-900/60 border-r max-md:border-r-0 max-md:border-b
+            border-slate-700/50 overflow-y-auto flex flex-col"
         >
-          <p className="text-xs uppercase tracking-widest text-slate-500 px-4 pt-5 pb-3">
+          <p className="text-xs uppercase tracking-widest text-slate-500 px-4 pt-5 pb-3 max-md:pt-3 max-md:pb-2">
             Parent Chains
           </p>
-          <div className="flex flex-col gap-0.5 px-2 pb-4">
+          <div className="flex flex-col max-md:flex-row gap-0.5 max-md:gap-1.5 px-2 pb-4 max-md:pb-3 max-md:overflow-x-auto scrollbar-hide">
             {COINS.map((c) => {
               const isActive = c.id === selectedId;
               return (
                 <button
                   key={c.id}
                   onClick={() => setSelectedId(c.id)}
-                  className={`flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-sm
+                  className={`flex items-center gap-2.5 w-full max-md:w-auto max-md:shrink-0 px-2.5 py-2 rounded-lg text-sm
                     text-left transition-all duration-150 ${
                       isActive
                         ? 'bg-yellow-600/20 border border-yellow-500/30 text-yellow-400'
@@ -439,7 +439,7 @@ const MergedMiningView: React.FC = () => {
         </aside>
 
         {/* ── Main panel ── */}
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 min-w-0 overflow-y-auto">
           <AnimatePresence mode="wait">
             <motion.div
               key={coin.id}
@@ -447,7 +447,7 @@ const MergedMiningView: React.FC = () => {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -16 }}
               transition={{ duration: 0.18 }}
-              className="px-8 py-7 max-w-3xl"
+              className="px-8 max-md:px-2 py-7 max-md:py-5 max-w-3xl"
             >
               {/* Page header */}
               <div className="flex items-center gap-4 mb-7">
@@ -490,7 +490,7 @@ const MergedMiningView: React.FC = () => {
                   <span className="text-xs uppercase tracking-wider text-slate-500 w-16 flex-shrink-0">
                     Host
                   </span>
-                  <span className="font-mono text-sm bg-black/40 border border-slate-700/50 rounded-md px-3 py-1.5 flex-1 text-slate-200">
+                  <span className="font-mono text-sm bg-black/40 border border-slate-700/50 rounded-md px-3 py-1.5 flex-1 min-w-0 break-all text-slate-200">
                     {DEFAULT_HOST}
                   </span>
                   <CopyButton
@@ -505,7 +505,7 @@ const MergedMiningView: React.FC = () => {
                   <span className="text-xs uppercase tracking-wider text-slate-500 w-16 flex-shrink-0">
                     Port
                   </span>
-                  <span className="font-mono text-sm bg-black/40 border border-slate-700/50 rounded-md px-3 py-1.5 flex-1 text-slate-200">
+                  <span className="font-mono text-sm bg-black/40 border border-slate-700/50 rounded-md px-3 py-1.5 flex-1 min-w-0 break-all text-slate-200">
                     {coin.port}
                   </span>
                 </div>
@@ -514,7 +514,7 @@ const MergedMiningView: React.FC = () => {
                   <span className="text-xs uppercase tracking-wider text-slate-500 w-16 flex-shrink-0">
                     User
                   </span>
-                  <span className="font-mono text-sm bg-black/40 border border-slate-700/50 rounded-md px-3 py-1.5 flex-1 text-slate-400">
+                  <span className="font-mono text-sm bg-black/40 border border-slate-700/50 rounded-md px-3 py-1.5 flex-1 min-w-0 break-all text-slate-400">
                     {coin.userField}
                   </span>
                 </div>
@@ -523,7 +523,7 @@ const MergedMiningView: React.FC = () => {
                   <span className="text-xs uppercase tracking-wider text-slate-500 w-16 flex-shrink-0">
                     Pass
                   </span>
-                  <span className="font-mono text-sm bg-black/40 border border-slate-700/50 rounded-md px-3 py-1.5 flex-1 text-slate-400">
+                  <span className="font-mono text-sm bg-black/40 border border-slate-700/50 rounded-md px-3 py-1.5 flex-1 min-w-0 break-all text-slate-400">
                     {coin.passField}
                   </span>
                 </div>

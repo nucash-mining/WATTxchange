@@ -54,7 +54,7 @@ const ValidatorsView: React.FC = () => {
       <nav className="flex gap-1 overflow-x-auto scrollbar-hide pb-1" aria-label="Chains">
         {TABS.map((t) => (
           <button key={t.id} onClick={() => go(t.id)} aria-current={tab === t.id ? 'page' : undefined}
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm whitespace-nowrap ${tab === t.id ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}>
+            className={`flex shrink-0 items-center gap-2 px-3 py-2 rounded-lg text-sm whitespace-nowrap ${tab === t.id ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}>
             {t.id !== 'all' && <img src={logo(t.id)} alt="" className="w-5 h-5 object-contain" />}{t.name}
           </button>
         ))}

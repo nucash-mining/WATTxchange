@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, ArrowDownLeft, MoreHorizontal } from 'lucide-react';
 import ReceiveModal from './ReceiveModal';
 import SendModal from './SendModal';
-import DepositModal from './DepositModal';
 
 interface Chain {
   name: string;
@@ -25,7 +24,6 @@ interface BalanceCardProps {
 const BalanceCard: React.FC<BalanceCardProps> = ({ chain, showBalance, index, onFullGUIClick }) => {
   const [showReceiveModal, setShowReceiveModal] = useState(false);
   const [showSendModal, setShowSendModal] = useState(false);
-  const [showDepositModal, setShowDepositModal] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const IconComponent = chain.icon;
 
@@ -90,7 +88,7 @@ const BalanceCard: React.FC<BalanceCardProps> = ({ chain, showBalance, index, on
                 <button
                   onClick={() => {
                     setShowMenu(false);
-                    setShowDepositModal(true);
+                    setShowReceiveModal(true);
                   }}
                   className="w-full text-left px-4 py-2 hover:bg-slate-700 transition-colors"
                 >
@@ -170,12 +168,6 @@ const BalanceCard: React.FC<BalanceCardProps> = ({ chain, showBalance, index, on
         onClose={() => setShowSendModal(false)}
         chainSymbol={chain.symbol}
         balance={chain.balance}
-      />
-
-      <DepositModal
-        isOpen={showDepositModal}
-        onClose={() => setShowDepositModal(false)}
-        chainSymbol={chain.symbol}
       />
     </>
   );

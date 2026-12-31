@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Eye, EyeOff, RefreshCw, TrendingUp, TrendingDown, AlertCircle, Wifi, WifiOff, Server, BarChart2, ArrowDownLeft, ArrowUpRight, CheckCircle } from 'lucide-react';
+import { Eye, EyeOff, RefreshCw, TrendingUp, TrendingDown, AlertCircle, Wifi, WifiOff, Server, BarChart2, CheckCircle } from 'lucide-react';
 import { useWallet } from '../hooks/useWallet';
 import { usePrices } from '../hooks/usePrices';
 import { walletService } from '../services/walletService';
@@ -16,7 +16,6 @@ import TradingBotManager from './wallet/TradingBotManager';
 import MoneroNodeManager from './wallet/MoneroNodeManager';
 import ReceiveModal from './wallet/ReceiveModal';
 import SendModal from './wallet/SendModal';
-import DepositModal from './wallet/DepositModal';
 // import FullGUIWalletSimple from './wallet/FullGUIWalletSimple';
 
 const WalletView: React.FC = () => {
@@ -28,7 +27,6 @@ const WalletView: React.FC = () => {
   const [showMoneroNodes, setShowMoneroNodes] = useState(false);
   const [showReceiveModal, setShowReceiveModal] = useState(false);
   const [showSendModal, setShowSendModal] = useState(false);
-  const [showDepositModal, setShowDepositModal] = useState(false);
   const [showMoneroWallet, setShowMoneroWallet] = useState(false);
   const [selectedChain, setSelectedChain] = useState<{
     id: string;
@@ -298,22 +296,42 @@ const WalletView: React.FC = () => {
     setShowSendModal(true);
   };
 
-  const handleMore = (chain: any) => {
-    setSelectedChain({
-      id: chain.chainId?.toString() || '',
-      name: chain.name,
-      symbol: chain.symbol,
-      balance: chain.balance,
-      address: '',
-      icon: 'default-icon'
-    });
-    setShowDepositModal(true);
-  };
-
   // Show authentication screen if not authenticated
   if (!isAuthenticated) {
     return <WalletAuth onAuthenticated={() => setIsAuthenticated(true)} />;
   }
+
+  const walletTools = (
+    <>
+      <motion.button
+        onClick={() => setShowRPCManager(true)}
+        className="flex items-center space-x-2 p-2 whitespace-nowrap bg-slate-900/50 rounded-lg hover:bg-slate-800/50 transition-colors"
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+      >
+        <Server className="w-5 h-5" />
+        <span className="text-sm">RPC Nodes</span>
+      </motion.button>
+      <motion.button
+        onClick={() => setShowTradingBot(true)}
+        className="flex items-center space-x-2 p-2 whitespace-nowrap bg-slate-900/50 rounded-lg hover:bg-slate-800/50 transition-colors"
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+      >
+        <BarChart2 className="w-5 h-5" />
+        <span className="text-sm">Trading Bot</span>
+      </motion.button>
+      <motion.button
+        onClick={() => setShowMoneroNodes(true)}
+        className="flex items-center space-x-2 p-2 whitespace-nowrap bg-slate-900/50 rounded-lg hover:bg-slate-800/50 transition-colors"
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+      >
+        <img src={`${import.meta.env.BASE_URL}XMR logo.png`} alt="XMR" className="w-5 h-5" />
+        <span className="text-sm">Monero Nodes</span>
+      </motion.button>
+    </>
+  );
 
   return (
     <div className="space-y-6">
@@ -326,7 +344,7 @@ const WalletView: React.FC = () => {
         <div>
           <h2 className={`${isMobile ? 'text-2xl' : 'text-3xl'} font-bold`}>Universal Wallet</h2>
           <p className={`text-slate-400 mt-1 ${isMobile ? 'text-sm' : ''}`}>Manage your multi-chain assets</p>
-          {isConnected && !isMobile && (
+          {isConnected && (
             <div className="mt-2 space-y-1">
               <p className="text-sm text-yellow-400">
                 Connected: {address?.slice(0, 6)}...{address?.slice(-4)} 
@@ -341,58 +359,26 @@ const WalletView: React.FC = () => {
             </div>
           )}
           <div className="flex items-center space-x-4 mt-1">
-            {lastUpdated && !isMobile && (
+            {lastUpdated && (
               <p className="text-xs text-slate-500">
                 Prices updated: {lastUpdated.toLocaleTimeString()}
               </p>
             )}
-            {!isMobile && (
-              <div className="flex items-center space-x-1">
-                {prices.size > 0 && !pricesError ? (
-                  <Wifi className="w-3 h-3 text-emerald-400" />
-                ) : !pricesLoading || pricesError ? (
-                  <WifiOff className="w-3 h-3 text-red-400" />
-                ) : null}
-                <span className="text-xs text-slate-500">
-                  {prices.size > 0 && !pricesError ? 'Live prices' : 
-                   !pricesLoading || pricesError ? 'Prices unavailable' : 'Connecting...'}
-                </span>
-              </div>
-            )}
+            <div className="flex items-center space-x-1">
+              {prices.size > 0 && !pricesError ? (
+                <Wifi className="w-3 h-3 text-emerald-400" />
+              ) : !pricesLoading || pricesError ? (
+                <WifiOff className="w-3 h-3 text-red-400" />
+              ) : null}
+              <span className="text-xs text-slate-500">
+                {prices.size > 0 && !pricesError ? 'Live prices' :
+                 !pricesLoading || pricesError ? 'Prices unavailable' : 'Connecting...'}
+              </span>
+            </div>
           </div>
         </div>
         <div className="flex items-center space-x-2">
-          {!isMobile && (
-            <>
-              <motion.button
-                onClick={() => setShowRPCManager(true)}
-                className="flex items-center space-x-2 p-2 bg-slate-900/50 rounded-lg hover:bg-slate-800/50 transition-colors"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Server className="w-5 h-5" />
-                <span className="text-sm">RPC Nodes</span>
-              </motion.button>
-              <motion.button
-                onClick={() => setShowTradingBot(true)}
-                className="flex items-center space-x-2 p-2 bg-slate-900/50 rounded-lg hover:bg-slate-800/50 transition-colors"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <BarChart2 className="w-5 h-5" />
-                <span className="text-sm">Trading Bot</span>
-              </motion.button>
-              <motion.button
-                onClick={() => setShowMoneroNodes(true)}
-                className="flex items-center space-x-2 p-2 bg-slate-900/50 rounded-lg hover:bg-slate-800/50 transition-colors"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <img src={`${import.meta.env.BASE_URL}XMR logo.png`} alt="XMR" className="w-5 h-5" />
-                <span className="text-sm">Monero Nodes</span>
-              </motion.button>
-            </>
-          )}
+          {!isMobile && walletTools}
           <motion.button
             onClick={() => setShowBalances(!showBalances)}
             className="p-2 bg-slate-900/50 rounded-lg hover:bg-slate-800/50 transition-colors"
@@ -414,6 +400,8 @@ const WalletView: React.FC = () => {
         </div>
       </motion.div>
 
+      {isMobile && <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">{walletTools}</div>}
+
       {/* Connection Status */}
       {!isConnected && (
         <motion.div
@@ -428,7 +416,7 @@ const WalletView: React.FC = () => {
       )}
 
       {/* RPC Node Notice */}
-      {!isConnected && !isMobile && (
+      {!isConnected && (
         <motion.div
           className="bg-blue-600/20 border border-blue-500/30 rounded-xl p-4"
           initial={{ opacity: 0, y: 20 }}
@@ -614,7 +602,10 @@ const WalletView: React.FC = () => {
                 })
               }
               onSend={() => handleSend(chain)}
-              onMore={() => handleMore(chain)}
+              onMore={chain.symbol === 'XMR' ? () => {
+                setSelectedChain({ id: '', name: chain.name, symbol: chain.symbol, balance: chain.balance, address: '', icon: 'default-icon' });
+                setShowMoneroWallet(true);
+              } : undefined}
             />
           ))}
         </div>
@@ -622,61 +613,7 @@ const WalletView: React.FC = () => {
 
       <KeyBackupPanel />
 
-      {/* Transaction History */}
-      {!isMobile && <TransactionHistory />}
-
-      {/* Mobile Transaction History */}
-      {isMobile && (
-        <motion.div
-          className="bg-gray-900/30 backdrop-blur-xl rounded-xl p-4 border border-gray-800"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold">Recent Transactions</h3>
-            <button className="text-yellow-400 hover:text-yellow-300 text-xs font-medium">
-              View All
-            </button>
-          </div>
-
-          <div className="space-y-3">
-            {[1, 2].map((_, index) => (
-              <motion.div
-                key={index}
-                className="flex items-center justify-between p-3 bg-black/30 rounded-lg"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <div className="flex items-center space-x-3">
-                  <div className={`p-2 rounded-lg ${
-                    index % 2 === 0 
-                      ? 'bg-emerald-600/20 text-emerald-400' 
-                      : 'bg-orange-600/20 text-orange-400'
-                  }`}>
-                    {index % 2 === 0 ? (
-                      <ArrowDownLeft className="w-3 h-3" />
-                    ) : (
-                      <ArrowUpRight className="w-3 h-3" />
-                    )}
-                  </div>
-                  <div>
-                    <p className="font-medium text-sm capitalize">{index % 2 === 0 ? 'Receive' : 'Send'}</p>
-                    <p className="text-xs text-gray-400">
-                      {new Date().toLocaleDateString()}
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="font-medium text-sm">{index % 2 === 0 ? '+0.05 BTC' : '-150 ALT'}</p>
-                  <p className="text-xs text-gray-400">{index % 2 === 0 ? '$2,500.00' : '$300.00'}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-      )}
+      <TransactionHistory />
 
       {/* RPC Node Manager Modal */}
       <RPCNodeManager
@@ -710,12 +647,6 @@ const WalletView: React.FC = () => {
             onClose={() => setShowSendModal(false)}
             chainSymbol={selectedChain.symbol}
             balance={selectedChain.balance}
-          />
-
-          <DepositModal
-            isOpen={showDepositModal}
-            onClose={() => setShowDepositModal(false)}
-            chainSymbol={selectedChain.symbol}
           />
         </>
       )}

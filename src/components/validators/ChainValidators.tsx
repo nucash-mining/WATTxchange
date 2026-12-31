@@ -3,15 +3,11 @@ import { ChainFeed, ChainSymbol, Place, Validator, cleanName, isStale, label, sh
 import { MapPin } from 'lucide-react';
 import DelegatePanel, { CopyButton } from './DelegatePanel';
 import ValidatorMap from './ValidatorMap';
+import MinerList from './MinerList';
+import { ago, pct } from './format';
 
 const PAGE = 50;
 export const amount = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: n < 100 ? 2 : 0 });
-export const pct = (n: number, dp = 1) => `${(n * 100).toFixed(dp)}%`;
-export function ago(t: number | null): string {
-  if (!t) return '';
-  const s = Math.max(0, Date.now() / 1000 - t);
-  return s < 60 ? `${Math.round(s)}s ago` : s < 3600 ? `${Math.round(s / 60)}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`;
-}
 
 const STATUS: Record<Validator['status'], [string, string]> = {
   active: ['Active', 'text-emerald-300 bg-emerald-500/15'], idle: ['Not staking', 'text-slate-300 bg-slate-500/20'],
@@ -122,6 +118,7 @@ const ChainValidators: React.FC<{ chain: ChainFeed; picked: string | null; onPic
           </section>
         </div>
       </div>
+      <MinerList chain={c} />
     </div>
   );
 };

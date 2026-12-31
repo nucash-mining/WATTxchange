@@ -32,6 +32,15 @@ export interface Validator {
   loc?: Place | null;
 }
 
+/** Proof-of-work side of a hybrid chain. Miners are known by payout address only, never by place. */
+export interface Mining {
+  blocks: number;
+  windowBlocks: number;
+  /** `share` is the fraction of the mined reward paid to the address. */
+  miners: { address: string; blocks: number; share: number; lastBlock: { height: number; time: number } }[];
+  pools: { name: string; url: string; loc: Place }[];
+}
+
 export interface ChainFeed {
   symbol: ChainSymbol;
   name: string;
@@ -47,6 +56,12 @@ export interface ChainFeed {
   recent: { height: number; time: number | null; by: string | null }[];
   /** Other network nodes that cannot be tied to one validator. */
   nodes: Place[];
+  /** Nodes online whose address gives no usable place. */
+  nodesUnplaced?: number;
+  /** Public node list the nodes come from. */
+  nodesFrom?: string | null;
+  /** Only on hybrid PoW/PoS chains. */
+  mining?: Mining;
 }
 
 export interface Feed { chains: ChainFeed[]; error: boolean; loaded: boolean }

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { COLORS, ChainFeed, ChainSymbol, isStale, label, logo, uptimeBasis, useValidatorFeed } from '../services/validatorFeed';
-import ChainValidators, { amount, pct } from './validators/ChainValidators';
+import ChainValidators, { amount } from './validators/ChainValidators';
+import MinerList from './validators/MinerList';
+import { pct } from './validators/format';
 import ValidatorMap from './validators/ValidatorMap';
 
 type Tab = 'all' | 'wtx' | 'bitn' | 'ghost' | 'nu' | 'vdl' | 'bze' | 'hth' | 'alt';
@@ -46,6 +48,7 @@ const AltSummary: React.FC<{ chain: ChainFeed }> = ({ chain: c }) => (
         </div>
       ))}
     </div>
+    <MinerList chain={c} />
   </>
 );
 

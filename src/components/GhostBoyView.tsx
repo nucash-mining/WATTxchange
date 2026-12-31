@@ -336,10 +336,10 @@ const GhostBoyView: React.FC = () => {
 
       <div className="grid lg:grid-cols-3 gap-6">
         {/* chat */}
-        <div className={`${subsLive ? 'lg:col-span-2' : 'lg:col-span-3'} bg-gray-900/70 border border-gray-800 rounded-xl flex flex-col h-[560px]`}>
+        <div className={`${subsLive ? 'lg:col-span-2' : 'lg:col-span-3'} min-w-0 bg-gray-900/70 border border-gray-800 rounded-xl flex flex-col h-[560px]`}>
           <div className="flex items-center justify-between px-4 py-2 border-b border-gray-800 text-xs text-gray-400 gap-2">
-            <span className="truncate">{netLine}</span>
-            <select value={model} onChange={e => setModel(e.target.value)} className="bg-gray-800 border border-gray-700 rounded px-2 py-1 text-gray-200">
+            <span className="truncate min-w-0">{netLine}</span>
+            <select value={model} onChange={e => setModel(e.target.value)} className="max-md:max-w-[50%] bg-gray-800 border border-gray-700 rounded px-2 py-1 text-gray-200">
               <option value="">auto</option>
               {models.map(m => <option key={m.id} value={m.id} disabled={m.status === 'unavailable'}>{m.label}{m.status === 'unavailable' ? ' (offline)' : ''}</option>)}
             </select>
@@ -356,7 +356,7 @@ const GhostBoyView: React.FC = () => {
             <textarea value={input} onChange={e => setInput(e.target.value)} disabled={!token || busy} rows={2}
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
               placeholder={token ? 'Message GH0ST_B0Y…' : 'Connect and sign in to chat'}
-              className="flex-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 resize-none disabled:opacity-50" />
+              className="flex-1 min-w-0 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 resize-none disabled:opacity-50" />
             <button onClick={() => void send()} disabled={!token || busy || !input.trim()} className="bg-purple-600 hover:bg-purple-500 disabled:opacity-40 px-4 rounded-lg">
               <Send className="w-4 h-4" />
             </button>

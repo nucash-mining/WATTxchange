@@ -38,7 +38,7 @@ const ChainValidators: React.FC<{ chain: ChainFeed; picked: string | null; onPic
     return { page: selected && list.includes(selected) && !page.includes(selected) ? [selected, ...page] : page, total: list.length };
   }, [c.validators, query, shown, selected]);
   const active = c.validators.filter((v) => v.status === 'active').length;
-  const utxo = c.symbol === 'WTX' || c.symbol === 'BITN';
+  const utxo = c.symbol === 'WTX' || c.symbol === 'BITN' || c.symbol === 'GHOST';
   const fees = c.validators.some((v) => v.commission != null);
   const who = c.symbol === 'HTH' ? 'Masternodes' : utxo ? 'Staking addresses' : 'Validators';
   const actionable = c.symbol === 'WTX' || c.symbol === 'BZE' || c.symbol === 'NU';

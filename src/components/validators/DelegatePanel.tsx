@@ -37,7 +37,7 @@ const WtxDelegate: React.FC<{ validator: Validator | null }> = ({ validator }) =
 
 const DelegatePanel: React.FC<{ symbol: ChainSymbol; validator: Validator | null }> = ({ symbol, validator }) => (
   <section className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 space-y-3" aria-label="Delegate">
-    <h3 className="font-semibold">{symbol === 'HTH' ? 'Run a masternode' : symbol === 'BITN' ? 'Stake BITN' : validator ? `Delegate to ${label(validator)}` : `Delegate ${symbol}`}</h3>
+    <h3 className="font-semibold">{symbol === 'HTH' ? 'Run a masternode' : symbol === 'BITN' || symbol === 'GHOST' ? `Stake ${symbol}` : validator ? `Delegate to ${label(validator)}` : `Delegate ${symbol}`}</h3>
     {(symbol === 'BZE' || symbol === 'NU') && (
       <>
         {!validator && <p className="text-sm text-slate-300">Pick a validator from the list, or connect to see what you already have staked.</p>}
@@ -50,6 +50,12 @@ const DelegatePanel: React.FC<{ symbol: ChainSymbol; validator: Validator | null
         <p>No delegation has ever been recorded on Bitnet, so there is nobody to delegate to. You stake with your own Bitnet wallet: keep it open, synced and unlocked for staking.</p>
         <p>In the wallet's console, unlock it for staking only:</p>
         <Command text={'walletpassphrase "YOUR_PASSPHRASE" 99999999 true'} />
+      </div>
+    )}
+    {symbol === 'GHOST' && (
+      <div className="mt-2 text-sm text-slate-300 space-y-2">
+        <p>GHOST is staked from its own wallet, not from this page. Keep the wallet open and unlocked for staking, or cold stake: your coins stay in your wallet while a staking node you choose signs blocks for you.</p>
+        <p className="text-slate-400">The list counts coins that won a block in the last week, and what else their owners have staked with the same key.</p>
       </div>
     )}
     {symbol === 'HTH' && (

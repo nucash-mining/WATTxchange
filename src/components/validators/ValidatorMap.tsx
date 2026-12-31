@@ -39,6 +39,22 @@ function pinsOf(c: ChainFeed): Pin[] {
   return [...at.values()];
 }
 
+const NODE = '#22c55e', VALIDATOR = '#fbbf24';
+type Kind = 'nodes' | 'validators';
+/** Every pin is a node. Where validators run on it, their icon stands on top and covers 1/16 of the node's icon. */
+const OVERLAP = 1 / 16;
+const Icon: React.FC<{ kind: Kind; x: number; y: number; size: number; edge?: string }> = ({ kind, x, y, size, edge = '#0f172a' }) => (
+  <g transform={`translate(${x - size / 2} ${y - size / 2}) scale(${size / 16})`} strokeLinejoin="round" strokeLinecap="round" fill="none">
+    {kind === 'nodes' ? <>
+      <rect x="0.5" y="0.5" width="15" height="15" rx="3" fill={NODE} stroke={edge} />
+      <path d="M3.5 5.2H9M3.5 10.8H9M12.3 5.2h.1M12.3 10.8h.1M2 8H14" stroke="#052e16" strokeWidth="1.5" />
+    </> : <>
+      <path d="M8 .5L14.8 3V7.8C14.8 11.6 12.1 14.3 8 15.5C3.900 14.3 1.2 11.6 1.2 7.8V3Z" fill={VALIDATOR} stroke={edge} />
+      <path d="M4.900 7.900L7.200 10.200L11.200 5.800" stroke="#422006" strokeWidth="1.8" />
+    </>}
+  </g>
+);
+
 /** Shortest set of lines that joins every pin of one chain. */
 function links(pins: Pin[]): [Pin, Pin][] {
   if (pins.length < 2) return [];
@@ -63,7 +79,8 @@ const ValidatorMap: React.FC<{ chains: ChainFeed[]; onPick: (symbol: ChainSymbol
   const touches = useRef(new Map<number, { x: number; y: number }>());
   const dragged = useRef(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
-  const layers = useMemo(() => chains.map((c) => { const pins = pinsOf(c); return { c, pins, lines: links(pins) }; }), [chains]);
+  const [show, setShow] = useState<Record<Kind, boolean>>({ nodes: true, validators: true });
+  const layers = useMemo(() => chains.map((c) => { const pins = pinsOf(c).filter((p) => show.nodes || (show.validators && p.validators.length > 0)); return { c, pins, lines: links(pins) }; }), [chains, show]);
   const open = layers.flatMap((l) => l.pins).find((p) => p.key === openKey) ?? null;
   const [vx, vy, vw] = view;
   // Keeps pins and lines the same size on screen at every zoom, and big enough to tap on a phone.
@@ -96,6 +113,7 @@ const ValidatorMap: React.FC<{ chains: ChainFeed[]; onPick: (symbol: ChainSymbol
     if (!focus) return;
     const [x, y] = project(focus.loc.lat, focus.loc.lon);
     setView(centerOn(x, y, 60));
+    setShow((s) => ({ ...s, validators: true }));
     setOpenKey(`${focus.symbol}:${focus.loc.lat},${focus.loc.lon}`);
     root.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [focus]);
@@ -129,9 +147,17 @@ const ValidatorMap: React.FC<{ chains: ChainFeed[]; onPick: (symbol: ChainSymbol
   const missing = chains.map((c) => ({ c, n: c.validators.filter((v) => !v.loc).length })).filter((m) => m.n > 0);
 
   return (
-    <section className="bg-slate-800/50 border border-slate-700 rounded-lg overflow-hidden" aria-label="Validator map" ref={root}>
+    <section className="bg-slate-800/50 border border-slate-700 rounded-lg overflow-hidden" aria-label="Node map" ref={root}>
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-700">
-        <h3 className="font-semibold">Validator map</h3>
+        <h3 className="font-semibold">Node map</h3>
+        <div className="flex gap-1 md:ml-2 md:mr-auto" role="group" aria-label="Show on the map">
+          {(['nodes', 'validators'] as const).map((t) => (
+            <button key={t} onClick={() => setShow((s) => ({ ...s, [t]: !s[t] }))} aria-pressed={show[t]}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded border text-xs ${show[t] ? 'border-slate-500 bg-slate-700 text-white' : 'border-slate-700 text-slate-500 hover:text-white'}`}>
+              <svg viewBox="0 0 16 16" className={`w-3.5 h-3.5 ${show[t] ? '' : 'opacity-40 grayscale'}`} aria-hidden="true"><Icon kind={t} x={8} y={8} size={16} /></svg>{t === 'nodes' ? 'Nodes' : 'Validators'}
+            </button>
+          ))}
+        </div>
         <div className="flex flex-wrap gap-1">
           {Object.keys(REGIONS).map((r) => (
             <button key={r} onClick={() => setView(REGIONS[r])} aria-pressed={view === REGIONS[r]}
@@ -147,7 +173,7 @@ const ValidatorMap: React.FC<{ chains: ChainFeed[]; onPick: (symbol: ChainSymbol
         <svg ref={svg} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}
           onDoubleClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); setView((v) => zoomAt(v, 0.5, (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height)); }}
           style={{ touchAction: vw < W ? 'none' : 'pan-y' }}
-          viewBox={`${vx} ${vy} ${vw} ${(vw * H) / W}`} className={`block w-full select-none ${vw < W ? 'cursor-grab active:cursor-grabbing' : ''}`} role="group" aria-label="World map of validator locations">
+          viewBox={`${vx} ${vy} ${vw} ${(vw * H) / W}`} className={`block w-full select-none ${vw < W ? 'cursor-grab active:cursor-grabbing' : ''}`} role="group" aria-label="World map of nodes and validators">
           <path d={LAND} fill="#1e293b" />
           <path d={BORDERS} fill="none" stroke="#334155" strokeWidth={0.6 * k} />
           {layers.map(({ c, lines }) => (
@@ -156,22 +182,24 @@ const ValidatorMap: React.FC<{ chains: ChainFeed[]; onPick: (symbol: ChainSymbol
             </g>
           ))}
           {layers.flatMap(({ pins }) => pins).sort((a, b) => b.validators.length - a.validators.length).map((p) => {
-            const n = p.validators.length;
-            const r = (n ? 3 + Math.min(6, Math.sqrt(n)) : 2.5) * k;
-            const text = `${p.symbol}, ${p.place}: ${n ? `${n} validator${n > 1 ? 's' : ''}` : `${p.nodes} network node${p.nodes > 1 ? 's' : ''}`}`;
+            const n = p.validators.length, up = n > 0 && show.validators, both = up && show.nodes;
+            const size = (n ? 10 + Math.min(6, Math.sqrt(n)) : 10) * k;
+            const dy = both ? (size * (1 - OVERLAP)) / 2 : 0;
+            const text = `${p.symbol}, ${p.place}: ${n ? `${n} validator${n > 1 ? 's' : ''} on ${n > 1 ? 'their nodes' : 'its node'}` : ''}${n && p.nodes ? ', and ' : ''}${p.nodes ? `${p.nodes} network node${p.nodes > 1 ? 's' : ''}` : ''}`;
             const toggle = () => { if (!dragged.current) setOpenKey(p.key === openKey ? null : p.key); };
+            const edge = p.key === openKey ? '#fff' : undefined;
             return (
-              <circle key={p.key} cx={p.x} cy={p.y} r={r} role="button" tabIndex={0} aria-label={text}
-                fill={n ? COLORS[p.symbol] : '#0f172a'} fillOpacity={n ? 0.85 : 0.6} stroke={p.key === openKey ? '#fff' : n ? '#0f172a' : COLORS[p.symbol]} strokeWidth={(p.key === openKey ? 2 : 1) * k}
-                className="cursor-pointer focus:outline-none focus-visible:stroke-white"
+              <g key={p.key} role="button" tabIndex={0} aria-label={text} className="cursor-pointer focus:outline-none focus-visible:opacity-70"
                 onClick={toggle} onDoubleClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dragged.current = false; toggle(); } }}>
                 <title>{text}</title>
-              </circle>
+                {show.nodes && <Icon kind="nodes" x={p.x} y={p.y + dy} size={size} edge={edge} />}
+                {up && <Icon kind="validators" x={p.x} y={p.y - dy} size={size} edge={edge} />}
+              </g>
             );
           })}
           {names.map((p) => (
-            <text key={p.place} x={p.x} y={p.y - 11 * k} fontSize={11 * k} textAnchor="middle" fill="#e2e8f0" stroke="#0f172a" strokeWidth={2.5 * k} paintOrder="stroke" className="pointer-events-none">{p.place.split(',')[0]}</text>
+            <text key={p.place} x={p.x} y={p.y - (p.validators.length && show.nodes && show.validators ? 19 : 12) * k} fontSize={11 * k} textAnchor="middle" fill="#e2e8f0" stroke="#0f172a" strokeWidth={2.5 * k} paintOrder="stroke" className="pointer-events-none">{p.place.split(',')[0]}</text>
           ))}
         </svg>
       </div>
@@ -197,12 +225,11 @@ const ValidatorMap: React.FC<{ chains: ChainFeed[]; onPick: (symbol: ChainSymbol
       )}
       <div className="px-4 py-3 border-t border-slate-700 text-xs text-slate-400 space-y-1">
         <p className="flex flex-wrap gap-x-4 gap-y-1">
-          {chains.map((c) => <span key={c.symbol} className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ background: COLORS[c.symbol] }} />{c.name}</span>)}
-          <span>Filled pin: validator. Ring: other network node.</span>
+          {chains.map((c) => <span key={c.symbol} className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 " style={{ background: COLORS[c.symbol], height: 2 }} />{c.name}</span>)}
         </p>
         <p>Zoom with the + and - buttons, a pinch, a double-click, or Ctrl and the mouse wheel. Drag to move.</p>
         <p>Lines group the pins of one chain; they are not measured connections. Locations are approximate, from <a href="https://db-ip.com" target="_blank" rel="noreferrer" className="underline">IP Geolocation by DB-IP</a>.</p>
-        {missing.length > 0 && <p>No public location: {missing.map((m) => `${m.n} ${m.c.symbol}`).join(', ')}. For privacy, WATTx, Bitnet, nuChain and Altcoinchain nodes are shown only when they run in a data centre, never at someone's home.</p>}
+        {missing.length > 0 && <p>No public location: {missing.map((m) => `${m.n} ${m.c.symbol}`).join(', ')}. For privacy, WATTx, Bitnet, Ghost, nuChain and Altcoinchain nodes are shown only when they run in a data centre, never at someone's home.</p>}
       </div>
     </section>
   );

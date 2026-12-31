@@ -1,13 +1,17 @@
 import React, { useEffect, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { COLORS, ChainFeed, ChainSymbol, isStale, label, logo, uptimeBasis, useValidatorFeed } from '../services/validatorFeed';
 import ChainValidators, { amount, pct } from './validators/ChainValidators';
 import ValidatorMap from './validators/ValidatorMap';
 
-type Tab = 'all' | 'wtx' | 'bitn' | 'nu' | 'vdl' | 'bze' | 'hth' | 'alt';
+type Tab = 'all' | 'wtx' | 'bitn' | 'ghost' | 'nu' | 'vdl' | 'bze' | 'hth' | 'alt';
 const TABS: { id: Tab; name: string }[] = [
-  { id: 'all', name: 'All chains' }, { id: 'wtx', name: 'WATTx' }, { id: 'bitn', name: 'Bitnet' }, { id: 'nu', name: 'nuChain' },
+  { id: 'all', name: 'All chains' }, { id: 'wtx', name: 'WATTx' }, { id: 'bitn', name: 'Bitnet' }, { id: 'ghost', name: 'Ghost' }, { id: 'nu', name: 'nuChain' },
   { id: 'vdl', name: 'Vidulum' }, { id: 'bze', name: 'BeeZee' }, { id: 'hth', name: 'Help The Homeless' }, { id: 'alt', name: 'Altcoinchain' },
 ];
+
+/** Its wallets are kept in the browser under its own address, so it opens in a tab of its own, never in a frame. */
+const ALT_GUI = 'https://altcoinchain.github.io/web-wallet/';
 
 /** #validators/bze opens the BeeZee tab. */
 const tabFromHash = (): Tab => {
@@ -81,6 +85,12 @@ const ValidatorsView: React.FC = () => {
 
       {tab === 'alt' ? (
         <>
+        <nav className="flex gap-1 border-b border-slate-700" aria-label="Altcoinchain">
+          <span aria-current="page" className="px-3 py-2 text-sm font-medium border-b-2 border-yellow-400">Validators and staking</span>
+          <a href={ALT_GUI} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 px-3 py-2 text-sm text-slate-400 hover:text-white">
+            <img src={logo('alt')} alt="" className="w-4 h-4 object-contain" />Altcoinchain GUI<ExternalLink size={14} aria-label="opens in a new tab" />
+          </a>
+        </nav>
         {chain && <AltSummary chain={chain} />}
         {/* Altcoinchain (2330) hybrid PoW/PoS staking is a self-contained page in public/alt-stake. */}
         <iframe src={`${import.meta.env.BASE_URL}alt-stake/index.html`} title="Altcoinchain Validator Staking" allow="clipboard-write"

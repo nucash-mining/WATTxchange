@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { COLORS, ChainFeed, ChainSymbol, isStale, logo, useValidatorFeed } from '../services/validatorFeed';
-import ChainValidators, { amount } from './validators/ChainValidators';
+import { COLORS, ChainFeed, ChainSymbol, isStale, label, logo, uptimeBasis, useValidatorFeed } from '../services/validatorFeed';
+import ChainValidators, { amount, pct } from './validators/ChainValidators';
 import ValidatorMap from './validators/ValidatorMap';
 
 type Tab = 'all' | 'wtx' | 'bitn' | 'nu' | 'vdl' | 'bze' | 'hth' | 'alt';
@@ -26,6 +26,23 @@ const ChainCard: React.FC<{ chain: ChainFeed; onOpen: () => void }> = ({ chain: 
     </dl>
     {isStale(c) && <p className="mt-2 text-xs text-yellow-300">Not updating</p>}
   </button>
+);
+
+/** Altcoinchain's map and blocks. The list, wallet connection and delegation are in the staking page below it. */
+const AltSummary: React.FC<{ chain: ChainFeed }> = ({ chain: c }) => (
+  <>
+    {isStale(c) && <p role="status" className="px-4 py-2 rounded-lg border border-yellow-500/40 bg-yellow-500/10 text-yellow-200 text-sm">These figures stopped updating at {new Date(c.updatedAt).toLocaleString()}.</p>}
+    <ValidatorMap chains={[c]} onPick={() => {}} />
+    <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3" title={uptimeBasis(c)}>
+      {c.validators.map((v) => (
+        <div key={v.id} className="bg-slate-800/50 border border-slate-700 rounded-lg p-3 text-sm">
+          <p className="flex justify-between gap-2 font-medium"><span className="truncate" title={v.address}>#{v.rank} {label(v)}</span><span className={v.status === 'active' ? 'text-emerald-300' : 'text-slate-400'}>{v.status === 'active' ? 'Online' : v.status === 'banned' ? 'Slashed' : 'Offline'}</span></p>
+          <p className="text-slate-300">{amount(v.stake)} ALT, {pct(v.share)} of total</p>
+          <p className="text-slate-400">Uptime {v.uptime == null ? 'unknown' : pct(v.uptime)}, commission {pct(v.commission ?? 0, 0)}</p>
+        </div>
+      ))}
+    </div>
+  </>
 );
 
 const ValidatorsView: React.FC = () => {
@@ -60,12 +77,15 @@ const ValidatorsView: React.FC = () => {
         ))}
       </nav>
 
-      {error && tab !== 'alt' && <p role="status" className="px-4 py-2 rounded-lg border border-yellow-500/40 bg-yellow-500/10 text-yellow-200 text-sm">Can't reach the validator feed{chains.length ? '; showing the last figures received' : ''}. Trying again every few seconds.</p>}
+      {error && <p role="status" className="px-4 py-2 rounded-lg border border-yellow-500/40 bg-yellow-500/10 text-yellow-200 text-sm">Can't reach the validator feed{chains.length ? '; showing the last figures received' : ''}. Trying again every few seconds.</p>}
 
       {tab === 'alt' ? (
-        // Altcoinchain (2330) hybrid PoW/PoS staking is a self-contained page in public/alt-stake.
+        <>
+        {chain && <AltSummary chain={chain} />}
+        {/* Altcoinchain (2330) hybrid PoW/PoS staking is a self-contained page in public/alt-stake. */}
         <iframe src={`${import.meta.env.BASE_URL}alt-stake/index.html`} title="Altcoinchain Validator Staking" allow="clipboard-write"
           className="w-full h-[calc(100vh-14rem)] min-h-[640px] rounded-xl border border-white/10 bg-transparent" />
+        </>
       ) : !loaded ? <p className="text-slate-400 py-10 text-center">Loading validators...</p>
       : tab === 'all' ? (
         chains.length > 0 && <>

@@ -1,14 +1,28 @@
-import React, { useMemo, useState } from 'react';
-import { ChainFeed, ChainSymbol, COLORS, Validator, label } from '../../services/validatorFeed';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Minus, Plus } from 'lucide-react';
+import { ChainFeed, ChainSymbol, COLORS, Place, Validator, label } from '../../services/validatorFeed';
 import { LAND, BORDERS } from './worldPath';
 
 const W = 1000, H = 432;
 const project = (lat: number, lon: number): [number, number] => [((lon + 180) * W) / 360, ((84 - lat) * W) / 360];
 
-/** Zoom presets as x, y, width of the visible area (the aspect ratio stays fixed). */
-const REGIONS: Record<string, [number, number, number]> = {
+/** The visible area as x, y, width (the aspect ratio stays fixed). */
+type View = [number, number, number];
+const REGIONS: Record<string, View> = {
   World: [0, 0, W], Europe: [455, 40, 180], 'North America': [130, 70, 330], Asia: [640, 60, 330],
 };
+
+const MIN_W = 20; // 50x; locations are only city-accurate, so closer would show nothing more
+const clamp = ([x, y, w]: View): View => {
+  const cw = Math.min(W, Math.max(MIN_W, w));
+  return [Math.min(W - cw, Math.max(0, x)), Math.min(H - (cw * H) / W, Math.max(0, y)), cw];
+};
+/** Zooms by `f`, keeping the map point at fractions fx, fy of the view in place. */
+const zoomAt = ([x, y, w]: View, f: number, fx = 0.5, fy = 0.5): View => {
+  const nw = Math.min(W, Math.max(MIN_W, w * f));
+  return clamp([x + (w - nw) * fx, y + ((w - nw) * fy * H) / W, nw]);
+};
+const centerOn = (x: number, y: number, w: number): View => clamp([x - w / 2, y - (w * H) / W / 2, w]);
 
 interface Pin { key: string; symbol: ChainSymbol; x: number; y: number; place: string; validators: Validator[]; nodes: number }
 
@@ -40,28 +54,100 @@ function links(pins: Pin[]): [Pin, Pin][] {
   return out;
 }
 
-const ValidatorMap: React.FC<{ chains: ChainFeed[]; onPick: (symbol: ChainSymbol, v: Validator) => void }> = ({ chains, onPick }) => {
-  const [region, setRegion] = useState('World');
+/** `focus` zooms to one place; pass a new object to zoom there again. */
+const ValidatorMap: React.FC<{ chains: ChainFeed[]; onPick: (symbol: ChainSymbol, v: Validator) => void; focus?: { symbol: ChainSymbol; loc: Place } | null }> = ({ chains, onPick, focus }) => {
+  const [view, setView] = useState<View>(REGIONS.World);
+  const [width, setWidth] = useState(W);
+  const root = useRef<HTMLElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const touches = useRef(new Map<number, { x: number; y: number }>());
+  const dragged = useRef(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const layers = useMemo(() => chains.map((c) => { const pins = pinsOf(c); return { c, pins, lines: links(pins) }; }), [chains]);
   const open = layers.flatMap((l) => l.pins).find((p) => p.key === openKey) ?? null;
-  const [vx, vy, vw] = REGIONS[region];
-  const k = vw / W; // keeps pins and lines the same size on screen at every zoom
+  const [vx, vy, vw] = view;
+  // Keeps pins and lines the same size on screen at every zoom, and big enough to tap on a phone.
+  const k = (vw / W) * Math.max(1, 800 / width);
+
+  // City names once zoomed in; the open pin and busier places first, skipping any that would overlap.
+  const names: Pin[] = [];
+  if (vw <= 130) {
+    const half = (p: Pin) => p.place.split(',')[0].length * 3.2 * k;
+    const all = layers.flatMap(({ pins }) => pins).filter((p) => p.x > vx && p.x < vx + vw && p.y > vy && p.y < vy + (vw * H) / W);
+    all.sort((a, b) => Number(b.key === openKey) - Number(a.key === openKey) || b.validators.length - a.validators.length);
+    for (const p of all) if (names.every((q) => Math.abs(p.y - q.y) > 14 * k || Math.abs(p.x - q.x) > half(p) + half(q))) names.push(p);
+  }
+
+  useEffect(() => {
+    const el = svg.current; if (!el) return;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth || W)); ro.observe(el);
+    // Ctrl + wheel, which is also what a trackpad pinch sends. A plain wheel keeps scrolling the page.
+    const wheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const b = el.getBoundingClientRect();
+      setView((v) => zoomAt(v, Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.008), (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height));
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => { ro.disconnect(); el.removeEventListener('wheel', wheel); };
+  }, []);
+
+  useEffect(() => {
+    if (!focus) return;
+    const [x, y] = project(focus.loc.lat, focus.loc.lon);
+    setView(centerOn(x, y, 60));
+    setOpenKey(`${focus.symbol}:${focus.loc.lat},${focus.loc.lon}`);
+    root.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [focus]);
+
+  const down = (e: React.PointerEvent) => { if (!touches.current.size) dragged.current = false; touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); };
+  const up = (e: React.PointerEvent) => { touches.current.delete(e.pointerId); };
+  const move = (e: React.PointerEvent) => {
+    const t = touches.current, was = t.get(e.pointerId), b = svg.current?.getBoundingClientRect();
+    if (!was || !b) return;
+    const now = { x: e.clientX, y: e.clientY };
+    if (t.size === 1) {
+      if (!dragged.current && Math.hypot(now.x - was.x, now.y - was.y) < 4) return; // still a click
+      if (!dragged.current) { dragged.current = true; svg.current?.setPointerCapture(e.pointerId); }
+      setView((v) => clamp([v[0] - ((now.x - was.x) * v[2]) / b.width, v[1] - ((now.y - was.y) * v[2]) / b.width, v[2]]));
+    } else if (t.size === 2) {
+      dragged.current = true;
+      const other = [...t].find(([id]) => id !== e.pointerId)![1];
+      const f = Math.hypot(was.x - other.x, was.y - other.y) / Math.max(1, Math.hypot(now.x - other.x, now.y - other.y));
+      setView((v) => zoomAt(v, f, ((now.x + other.x) / 2 - b.left) / b.width, ((now.y + other.y) / 2 - b.top) / b.height));
+    }
+    t.set(e.pointerId, now);
+  };
+  // Zooms in on the open pin, else on the middle of the view, else (if that shows no pin) on the nearest pin.
+  const step = (f: number) => {
+    const next = zoomAt(view, f), [x, y, w] = next, h = (w * H) / W;
+    const pins = layers.flatMap((l) => l.pins);
+    const off = (p: Pin) => Math.hypot(p.x - x - w / 2, p.y - y - h / 2);
+    const target = f > 1 ? null : open ?? (pins.length && !pins.some((p) => p.x > x && p.x < x + w && p.y > y && p.y < y + h) ? pins.reduce((m, p) => (off(p) < off(m) ? p : m)) : null);
+    setView(target ? centerOn(target.x, target.y, w) : next);
+  };
   const missing = chains.map((c) => ({ c, n: c.validators.filter((v) => !v.loc).length })).filter((m) => m.n > 0);
 
   return (
-    <section className="bg-slate-800/50 border border-slate-700 rounded-lg overflow-hidden" aria-label="Validator map">
+    <section className="bg-slate-800/50 border border-slate-700 rounded-lg overflow-hidden" aria-label="Validator map" ref={root}>
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-700">
         <h3 className="font-semibold">Validator map</h3>
         <div className="flex flex-wrap gap-1">
           {Object.keys(REGIONS).map((r) => (
-            <button key={r} onClick={() => setRegion(r)} aria-pressed={region === r}
-              className={`px-2.5 py-1 rounded text-xs ${region === r ? 'bg-slate-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}>{r}</button>
+            <button key={r} onClick={() => setView(REGIONS[r])} aria-pressed={view === REGIONS[r]}
+              className={`px-2.5 py-1 rounded text-xs ${view === REGIONS[r] ? 'bg-slate-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}>{r}</button>
           ))}
         </div>
       </div>
-      <div className="overflow-x-auto bg-slate-900/60">
-        <svg viewBox={`${vx} ${vy} ${vw} ${(vw * H) / W}`} className="block w-full min-w-[640px]" role="group" aria-label="World map of validator locations">
+      <div className="relative bg-slate-900/60">
+        <div className="absolute top-2 right-2 z-10 flex flex-col rounded-lg border border-slate-600 bg-slate-800/90 overflow-hidden">
+          <button onClick={() => step(0.5)} disabled={vw <= MIN_W} aria-label="Zoom in" title="Zoom in" className="p-2 text-slate-200 hover:bg-slate-700 disabled:opacity-40"><Plus size={18} /></button>
+          <button onClick={() => step(2)} disabled={vw >= W} aria-label="Zoom out" title="Zoom out" className="p-2 text-slate-200 hover:bg-slate-700 disabled:opacity-40 border-t border-slate-600"><Minus size={18} /></button>
+        </div>
+        <svg ref={svg} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}
+          onDoubleClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); setView((v) => zoomAt(v, 0.5, (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height)); }}
+          style={{ touchAction: vw < W ? 'none' : 'pan-y' }}
+          viewBox={`${vx} ${vy} ${vw} ${(vw * H) / W}`} className={`block w-full select-none ${vw < W ? 'cursor-grab active:cursor-grabbing' : ''}`} role="group" aria-label="World map of validator locations">
           <path d={LAND} fill="#1e293b" />
           <path d={BORDERS} fill="none" stroke="#334155" strokeWidth={0.6 * k} />
           {layers.map(({ c, lines }) => (
@@ -73,23 +159,30 @@ const ValidatorMap: React.FC<{ chains: ChainFeed[]; onPick: (symbol: ChainSymbol
             const n = p.validators.length;
             const r = (n ? 3 + Math.min(6, Math.sqrt(n)) : 2.5) * k;
             const text = `${p.symbol}, ${p.place}: ${n ? `${n} validator${n > 1 ? 's' : ''}` : `${p.nodes} network node${p.nodes > 1 ? 's' : ''}`}`;
-            const toggle = () => setOpenKey(p.key === openKey ? null : p.key);
+            const toggle = () => { if (!dragged.current) setOpenKey(p.key === openKey ? null : p.key); };
             return (
               <circle key={p.key} cx={p.x} cy={p.y} r={r} role="button" tabIndex={0} aria-label={text}
                 fill={n ? COLORS[p.symbol] : '#0f172a'} fillOpacity={n ? 0.85 : 0.6} stroke={p.key === openKey ? '#fff' : n ? '#0f172a' : COLORS[p.symbol]} strokeWidth={(p.key === openKey ? 2 : 1) * k}
                 className="cursor-pointer focus:outline-none focus-visible:stroke-white"
-                onClick={toggle} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}>
+                onClick={toggle} onDoubleClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dragged.current = false; toggle(); } }}>
                 <title>{text}</title>
               </circle>
             );
           })}
+          {names.map((p) => (
+            <text key={p.place} x={p.x} y={p.y - 11 * k} fontSize={11 * k} textAnchor="middle" fill="#e2e8f0" stroke="#0f172a" strokeWidth={2.5 * k} paintOrder="stroke" className="pointer-events-none">{p.place.split(',')[0]}</text>
+          ))}
         </svg>
       </div>
       {open && (
         <div className="px-4 py-3 border-t border-slate-700 text-sm">
           <div className="flex justify-between gap-2 mb-2">
             <span className="font-medium">{open.place} <span className="text-slate-400">({open.symbol})</span></span>
-            <button onClick={() => setOpenKey(null)} className="text-slate-400 hover:text-white">Close</button>
+            <span className="flex gap-3">
+              <button onClick={() => setView(centerOn(open.x, open.y, 60))} className="text-blue-300 hover:text-white">Zoom in here</button>
+              <button onClick={() => setOpenKey(null)} className="text-slate-400 hover:text-white">Close</button>
+            </span>
           </div>
           {open.validators.length ? (
             <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
@@ -107,8 +200,9 @@ const ValidatorMap: React.FC<{ chains: ChainFeed[]; onPick: (symbol: ChainSymbol
           {chains.map((c) => <span key={c.symbol} className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ background: COLORS[c.symbol] }} />{c.name}</span>)}
           <span>Filled pin: validator. Ring: other network node.</span>
         </p>
+        <p>Zoom with the + and - buttons, a pinch, a double-click, or Ctrl and the mouse wheel. Drag to move.</p>
         <p>Lines group the pins of one chain; they are not measured connections. Locations are approximate, from <a href="https://db-ip.com" target="_blank" rel="noreferrer" className="underline">IP Geolocation by DB-IP</a>.</p>
-        {missing.length > 0 && <p>No public location: {missing.map((m) => `${m.n} ${m.c.symbol}`).join(', ')}.</p>}
+        {missing.length > 0 && <p>No public location: {missing.map((m) => `${m.n} ${m.c.symbol}`).join(', ')}. For privacy, WATTx, Bitnet, nuChain and Altcoinchain nodes are shown only when they run in a data centre, never at someone's home.</p>}
       </div>
     </section>
   );

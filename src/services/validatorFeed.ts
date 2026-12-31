@@ -5,7 +5,7 @@ const REFRESH_MS = 15_000;
 /** The feed updates every minute; older data than this means its source stopped answering. */
 const STALE_MS = 10 * 60_000;
 
-export type ChainSymbol = 'WTX' | 'BITN' | 'NU' | 'BZE' | 'HTH';
+export type ChainSymbol = 'WTX' | 'BITN' | 'NU' | 'BZE' | 'HTH' | 'ALT';
 
 export interface Place { lat: number; lon: number; place: string }
 
@@ -74,11 +74,12 @@ export function useValidatorFeed(): Feed {
 
 export const isStale = (c: ChainFeed) => Date.now() - Date.parse(c.updatedAt) > STALE_MS;
 
-export const COLORS: Record<ChainSymbol, string> = { WTX: '#facc15', BITN: '#fb923c', NU: '#a78bfa', BZE: '#38bdf8', HTH: '#4ade80' };
+export const COLORS: Record<ChainSymbol, string> = { WTX: '#facc15', BITN: '#fb923c', NU: '#a78bfa', BZE: '#38bdf8', HTH: '#4ade80', ALT: '#f472b6' };
 export const logo = (sym: string) => `${import.meta.env.BASE_URL}pools/logos/${sym.toLowerCase()}.png`;
 
 export function uptimeBasis(c: ChainFeed): string {
   if (c.symbol === 'HTH') return `Share of our checks in which the masternode was not banned by the network, since ${new Date(c.since ?? c.updatedAt).toLocaleDateString()}.`;
+  if (c.symbol === 'ALT') return `Share of our checks in which the staking contract listed the validator as online, since ${new Date(c.since ?? c.updatedAt).toLocaleDateString()}.`;
   if (c.signedWindow) return `Share of the last ${c.signedWindow.toLocaleString()} blocks this validator signed.`;
   return `Share of the last ${c.windowDays} days on which this address staked at least one block. Small stakes win blocks rarely, so a low figure is not always downtime.`;
 }

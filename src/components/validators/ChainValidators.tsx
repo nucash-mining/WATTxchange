@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChainFeed, Validator, cleanName, isStale, label, short, uptimeBasis } from '../../services/validatorFeed';
+import { ChainFeed, ChainSymbol, Place, Validator, cleanName, isStale, label, short, uptimeBasis } from '../../services/validatorFeed';
+import { MapPin } from 'lucide-react';
 import DelegatePanel, { CopyButton } from './DelegatePanel';
 import ValidatorMap from './ValidatorMap';
 
@@ -25,7 +26,8 @@ export const Stat: React.FC<{ name: string; value: string }> = ({ name, value })
 const ChainValidators: React.FC<{ chain: ChainFeed; picked: string | null; onPick: (id: string | null) => void }> = ({ chain: c, picked, onPick }) => {
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState(PAGE);
-  useEffect(() => { setQuery(''); setShown(PAGE); }, [c.symbol]);
+  const [focus, setFocus] = useState<{ symbol: ChainSymbol; loc: Place } | null>(null);
+  useEffect(() => { setQuery(''); setShown(PAGE); setFocus(null); }, [c.symbol]);
   const byId = useMemo(() => new Map(c.validators.map((v) => [v.id, v])), [c.validators]);
   const selected = picked ? byId.get(picked) ?? null : null;
   const rows = useMemo(() => {
@@ -52,7 +54,7 @@ const ChainValidators: React.FC<{ chain: ChainFeed; picked: string | null; onPic
           : <Stat name="Stats cover" value={c.windowDays ? `Last ${c.windowDays} days` : `Since ${new Date(c.since ?? c.updatedAt).toLocaleDateString()}`} />}
       </div>
 
-      <ValidatorMap chains={[c]} onPick={(_, v) => onPick(v.id)} />
+      <ValidatorMap key={c.symbol} chains={[c]} focus={focus} onPick={(_, v) => onPick(v.id)} />
 
       <div className="grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_340px] gap-4 items-start">
         <section className="bg-slate-800/50 border border-slate-700 rounded-lg min-w-0" aria-label={who}>
@@ -81,7 +83,7 @@ const ChainValidators: React.FC<{ chain: ChainFeed; picked: string | null; onPic
                     <td className="px-2 py-2">
                       {v.name && <div className="font-medium whitespace-nowrap">{v.website ? <a href={v.website} target="_blank" rel="noreferrer nofollow" className="hover:underline">{cleanName(v.name)}</a> : cleanName(v.name)}</div>}
                       <div className="flex items-center gap-1 text-slate-400"><span className="font-mono text-xs whitespace-nowrap" title={v.address}>{short(v.address)}</span><CopyButton text={v.address} what="address" /></div>
-                      {v.loc && <div className="text-xs text-slate-500 whitespace-nowrap">{v.loc.place}</div>}
+                      {v.loc && <button onClick={() => setFocus({ symbol: c.symbol, loc: v.loc! })} title="Zoom to this place on the map" className="flex items-center gap-1 text-xs text-slate-400 hover:text-white whitespace-nowrap"><MapPin size={12} />{v.loc.place}</button>}
                     </td>
                     <td className="px-2 py-2 text-right whitespace-nowrap"><div className="font-mono">{amount(v.stake)}</div><div className="text-xs text-slate-400">{pct(v.share, 2)} of total{v.delegators ? `, ${v.delegators} delegator${v.delegators > 1 ? 's' : ''}` : ''}</div></td>
                     <td className="px-2 py-2">{v.uptime == null ? <span className="text-slate-500">Unknown</span> : (

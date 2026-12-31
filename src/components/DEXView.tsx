@@ -8,7 +8,7 @@ import SwapInterface from './dex/SwapInterface';
 import SwapinV2Interface from './dex/SwapinV2Interface';
 import MarketsTerminal from './dex/MarketsTerminal';
 import ExchangeApiManager from './dex/ExchangeApiManager';
-import EnhancedAtomicSwapInterface from './swap/EnhancedAtomicSwapInterface';
+import MM2SwapInterface from './dex/MM2SwapInterface';
 import AnyBridge from './dex/AnyBridge';
 
 type DexTab =
@@ -253,7 +253,7 @@ const DEXView: React.FC = () => {
         {activeTab === 'pools' && <LiquidityView />}
         {activeTab === 'bridge' && <AnyBridge />}
         {activeTab === 'perps' && <MarketsTerminal />}
-        {activeTab === 'atomic' && <EnhancedAtomicSwapInterface />}
+        {activeTab === 'atomic' && <MM2SwapInterface />}
       </motion.div>
 
       {/* Swapin.co Info */}

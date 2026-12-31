@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Gamepad2, Zap, Trophy, Gift, ExternalLink, Maximize2, Minimize2, Download, AppWindow, FileText, BookOpen } from 'lucide-react';
-import NFTStaking from './mining/NFTStaking';
-import MiningStats from './mining/MiningStats';
-import RewardsClaiming from './mining/RewardsClaiming';
-import MiningRigConfigurator from './mining/MiningRigConfigurator';
+import { Gamepad2, Coins, Trophy, Gift, ExternalLink, Maximize2, Minimize2, Download, AppWindow, FileText, BookOpen } from 'lucide-react';
+import { useWallet } from '../hooks/useWallet';
+import { GAME_CHAINS, GameTotals, MINING_GAME, gameTotals, pendingWatt } from '../services/miningGameStats';
 
 // The game and the staking/claims site live on their own subdomains (GitHub
 // Pages, CNAMEd from Cloudflare). The embed uses the same-origin /mining-game/
@@ -17,7 +15,7 @@ const WHITEPAPER_URL = 'https://mining-game.wattxchange.app/whitepaper.html';
 const DOCS_URL = 'https://docs.mining-game.wattxchange.app/';
 
 const MiningGameView: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'dapp' | 'stakeclaim' | 'stake' | 'mine' | 'rewards' | 'configure'>('dapp');
+  const [activeTab, setActiveTab] = useState<'dapp' | 'stakeclaim'>('dapp');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [gameLoaded, setGameLoaded] = useState(false);
   const installEvent = useRef<Event & { prompt?: () => void } | null>(null);
@@ -28,6 +26,24 @@ const MiningGameView: React.FC = () => {
     window.addEventListener('beforeinstallprompt', onPrompt);
     return () => window.removeEventListener('beforeinstallprompt', onPrompt);
   }, []);
+
+  // Totals across Polygon and Altcoinchain, straight from the staking contracts.
+  const { address } = useWallet();
+  const [totals, setTotals] = useState<GameTotals | 'error' | null>(null);
+  const [pending, setPending] = useState<number | 'error' | null>(null);
+  useEffect(() => {
+    let on = true;
+    gameTotals().then((t) => { if (on) setTotals(t); }).catch(() => { if (on) setTotals('error'); });
+    return () => { on = false; };
+  }, []);
+  useEffect(() => {
+    let on = true;
+    setPending(null);
+    if (address) pendingWatt(address).then((p) => { if (on) setPending(p); }).catch(() => { if (on) setPending('error'); });
+    return () => { on = false; };
+  }, [address]);
+  const total = (pick: (t: GameTotals) => number) =>
+    totals === 'error' ? 'Unavailable' : totals ? pick(totals).toLocaleString(undefined, { maximumFractionDigits: 0 }) : '…';
 
   const installApp = () => {
     // Prefer the browser's native install prompt (installs the WATTxchange PWA
@@ -74,56 +90,16 @@ const MiningGameView: React.FC = () => {
           >
             Stake &amp; Claim
           </button>
-          <button
-            onClick={() => setActiveTab('configure')}
-            className={`px-4 py-2 rounded-md transition-colors whitespace-nowrap shrink-0 ${
-              activeTab === 'configure'
-                ? 'bg-yellow-600 text-white'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            Configure Rig
-          </button>
-          <button
-            onClick={() => setActiveTab('stake')}
-            className={`px-4 py-2 rounded-md transition-colors whitespace-nowrap shrink-0 ${
-              activeTab === 'stake'
-                ? 'bg-yellow-600 text-white'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            Stake NFTs
-          </button>
-          <button
-            onClick={() => setActiveTab('mine')}
-            className={`px-4 py-2 rounded-md transition-colors whitespace-nowrap shrink-0 ${
-              activeTab === 'mine'
-                ? 'bg-yellow-600 text-white'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            Mining Stats
-          </button>
-          <button
-            onClick={() => setActiveTab('rewards')}
-            className={`px-4 py-2 rounded-md transition-colors whitespace-nowrap shrink-0 ${
-              activeTab === 'rewards'
-                ? 'bg-yellow-600 text-white'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            Rewards
-          </button>
         </div>
       </motion.div>
 
       {/* Mining Overview */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {[
-          { label: 'Staked NFTs', value: '12', icon: Gamepad2, color: 'text-yellow-400' },
-          { label: 'Mining Power', value: '2.4 TH/s', icon: Zap, color: 'text-yellow-400' },
-          { label: 'Total Earned', value: '1,234 WATT', icon: Trophy, color: 'text-emerald-400' },
-          { label: 'Pending Rewards', value: '56.7 WATT', icon: Gift, color: 'text-purple-400' }
+          { label: 'NFTs staked', value: total((t) => t.nftsStaked), icon: Gamepad2, color: 'text-yellow-400' },
+          { label: 'WATT staked', value: total((t) => t.wattStaked), icon: Coins, color: 'text-yellow-400' },
+          { label: 'WATT paid to stakers', value: total((t) => t.wattPaid), icon: Trophy, color: 'text-emerald-400' },
+          { label: 'Your pending WATT', value: !address ? 'Connect wallet' : typeof pending === 'number' ? pending.toLocaleString(undefined, { maximumFractionDigits: 2 }) : pending === 'error' ? 'Unavailable' : '…', icon: Gift, color: 'text-purple-400' }
         ].map((stat, index) => {
           const Icon = stat.icon;
           return (
@@ -155,40 +131,19 @@ const MiningGameView: React.FC = () => {
       >
         <h3 className="text-lg font-semibold mb-4">Contract Addresses</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <h4 className="font-medium text-yellow-400 mb-2">Polygon Network</h4>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between gap-3 min-w-0">
-                <span className="text-slate-400">NFTs:</span>
-                <span className="font-mono break-all text-right min-w-0">0x970a8b10147e3459d3cbf56329b76ac18d329728</span>
-              </div>
-              <div className="flex justify-between gap-3 min-w-0">
-                <span className="text-slate-400">WATT:</span>
-                <span className="font-mono break-all text-right min-w-0">0xE960d5076cd3169C343Ee287A2c3380A222e5839</span>
-              </div>
-              <div className="flex justify-between gap-3 min-w-0">
-                <span className="text-slate-400">Staking:</span>
-                <span className="font-mono break-all text-right min-w-0">0xcbfcA68D10B2ec60a0FB2Bc58F7F0Bfd32CD5275</span>
+          {GAME_CHAINS.map((c) => (
+            <div key={c.chainId}>
+              <h4 className="font-medium text-yellow-400 mb-2">{c.name}</h4>
+              <div className="space-y-2 text-sm">
+                {[['NFTs', c.items], ['WATT', c.watt], ['NFT staking', MINING_GAME], ['WATT staking', c.wattPool]].map(([label, a]) => (
+                  <div key={label} className="flex justify-between gap-3 min-w-0">
+                    <span className="text-slate-400 shrink-0">{label}:</span>
+                    <span className="font-mono break-all text-right min-w-0">{a}</span>
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
-          <div>
-            <h4 className="font-medium text-yellow-400 mb-2">Altcoinchain Network</h4>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between gap-3 min-w-0">
-                <span className="text-slate-400">NFTs:</span>
-                <span className="font-mono break-all text-right min-w-0">0xf9670e5D46834561813CA79854B3d7147BBbFfb2</span>
-              </div>
-              <div className="flex justify-between gap-3 min-w-0">
-                <span className="text-slate-400">WATT:</span>
-                <span className="font-mono break-all text-right min-w-0">0x6645143e49B3a15d8F205658903a55E520444698</span>
-              </div>
-              <div className="flex justify-between gap-3 min-w-0">
-                <span className="text-slate-400">Staking:</span>
-                <span className="font-mono break-all text-right min-w-0">0xe463045318393095F11ed39f1a98332aBCc1A7b1</span>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       </motion.div>
 
@@ -377,10 +332,6 @@ const MiningGameView: React.FC = () => {
             </div>
           </div>
         )}
-        {activeTab === 'configure' && <MiningRigConfigurator />}
-        {activeTab === 'stake' && <NFTStaking />}
-        {activeTab === 'mine' && <MiningStats />}
-        {activeTab === 'rewards' && <RewardsClaiming />}
       </motion.div>
 
       {/* Fullscreen overlay backdrop */}

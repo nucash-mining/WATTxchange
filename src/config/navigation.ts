@@ -13,6 +13,7 @@ export type NavItem = NavView | NavLink;
 
 export const NAV_ITEMS: NavItem[] = [
   { id: 'wallet', label: 'Wallet', icon: Wallet },
+  { id: 'energy', label: 'WATTx Energy', icon: Sun },
   { id: 'nodes', label: 'Nodes', icon: Server },
   { id: 'validators', label: 'Validators', icon: ShieldCheck },
   { id: 'explorer', label: 'Explorer', icon: Search },
@@ -27,7 +28,6 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'nuchain', label: 'nuChain L2', icon: Zap },
   { id: 'datcord', label: 'Datcord', icon: DatcordLogo },
   { id: 'ghostboy', label: 'GH0ST_B0Y AI', icon: Bot },
-  { id: 'energy', label: 'WATTx Energy', icon: Sun },
   { id: 'marketplace', label: 'Tech Marketplace', icon: ShoppingCart },
   { id: 'swap', label: 'Atomic Swap', icon: ArrowLeftRight },
   { id: 'settings', label: 'Settings', icon: Settings },

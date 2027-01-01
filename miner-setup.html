@@ -392,6 +392,7 @@ function update() {
     : soft.make({coin, user: `${parent ? parent + '+' : ''}${wtx}.${worker}`, threads: soft.threads ? +threads : 0, os: $('os').value});
   $('fname').textContent = result ? result.file : '';
   $('code').textContent = result ? (result.secrets || []).reduce((s, x) => x ? s.replace(x, '•••••••• (hidden here, included when you copy or save)') : s, result.text) : 'Fill in the form and your config appears here.';
+  $('code').setAttribute('translate', result ? 'no' : 'yes'); // only the empty-form hint is translated
   $('copy').disabled = $('save').disabled = !result;
   $('run-box').hidden = !result;
   $('run-text').textContent = result ? result.say : '';
@@ -429,5 +430,6 @@ $('save').addEventListener('click', () => {
 pickCoin();
 }
 </script>
+<script type="module" src="/i18n-pages.js"></script>
 </body>
 </html>

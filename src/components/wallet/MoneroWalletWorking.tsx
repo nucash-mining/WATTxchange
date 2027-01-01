@@ -20,10 +20,8 @@ import {
   Cpu,
   Activity,
   CheckCircle,
-  XCircle,
-  ArrowRight
+  XCircle
 } from 'lucide-react';
-import XMRWrappingInterface from './XMRWrappingInterface';
 
 interface MoneroWalletWorkingProps {
   onClose: () => void;
@@ -89,7 +87,6 @@ export const MoneroWalletWorking: React.FC<MoneroWalletWorkingProps> = ({ onClos
   });
   const [miningMode, setMiningMode] = useState<'solo' | 'pool'>('solo');
   const [usePoolMining, setUsePoolMining] = useState(false);
-  const [showXMRWrapping, setShowXMRWrapping] = useState(false);
   
   // UI states
   const [sendAmount, setSendAmount] = useState('');
@@ -822,30 +819,6 @@ export const MoneroWalletWorking: React.FC<MoneroWalletWorkingProps> = ({ onClos
                 </div>
               )}
 
-              {/* XMR Wrapping Section */}
-              <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-                <h4 className="text-lg font-semibold text-white mb-4 flex items-center space-x-2">
-                  <ArrowRight className="w-5 h-5" />
-                  <span>XMR Wrapping</span>
-                </h4>
-                <p className="text-slate-400 text-sm mb-4">
-                  Wrap your XMR to wXMR tokens on Altcoinchain for DeFi activities
-                </p>
-                <motion.button
-                  onClick={() => setShowXMRWrapping(true)}
-                  className="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-lg transition-colors flex items-center justify-center space-x-2"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <ArrowRight className="w-4 h-4" />
-                  <span>Wrap XMR to wXMR</span>
-                </motion.button>
-                <div className="mt-3 text-xs text-slate-500">
-                  • Unique deposit address for each wrap<br/>
-                  • 30-minute deposit window<br/>
-                  • 1:1 ratio (1 XMR = 1 wXMR)
-                </div>
-              </div>
             </div>
           )}
 
@@ -1592,10 +1565,6 @@ export const MoneroWalletWorking: React.FC<MoneroWalletWorkingProps> = ({ onClos
         </div>
       </motion.div>
 
-      {/* XMR Wrapping Interface */}
-      {showXMRWrapping && (
-        <XMRWrappingInterface onClose={() => setShowXMRWrapping(false)} />
-      )}
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { ethers } from 'ethers';
 import { Key, Wallet, Eye, EyeOff, Download, Upload } from 'lucide-react';
 import { walletService } from '../../services/walletService';
 import toast from 'react-hot-toast';
@@ -90,20 +91,8 @@ const WalletAuth: React.FC<WalletAuthProps> = ({ onAuthenticated }) => {
   };
 
   const generateMnemonic = () => {
-    // Generate a simple 12-word mnemonic for demo purposes
-    const words = [
-      'abandon', 'ability', 'able', 'about', 'above', 'absent', 'absorb', 'abstract',
-      'absurd', 'abuse', 'access', 'accident', 'account', 'accuse', 'achieve', 'acid',
-      'acoustic', 'acquire', 'across', 'act', 'action', 'actor', 'actress', 'actual'
-    ];
-    
-    const mnemonicWords = [];
-    for (let i = 0; i < 12; i++) {
-      const randomIndex = Math.floor(Math.random() * words.length);
-      mnemonicWords.push(words[randomIndex]);
-    }
-    
-    setMnemonic(mnemonicWords.join(' '));
+    setMnemonic(ethers.Mnemonic.fromEntropy(ethers.randomBytes(16)).phrase);
+    toast('Write these 12 words down before you add any coins. They are the only way to recover this wallet.', { duration: 10000 });
   };
 
   const generateTwoFactorSecret = async () => {

@@ -139,24 +139,25 @@ const SendModal: React.FC<SendModalProps> = ({ isOpen, onClose, chainSymbol, bal
   };
 
   const handleSend = async () => {
+    // Nothing here broadcasts EVM transactions yet, so never report one as sent.
+    if (isEVMChain) {
+      toast.error(`Nothing was sent. Sending ${chainSymbol} from this page isn't available yet; use your wallet app, such as MetaMask.`, { duration: 8000 });
+      return;
+    }
+
     const validationError = validateTransaction();
     if (validationError) {
       toast.error(validationError);
       return;
     }
 
-    if (!isEVMChain && !connectedRpcNode) {
+    if (!connectedRpcNode) {
       toast.error('No RPC node connected');
       return;
     }
 
     setLoading(true);
     try {
-      if (isEVMChain) {
-        // EVM transaction (would use Web3 provider in real implementation)
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        toast.success(`Transaction sent! ${amount} ${chainSymbol} to ${recipient.slice(0, 6)}...${recipient.slice(-4)}`);
-      } else {
         // RPC transaction using realRPCNodeService
         if (chainSymbol === 'XMR') {
           // For Monero, use wallet RPC directly
@@ -192,7 +193,6 @@ const SendModal: React.FC<SendModalProps> = ({ isOpen, onClose, chainSymbol, bal
             throw new Error('Transaction failed');
           }
         }
-      }
       
       onClose();
       

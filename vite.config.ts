@@ -192,6 +192,11 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: true
+    sourcemap: true,
+    rollupOptions: {
+      // i18n-pages.js translates the static pages in public/, so its name is fixed
+      input: { index: 'index.html', 'i18n-pages': 'src/i18n/pages.ts' },
+      output: { entryFileNames: (c) => (c.name === 'i18n-pages' ? 'i18n-pages.js' : 'assets/[name]-[hash].js') }
+    }
   }
 })

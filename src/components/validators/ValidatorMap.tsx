@@ -240,7 +240,7 @@ const ValidatorMap: React.FC<{ chains: ChainFeed[]; onPick: (symbol: ChainSymbol
         <p>Lines group the pins of one chain; they are not measured connections. For privacy, places are shown only by state or region, at its middle point, never the town. Based on <a href="https://db-ip.com" target="_blank" rel="noreferrer" className="underline">IP Geolocation by DB-IP</a>.</p>
         {chains.some((c) => c.mining) && <p>Red icons are mining pool servers. A blockchain does not record where a miner is, so miners are listed by payout address and never placed on the map.</p>}
         {missing.length > 0 && <p>No public location: {missing.map((m) => `${m.n} ${m.c.symbol}`).join(', ')}. For privacy, WATTx, Bitnet, Ghost and nuChain nodes are shown only when they run in a data centre, never at someone's home.</p>}
-        {chains.map((c) => c.nodesFrom && <p key={c.symbol}>{c.name} nodes come from the community's <a href={c.nodesFrom} target="_blank" rel="noreferrer" className="underline">public node list</a>: {c.nodes.length + (c.nodesUnplaced ?? 0)} online{c.nodesUnplaced ? `, ${c.nodesUnplaced} without a usable location` : ''}.</p>)}
+        {chains.map((c) => c.nodesFrom && <p key={c.symbol}>{c.name} nodes come from the community's <a href={c.nodesFrom} target="_blank" rel="noreferrer" className="underline">public node list</a>: {`${c.nodes.length + (c.nodesUnplaced ?? 0)} online`}{c.nodesUnplaced ? `, ${c.nodesUnplaced} without a usable location` : ''}.</p>)}
       </div>
     </section>
   );

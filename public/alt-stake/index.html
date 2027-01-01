@@ -36,7 +36,7 @@
   .stat .k { font-size: 12px; color: var(--dim); margin-bottom: 4px; }
   .stat .v { font-size: 19px; font-weight: 700; word-break: break-word; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } table { display: block; overflow-x: auto; } }
   .card { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 16px; padding: 20px; backdrop-filter: blur(8px); }
   .card h2 { font-size: 16px; margin-bottom: 14px; }
   .row { display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
@@ -364,5 +364,6 @@ if (window.ethereum) {
   window.ethereum.on?.("accountsChanged", (a) => { account = a[0] || null; $("connectBtn").textContent = account ? short(account) : "Connect Wallet"; refreshMine(); });
 }
 </script>
+<script type="module" src="/i18n-pages.js"></script>
 </body>
 </html>

@@ -348,7 +348,7 @@ const GhostBoyView: React.FC = () => {
             {!msgs.length && <p className="text-gray-500">Ask anything. Your prompt runs on a host's node; the host is paid for the hardware it shares.</p>}
             {msgs.map((m, i) => (
               <div key={i} className={m.role === 'user' ? 'text-amber-200' : 'text-purple-100 whitespace-pre-wrap'}>
-                <span className="text-gray-500 mr-2">{m.role === 'user' ? 'you ›' : 'GH0ST_B0Y ›'}</span>{m.content}
+                <span className="text-gray-500 mr-2">{m.role === 'user' ? 'you ›' : 'GH0ST_B0Y ›'}</span><span translate="no">{m.content}</span>
               </div>
             ))}
           </div>

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Wifi, WifiOff, Settings, Menu, Store } from 'lucide-react';
 import WalletConnect from './WalletConnect';
 import NetworkSwitch from './NetworkSwitch';
+import LanguageMenu from './LanguageMenu';
 import { useWallet } from '../hooks/useWallet';
 
 interface HeaderProps {
@@ -15,7 +16,7 @@ const Header: React.FC<HeaderProps> = ({ isMobile, onMenuToggle, isNativeApp }) 
   const { isConnected } = useWallet();
 
   return (
-    <header className={`bg-black/80 backdrop-blur-xl border-b border-gray-800 ${isMobile ? 'p-3' : 'p-4'} ${isNativeApp ? 'safe-area-top' : ''}`}>
+    <header className={`relative z-20 bg-black/80 backdrop-blur-xl border-b border-gray-800 ${isMobile ? 'p-3' : 'p-4'} ${isNativeApp ? 'safe-area-top' : ''}`}>
       <div className={`flex items-center justify-between ${isMobile ? 'gap-2' : ''}`}>
         <motion.div 
           className={`flex items-center ${isMobile ? 'space-x-2 min-w-0' : 'space-x-3'}`}
@@ -44,10 +45,11 @@ const Header: React.FC<HeaderProps> = ({ isMobile, onMenuToggle, isNativeApp }) 
             />
           </div>
           <div className="min-w-0">
-            <h1 className={`${isMobile ? "text-lg truncate" : "text-3xl"} font-bold bg-gradient-to-r from-yellow-400 to-emerald-400 bg-clip-text text-transparent leading-tight whitespace-nowrap`}>
+            <h1 className={`${isMobile ? "text-lg max-[375px]:text-base truncate" : "text-3xl"} font-bold bg-gradient-to-r from-yellow-400 to-emerald-400 bg-clip-text text-transparent leading-tight whitespace-nowrap`}>
               WATTxchange
             </h1>
-            {!isMobile && <p className="text-sm text-gray-400 leading-tight">Multi-Chain DeFi Hub</p>}
+            {/* Under the name on phones: the row beside it is full */}
+            {isMobile ? <LanguageMenu compact /> : <p className="text-sm text-gray-400 leading-tight">Multi-Chain DeFi Hub</p>}
           </div>
         </motion.div>
 
@@ -71,6 +73,7 @@ const Header: React.FC<HeaderProps> = ({ isMobile, onMenuToggle, isNativeApp }) 
             <span className="text-sm">NFTs</span>
           </motion.a>}
 
+          {!isMobile && <LanguageMenu />}
           <NetworkSwitch compact={isMobile} />
           <WalletConnect />
           

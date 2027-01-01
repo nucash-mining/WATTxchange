@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Settings, Shield, Network, Bell, Palette, Key } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { setLanguage, useLanguage } from '../i18n';
+import { LANGUAGES, type Lang } from '../i18n/languages';
 
 // interface DeviceInfo {
 //   isMobile: boolean;
@@ -18,6 +20,7 @@ import toast from 'react-hot-toast';
 // }
 
 const SettingsView: React.FC = () => {
+  const { lang } = useLanguage();
   const [activeSection, setActiveSection] = useState('general');
   const [autoLockTimeout, setAutoLockTimeout] = useState('900'); // 15 minutes in seconds
 
@@ -127,11 +130,13 @@ const SettingsView: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium mb-2">Language</label>
-                    <select className="w-full bg-slate-900/50 border border-slate-700/50 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500/50">
-                      <option>English</option>
-                      <option>Español</option>
-                      <option>Français</option>
-                      <option>Deutsch</option>
+                    <select
+                      translate="no"
+                      className="w-full bg-slate-900/50 border border-slate-700/50 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500/50"
+                      value={lang}
+                      onChange={(e) => setLanguage(e.target.value as Lang)}
+                    >
+                      {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
                     </select>
                   </div>
                   <div className="flex items-center justify-between">

@@ -149,7 +149,7 @@ const KeyBackupPanel: React.FC = () => {
       </div>
       {shown.has(e.id) && (
         <div className="flex items-center gap-2">
-          <span className="font-mono text-xs break-all select-all">{e.privKey}</span>
+          <span translate="no" className="font-mono text-xs break-all select-all">{e.privKey}</span>
           <button onClick={() => copy(e.privKey)} aria-label={`Copy private key for ${e.coin}`} className="text-gray-400 hover:text-white"><Copy className="w-4 h-4" /></button>
         </div>
       )}
@@ -178,7 +178,7 @@ const KeyBackupPanel: React.FC = () => {
                 {showSeed && <button onClick={() => copy(seed.seed)} className="text-gray-400 hover:text-white flex items-center gap-1"><Copy className="w-4 h-4" />Copy</button>}
               </div>
             </div>
-            <div className={`font-mono bg-black/50 border border-gray-700 rounded-lg p-3 break-words select-all ${showSeed ? '' : 'blur-sm select-none'}`}>{showSeed ? seed.seed : 'hidden hidden hidden hidden hidden hidden hidden hidden hidden hidden hidden hidden'}</div>
+            <div translate="no" className={`font-mono bg-black/50 border border-gray-700 rounded-lg p-3 break-words select-all ${showSeed ? '' : 'blur-sm select-none'}`}>{showSeed ? seed.seed : 'hidden hidden hidden hidden hidden hidden hidden hidden hidden hidden hidden hidden'}</div>
           </div>}
 
           {wallet.length > 0 && (
@@ -222,8 +222,8 @@ const KeyBackupPanel: React.FC = () => {
         {restored && (
           <div className="bg-black/40 border border-gray-700 rounded-lg p-3 space-y-2">
             <div className="text-gray-400 text-xs">Backup from {new Date(restored.created).toLocaleString()} · {Object.keys(restored.keys).length} private keys</div>
-            {restored.seed && <div className="font-mono break-words select-all">{restored.seed}</div>}
-            {Object.entries(restored.keys).map(([t, k]) => <div key={t} className="font-mono text-xs break-all"><b>{t}</b> {k.address} · {k.privKey}</div>)}
+            {restored.seed && <div translate="no" className="font-mono break-words select-all">{restored.seed}</div>}
+            {Object.entries(restored.keys).map(([t, k]) => <div key={t} translate="no" className="font-mono text-xs break-all"><b>{t}</b> {k.address} · {k.privKey}</div>)}
             {restored.seed && <button onClick={() => void useRestoredSeed()} className="bg-yellow-500 hover:bg-yellow-400 text-black font-semibold px-3 py-1.5 rounded-lg">Sign in with this seed</button>}
           </div>
         )}

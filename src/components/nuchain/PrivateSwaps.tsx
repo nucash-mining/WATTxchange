@@ -221,7 +221,7 @@ const PrivateSwaps: React.FC = () => {
             <div className="flex flex-wrap gap-4 mt-3 text-xs text-slate-400">
               <span>Notes in pool: <b className="text-slate-200">{stats.deposits}</b></span>
               <span>1 wWTX = <b className="text-slate-200">{stats.price ? `${stats.price} NU` : 'no liquidity yet'}</b></span>
-              <span>Relayer: <b className={stats.relayerUp ? 'text-emerald-400' : 'text-red-400'}>{stats.relayerUp ? 'online' : 'offline'}</b> (fee 0.3%)</span>
+              <span>Relayer: <b className={stats.relayerUp ? 'text-emerald-400' : 'text-red-400'}>{stats.relayerUp ? 'Online' : 'Offline'}</b> (fee 0.3%)</span>
               <a className="text-cyan-400 inline-flex items-center gap-1" href={`https://nu-exp.wattxchange.app/#/address/${SHIELDED.pool}`} target="_blank" rel="noopener noreferrer">
                 Pool contract <ExternalLink size={12} /></a>
             </div>
@@ -323,7 +323,7 @@ const PrivateSwaps: React.FC = () => {
                   <div className="flex gap-2">
                     <button onClick={() => navigator.clipboard.writeText(n)} className="text-xs text-slate-300 hover:text-white"><Copy size={14} /></button>
                     <button onClick={() => download(n)} className="text-xs text-slate-300 hover:text-white"><Download size={14} /></button>
-                    <button onClick={() => setNotes(notes.filter((x) => x !== n))} className="text-xs text-red-400">remove</button>
+                    <button onClick={() => setNotes(notes.filter((x) => x !== n))} className="text-xs text-red-400">Remove</button>
                   </div>
                 </div>); } catch { return null; } })}
             </div>

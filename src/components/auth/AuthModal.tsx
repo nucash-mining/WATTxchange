@@ -135,7 +135,7 @@ const AuthModal: React.FC<Props> = ({ onClose, onSeedAuth, onWalletAuth }) => {
                 <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
                 <p>Write these 12 words down and keep them offline. They are the ONLY way to recover this account — no one can reset them for you.</p>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div translate="no" className="grid grid-cols-3 gap-2">
                 {backup.mnemonic.split(' ').map((w, i) => (
                   <div key={i} className="px-2 py-1.5 rounded-md bg-slate-900/70 border border-slate-700 text-sm">
                     <span className="text-slate-500 mr-1">{i + 1}.</span>

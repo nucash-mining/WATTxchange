@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import { initLanguage } from './i18n';
 
 console.log('🚀 Starting React app...');
 
@@ -19,5 +20,6 @@ if (!rootElement) {
       <App />
     </StrictMode>
   );
+  void initLanguage();
   console.log('✅ React app rendered!');
 }

@@ -89,7 +89,7 @@ const NuChainDashboard: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card icon={Activity} label="Block height" value={fmt(d.height)} sub="live" color="text-blue-400" />
+        <Card icon={Activity} label="Block height" value={fmt(d.height)} sub="Live" color="text-blue-400" />
         <Card icon={Clock} label="Block time" value={`${d.blockTime.toFixed(2)}s`} sub="average of the last 20 blocks" color="text-purple-400" />
         <Card icon={Users} label="Validators" value={fmt(d.validators)} sub={`${fmt(d.bondedNU, 2)} NU staked`} color="text-emerald-400" />
         <Card icon={Coins} label="NU supply" value={fmt(d.supplyNU)} sub={`of ${fmt(MINING.maxSupply)} max, no pre-mine`} color="text-yellow-400" />

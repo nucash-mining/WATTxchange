@@ -20,7 +20,8 @@
     const m = Math.max(0, Math.round((Date.now() / 1000 - t) / 60))
     return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} days ago`
   }
-  const time = (t, range, long) => new Date(t * 1000).toLocaleString('en-US', long
+  const lang = () => document.documentElement.lang || 'en'
+  const time = (t, range, long) => new Date(t * 1000).toLocaleString(lang(), long
     ? { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
     : range === '24h' ? { weekday: 'short', hour: 'numeric' } : { month: 'short', day: 'numeric' })
 
@@ -53,7 +54,7 @@
     const k = KINDS[kind], rows = k.bars ? data.bars : data.points, fmt = v => k.fmt(v, unit)
     const vals = rows.map(r => r[k.key] ?? null), have = vals.filter(v => v != null)
     const plot = box.querySelector('.plot'), read = box.querySelector('output')
-    const at = r => k.bars ? `${time(r.t, data.range, data.range !== '30d')}${data.range === '30d' ? '' : ` to ${time(r.t + data.bar, '24h')}`}` : time(r.t, data.range, true)
+    const at = r => k.bars ? `${time(r.t, data.range, data.range !== '30d')}${data.range === '30d' ? '' : ` – ${time(r.t + data.bar, '24h')}`}` : time(r.t, data.range, true)
     const total = have.reduce((a, b) => a + b, 0)
     const rest = () => { read.textContent = !have.length ? '' : k.bars ? `${num(total)} in total` : fmt(have.at(-1)) }
     rest()
@@ -164,6 +165,7 @@
   }
   const eye = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const g = groups.find(g => g.box === e.target); if (!g.seen) { g.seen = true; load(g) } } }, { rootMargin: '300px' })
   groups.forEach(g => eye.observe(g.box))
+  addEventListener('wx-language', () => { groups.forEach(g => g.data && paint(g)); if (document.querySelector('[data-live]')) now() })
   let wait
   addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => groups.forEach(g => g.data && paint(g)), 150) })
   document.addEventListener('change', e => {
@@ -190,7 +192,7 @@
         if (c.won24h != null) { put('won24h', '', num(c.won24h)); put('lastWon', '', c.lastWon ? ago(c.lastWon) : null); put('share', '', c.blocks24h ? `${num(c.won24h / c.blocks24h * 100, 1)}%` : null) }
       }
       put('allminers', '', s.pool.ok ? num(miners) : 'Offline')
-      put('updated', '', `Updated ${new Date(s.updated * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`)
+      put('updated', '', `Updated ${new Date(s.updated * 1000).toLocaleTimeString(lang(), { hour: 'numeric', minute: '2-digit' })}`)
     } catch { put('updated', '', 'The stats service isn’t answering right now.') }
   }
   if (document.querySelector('[data-live]')) now()

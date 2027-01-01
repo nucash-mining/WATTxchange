@@ -406,7 +406,7 @@ const NodesView: React.FC = () => {
                                   : 'bg-slate-500/20 text-slate-400 border-slate-500/30'
                               }`}
                             >
-                              {net.electrumReady ? 'live' : 'pending'}
+                              {net.electrumReady ? 'Live' : 'Pending'}
                             </span>
                           </span>
                         </div>

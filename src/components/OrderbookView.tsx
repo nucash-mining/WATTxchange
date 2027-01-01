@@ -237,7 +237,7 @@ export default function OrderbookView() {
               {/* spread */}
               <div className="px-3 py-1.5 border-y border-gray-800 bg-gray-800/40 flex items-center justify-between text-xs">
                 <span className="font-semibold">{fmt(ladder.mid)}</span>
-                <span className="text-gray-400">spread {ladder.spread != null ? fmt(ladder.spread) : '—'} {ladder.spreadPct != null ? `(${ladder.spreadPct.toFixed(2)}%)` : ''}</span>
+                <span className="text-gray-400">Spread {ladder.spread != null ? fmt(ladder.spread) : '—'} {ladder.spreadPct != null ? `(${ladder.spreadPct.toFixed(2)}%)` : ''}</span>
               </div>
               {/* bids */}
               <div className="flex flex-col">

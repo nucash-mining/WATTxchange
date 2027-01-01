@@ -1,5 +1,6 @@
 // Reads AMM pools straight from each chain and performs add/remove liquidity
 // through each DEX's own Uniswap V2 router with the user's wallet.
+import { altUsdFromPool } from './altPoolPrice';
 import { ethers } from 'ethers';
 import { LP_CHAINS, LP_KNOWN_TOKENS, LP_PRICE_SOURCES, type LpChain, type LpDex } from '../config/liquidityPools';
 
@@ -133,9 +134,10 @@ export const loadAllPools = (user: string | null) => Promise.all(LP_CHAINS.map((
 /** USD prices keyed by `priceKey`. Missing sources simply leave gaps. */
 export async function loadPrices(): Promise<Record<string, number>> {
   const out: Record<string, number> = {};
-  const [bridge, stats] = await Promise.all([
+  const [bridge, stats, alt] = await Promise.all([
     fetch(LP_PRICE_SOURCES.bridge).then((r) => r.json()).catch(() => null),
     fetch(LP_PRICE_SOURCES.stats).then((r) => r.json()).catch(() => null),
+    altUsdFromPool(),
   ]);
   for (const k of ['USDC', 'USDT']) {
     const p = stats?.coins?.[k]?.price;
@@ -146,6 +148,9 @@ export async function loadPrices(): Promise<Record<string, number>> {
     const v1 = (bridge.sources?.WATT ?? []).find((s: { src?: string }) => /WATTv1\/WPOL/i.test(s.src ?? ''));
     if (typeof v1?.usd === 'number') out.WATT_V1 = v1.usd;
   }
+  // ALT comes from its Uniswap pool only, never from the bridge feed.
+  if (alt != null) out.ALT = alt;
+  else delete out.ALT;
   return out;
 }
 

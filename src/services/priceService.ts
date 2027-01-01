@@ -1,3 +1,4 @@
+import { altUsdFromPool } from './altPoolPrice';
 interface CoinMarketCapResponse {
   data: {
     [key: string]: {
@@ -46,13 +47,14 @@ interface GasFees {
  *  DexScreener, aggregated server-side so no visitor hits a rate limit. */
 const STATS_RELAY_URL = 'https://stats-api.wattxchange.app/api/prices';
 
-/** On-chain price aggregator for WATTxchange's own tokens (ALT, WATT, WTX),
+/** On-chain price aggregator for WATTxchange's own tokens (WATT, WTX),
  *  which are listed on no CEX or general DEX aggregator. It derives USD from
- *  DEX pool reserves (QuickSwap WATTv2/WPOL, SwapinDEX wALT/WATT) and the
- *  WATT⇄WTX desk ratio. The stats relay above now also carries these three, so
- *  this is a direct fallback for when the relay is mid-restart. */
+ *  DEX pool reserves (QuickSwap WATTv2/WPOL) and the
+ *  WATT⇄WTX desk ratio. The stats relay above now also carries these, so
+ *  this is a direct fallback for when the relay is mid-restart.
+ *  ALT is priced separately, from its Uniswap pool: see altPoolPrice.ts. */
 const BRIDGE_PRICES_URL = 'https://bridge.wattxchange.app/api/prices';
-const ECOSYSTEM_SYMBOLS = ['ALT', 'WATT', 'WTX'];
+const ECOSYSTEM_SYMBOLS = ['WATT', 'WTX'];
 
 /** One coin as served by /api/prices on the stats collector. */
 interface RelayCoin {
@@ -138,6 +140,16 @@ class PriceService {
         return cached.data;
       }
 
+      // ALT has one source, its Uniswap v4 pool on Polygon. No fallback: the
+      // other feeds quote a different market (see altPoolPrice.ts).
+      if (symbol === 'ALT') {
+        const usd = await altUsdFromPool();
+        if (usd == null) return null;
+        const alt = this.spotOnly('ALT', usd, 'Uniswap v4 ALT/USDT0 (Polygon)');
+        this.cache.set(symbol, { data: alt, timestamp: Date.now() });
+        return alt;
+      }
+
       // Our own cached feed first. Browsers calling CoinGecko/Paprika directly
       // share an IP pool and get 429/402, which silently dropped every visitor
       // onto the hardcoded fallback table (BTC $50k). The collector polls
@@ -148,7 +160,7 @@ class PriceService {
         return relayed;
       }
 
-      // ALT/WATT/WTX are on no CEX, so the relay is the only feed that carries
+      // WATT/WTX are on no CEX, so the relay is the only feed that carries
       // them — if it is briefly down, go straight to the on-chain aggregator
       // the relay itself sources them from, rather than letting them blank out.
       const onchain = await this.fetchFromBridgeAggregator(symbol);
@@ -177,16 +189,6 @@ class PriceService {
         .map(result => result.value);
 
       if (validPrices.length === 0) {
-        // Last resort for ALT only: derive USD from the fixed ALT/BTC peg and a
-        // live BTC price. This is a labelled estimate, not a stale constant, so
-        // it reflects today's BTC — far better than "—" for the chain's own coin
-        // when every live source is unreachable.
-        const altPeg = await this.deriveAltFromPeg(symbol);
-        if (altPeg) {
-          this.cache.set(symbol, { data: altPeg, timestamp: Date.now() });
-          return altPeg;
-        }
-
         // Return null rather than a hardcoded guess. The old fallback table
         // shipped BTC at $50,000 and XMR at $180 and was years out of date, so
         // an outage showed confidently wrong numbers instead of nothing. The UI
@@ -249,7 +251,7 @@ class PriceService {
     }
   }
 
-  // On-chain aggregator cache (shared snapshot of ALT/WATT/WTX USD prices).
+  // On-chain aggregator cache (shared snapshot of WATT/WTX USD prices).
   private bridgeCache: { data: Record<string, number>; timestamp: number } | null = null;
 
   private async fetchFromBridgeAggregator(symbol: string): Promise<PriceData | null> {
@@ -283,11 +285,8 @@ class PriceService {
     }
   }
 
-  private async deriveAltFromPeg(symbol: string): Promise<PriceData | null> {
-    if (symbol !== 'ALT') return null;
-    const btc = await this.fetchFromStatsRelay('BTC');
-    if (!btc || !(btc.price > 0)) return null;
-    const price = btc.price * this.ALT_TO_BTC_RATE;
+  /** A source that gives a spot price and nothing else. */
+  private spotOnly(symbol: string, price: number, source: string): PriceData {
     return {
       symbol,
       price,
@@ -298,7 +297,7 @@ class PriceService {
       volume24h: 0,
       marketCap: 0,
       lastUpdated: new Date(),
-      source: 'ALT/BTC peg (est.)',
+      source,
     };
   }
 

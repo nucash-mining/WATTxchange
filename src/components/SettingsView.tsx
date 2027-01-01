@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Settings, Shield, Network, Bell, Palette, Key, Eye, EyeOff, Copy } from 'lucide-react';
-import QRCode from 'qrcode';
+import { Settings, Shield, Network, Bell, Palette, Key } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 // interface DeviceInfo {
@@ -20,13 +19,7 @@ import toast from 'react-hot-toast';
 
 const SettingsView: React.FC = () => {
   const [activeSection, setActiveSection] = useState('general');
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
-  const [twoFactorSecret, setTwoFactorSecret] = useState('');
-  const [twoFactorQR, setTwoFactorQR] = useState('');
-  const [verificationCode, setVerificationCode] = useState('');
-  const [showSecret, setShowSecret] = useState(false);
   const [autoLockTimeout, setAutoLockTimeout] = useState('900'); // 15 minutes in seconds
-  const [isVerifying, setIsVerifying] = useState(false);
 
   const sections = [
     { id: 'general', label: 'General', icon: Settings },
@@ -39,80 +32,19 @@ const SettingsView: React.FC = () => {
 
   // Load saved settings
   useEffect(() => {
-    // Load 2FA status
-    const savedTwoFactorEnabled = localStorage.getItem('2fa_enabled') === 'true';
-    setTwoFactorEnabled(savedTwoFactorEnabled);
-    
+    // The old 2FA option never checked codes. Clear it and tell anyone who had it on.
+    if (localStorage.getItem('2fa_enabled') === 'true') {
+      toast('Two-factor authentication was removed because it did not protect your wallet. Keep your password and recovery phrase safe.', { id: '2fa-removed', duration: 10000 });
+    }
+    localStorage.removeItem('2fa_enabled');
+    localStorage.removeItem('2fa_secret');
+
     // Load auto-lock timeout
     const savedTimeout = localStorage.getItem('auto_lock_timeout');
     if (savedTimeout) {
       setAutoLockTimeout(savedTimeout);
     }
-    
-    // If 2FA is enabled, we need to load the secret
-    if (savedTwoFactorEnabled) {
-      const savedSecret = localStorage.getItem('2fa_secret');
-      if (savedSecret) {
-        setTwoFactorSecret(savedSecret);
-        generateQRCode(savedSecret);
-      } else {
-        // If no secret is found but 2FA is enabled, generate a new one
-        generateTwoFactorSecret();
-      }
-    }
   }, []);
-
-  // Generate 2FA secret when enabling
-  useEffect(() => {
-    if (twoFactorEnabled && !twoFactorSecret) {
-      generateTwoFactorSecret();
-    }
-  }, [twoFactorEnabled]);
-
-  const generateTwoFactorSecret = async () => {
-    // In a real implementation, this would be generated on the server
-    // For demo purposes, we'll generate a random string
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-    let secret = '';
-    for (let i = 0; i < 16; i++) {
-      secret += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    
-    setTwoFactorSecret(secret);
-    
-    // Generate QR code
-    generateQRCode(secret);
-  };
-
-  const generateQRCode = async (secret: string) => {
-    try {
-      const otpauth = `otpauth://totp/WATTxchange:${localStorage.getItem('wallet_address') || 'user'}?secret=${secret}&issuer=WATTxchange&algorithm=SHA1&digits=6&period=30`;
-      const qrCode = await QRCode.toDataURL(otpauth);
-      setTwoFactorQR(qrCode);
-    } catch (error) {
-      console.error('Failed to generate QR code:', error);
-    }
-  };
-
-  const verifyTwoFactorCode = () => {
-    setIsVerifying(true);
-    
-    // In a real implementation, this would verify the code with the server
-    // For demo purposes, we'll simulate verification
-    setTimeout(() => {
-      // Simulate successful verification
-      if (verificationCode.length === 6) {
-        toast.success('Two-factor authentication enabled successfully!');
-        localStorage.setItem('2fa_enabled', 'true');
-        localStorage.setItem('2fa_secret', twoFactorSecret);
-      } else {
-        toast.error('Invalid verification code');
-        setTwoFactorEnabled(false);
-      }
-      setIsVerifying(false);
-      setVerificationCode('');
-    }, 1500);
-  };
 
   const handleAutoLockChange = (value: string) => {
     setAutoLockTimeout(value);
@@ -126,11 +58,6 @@ const SettingsView: React.FC = () => {
     if (secs < 3600) return `${Math.floor(secs / 60)} minutes`;
     if (secs < 86400) return `${Math.floor(secs / 3600)} hours`;
     return `${Math.floor(secs / 86400)} days`;
-  };
-
-  const copySecret = () => {
-    navigator.clipboard.writeText(twoFactorSecret);
-    toast.success('Secret copied to clipboard');
   };
 
   return (
@@ -222,84 +149,6 @@ const SettingsView: React.FC = () => {
               <div className="space-y-6">
                 <h3 className="text-xl font-semibold">Security Settings</h3>
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium">Two-Factor Authentication</p>
-                      <p className="text-sm text-slate-400">Add an extra layer of security</p>
-                    </div>
-                    <button 
-                      className={`px-4 py-2 ${twoFactorEnabled ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'} rounded-lg text-sm transition-colors`}
-                      onClick={() => setTwoFactorEnabled(!twoFactorEnabled)}
-                    >
-                      {twoFactorEnabled ? 'Enabled' : 'Enable'}
-                    </button>
-                  </div>
-                  
-                  {twoFactorEnabled && (
-                    <div className="bg-slate-900/50 rounded-lg p-4 border border-slate-700/30 space-y-4">
-                      <div className="text-center">
-                        <h4 className="font-medium text-yellow-400 mb-2">Scan QR Code</h4>
-                        <p className="text-sm text-slate-400 mb-4">
-                          Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.)
-                        </p>
-                        {twoFactorQR && (
-                          <div className="flex justify-center mb-4">
-                            <img src={twoFactorQR} alt="2FA QR Code" className="w-48 h-48" />
-                          </div>
-                        )}
-                      </div>
-                      
-                      <div>
-                        <label className="block text-sm font-medium mb-2">Secret Key</label>
-                        <div className="flex">
-                          <input
-                            type={showSecret ? "text" : "password"}
-                            value={twoFactorSecret}
-                            readOnly
-                            className="flex-1 bg-slate-900/50 border border-slate-700/50 rounded-l-lg px-3 py-2 focus:outline-none focus:border-blue-500/50 font-mono"
-                          />
-                          <button
-                            onClick={() => setShowSecret(!showSecret)}
-                            className="px-3 py-2 bg-slate-700 hover:bg-slate-600 transition-colors rounded-none"
-                          >
-                            {showSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
-                          <button
-                            onClick={copySecret}
-                            className="px-3 py-2 bg-slate-700 hover:bg-slate-600 transition-colors rounded-r-lg"
-                          >
-                            <Copy className="w-4 h-4" />
-                          </button>
-                        </div>
-                        <p className="text-xs text-slate-400 mt-1">
-                          If you can't scan the QR code, you can manually enter this secret key in your authenticator app.
-                        </p>
-                      </div>
-                      
-                      <div>
-                        <label className="block text-sm font-medium mb-2">Verification Code</label>
-                        <div className="flex">
-                          <input
-                            type="text"
-                            value={verificationCode}
-                            onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').substring(0, 6))}
-                            placeholder="Enter 6-digit code"
-                            className="flex-1 bg-slate-900/50 border border-slate-700/50 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500/50 font-mono"
-                            maxLength={6}
-                          />
-                        </div>
-                      </div>
-                      
-                      <button
-                        onClick={verifyTwoFactorCode}
-                        disabled={verificationCode.length !== 6 || isVerifying}
-                        className="w-full py-2 bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors disabled:opacity-50"
-                      >
-                        {isVerifying ? 'Verifying...' : 'Verify and Enable 2FA'}
-                      </button>
-                    </div>
-                  )}
-                  
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="font-medium">Auto-lock timeout</p>

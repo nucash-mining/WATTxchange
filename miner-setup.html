@@ -240,6 +240,8 @@ const COINS = [
   {id: 'goosecoin', name: 'GooseCoin', sym: 'GOOSE', algo: 'GPU science', hint: '', soft: ['science'], ok: () => false},
   {id: 'bitnet', name: 'Bitnet', sym: 'BITN', algo: 'SHA-256d', cpu: 'sha256d', port: 3334, hint: 'B… or bit1…', soft: ['fields', 'cpuminer'],
    ok: any(b58([25], [22]), segwit('bit'))},
+  {id: 'cheetahcoin', name: 'Cheetahcoin', sym: 'CHTA', algo: 'SHA-256d', port: 3338, hint: 'C… or 3…', soft: ['fields'],
+   extra: 'Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.', ok: b58([28], [5])},
   {id: 'altcoinchain', name: 'Altcoinchain', sym: 'ALT', algo: 'Ethash', port: 3336, hint: '0x…', soft: ['lol', 'ethminer'], light: true,
    lol: ['--algo ETHASH', '--ethstratum ETHPROXY'], ok: s => /^0x[0-9a-f]{40}$/i.test(s)},
   {id: 'bitcoinz', name: 'BitcoinZ', sym: 'BTCZ', algo: 'Equihash 144,5', port: 3337, hint: 't1… or t3…', soft: ['lol'],

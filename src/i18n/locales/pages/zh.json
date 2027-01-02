@@ -90,7 +90,6 @@
  "WATTx has no X25X lane, so this pool will mine HTH alone.": "WATTx 没有 X25X 通道，因此该矿池将只挖 HTH。",
  "Mining pools | WATTxchange": "矿池 | WATTxchange",
  "Mine one chain, get paid on WATTx too": "挖一条链，同时在 WATTx 获得收益",
- "Four merged-mining lanes, one for each algorithm. The same work counts for WATTx and a second coin.": "四条联合挖矿通道，每种算法一条。同一份工作同时计入 WATTx 和另一种币。",
  "Set up a miner": "设置矿工",
  "See live stats": "查看实时统计",
  "Lanes": "通道",
@@ -333,5 +332,11 @@
  "Select a validator and an amount.": "请选择验证者和数量。",
  "Select a validator to claim from.": "请选择要领取奖励的验证者。",
  "Change language": "更改语言",
- "{0} or {1}": "{0} 或 {1}"
+ "{0} or {1}": "{0} 或 {1}",
+ "Point a SHA-256d miner here to mine Cheetahcoin and WATTx together.": "将 SHA-256d 矿机指向这里，同时挖 Cheetahcoin 和 WATTx。",
+ "Your {0} address is for your share of any {1} block the pool finds. This lane is new and hasn’t found one yet, so count on WTX only for now.": "您的 {0} 地址用于接收矿池找到的每个 {1} 区块中您的份额。此通道刚刚开通，尚未找到区块，所以目前请只按 WTX 计算收益。",
+ "Each Cheetahcoin block pays 312.5 CHTA.": "每个 Cheetahcoin 区块奖励 312.5 CHTA。",
+ "Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.": "如果您的矿机有时间滚动（nTime）设置，请将其关闭：Cheetahcoin 的每个区块难度取决于其时间，因此矿池会拒绝更改时间的份额。",
+ "You earn WTX for your share of the work. Don't count on {0} as well: this pool hasn't confirmed any {1} payouts to miners yet. Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.": "您按工作份额获得 WTX。不要同时指望 {0}：本矿池尚未确认向矿工支付过任何 {1}。如果您的矿机有时间滚动（nTime）设置，请将其关闭：Cheetahcoin 的每个区块难度取决于其时间，因此矿池会拒绝更改时间的份额。",
+ "Five merged-mining lanes on four algorithms. The same work counts for WATTx and a second coin.": "四种算法上的五条合并挖矿通道。同一份算力同时计入 WATTx 和第二种币。"
 }

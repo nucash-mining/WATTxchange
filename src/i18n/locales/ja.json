@@ -2569,5 +2569,6 @@
  "Offline": "オフライン",
  "of": "/",
  "{0} of {1}": "{0} / {1}",
- "{0} online": "オンライン {0}"
+ "{0} online": "オンライン {0}",
+ "SHA-256d · Mine Cheetahcoin and WATTx with an ASIC": "SHA-256d · ASIC で Cheetahcoin と WATTx をマイニング"
 }

@@ -90,7 +90,6 @@
  "WATTx has no X25X lane, so this pool will mine HTH alone.": "WATTx には X25X レーンがないため、このプールは HTH のみを採掘します。",
  "Mining pools | WATTxchange": "マイニングプール | WATTxchange",
  "Mine one chain, get paid on WATTx too": "1 つのチェーンを掘って WATTx でも報酬を",
- "Four merged-mining lanes, one for each algorithm. The same work counts for WATTx and a second coin.": "アルゴリズムごとに 1 本、計 4 本のマージマイニングレーン。同じ作業が WATTx ともう 1 つのコインに有効です。",
  "Set up a miner": "マイナーを設定",
  "See live stats": "ライブ統計を見る",
  "Lanes": "レーン",
@@ -333,5 +332,11 @@
  "Select a validator and an amount.": "バリデーターと数量を指定してください。",
  "Select a validator to claim from.": "報酬を受け取るバリデーターを選択してください。",
  "Change language": "言語を変更",
- "{0} or {1}": "{0} または {1}"
+ "{0} or {1}": "{0} または {1}",
+ "Point a SHA-256d miner here to mine Cheetahcoin and WATTx together.": "SHA-256d マイナーをここに向けると、Cheetahcoin と WATTx を同時に採掘できます。",
+ "Your {0} address is for your share of any {1} block the pool finds. This lane is new and hasn’t found one yet, so count on WTX only for now.": "{0} アドレスは、プールが見つけた {1} ブロックの取り分を受け取るためのものです。このレーンは新しく、まだブロックを見つけていないため、今のところ WTX だけを見込んでください。",
+ "Each Cheetahcoin block pays 312.5 CHTA.": "Cheetahcoin の各ブロックの報酬は 312.5 CHTA です。",
+ "Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.": "マイナーに時刻変更（nTime ローリング）の設定がある場合はオフにしてください。Cheetahcoin は各ブロックの難易度がその時刻で決まるため、プールは時刻を変えたシェアを拒否します。",
+ "You earn WTX for your share of the work. Don't count on {0} as well: this pool hasn't confirmed any {1} payouts to miners yet. Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.": "作業の取り分として WTX を獲得します。{0} は当てにしないでください。このプールではマイナーへの {1} の支払いはまだ確認されていません。マイナーに時刻変更（nTime ローリング）の設定がある場合はオフにしてください。Cheetahcoin は各ブロックの難易度がその時刻で決まるため、プールは時刻を変えたシェアを拒否します。",
+ "Five merged-mining lanes on four algorithms. The same work counts for WATTx and a second coin.": "4 つのアルゴリズムで 5 つのマージマイニングレーン。同じ作業が WATTx ともう 1 つのコインの両方に数えられます。"
 }

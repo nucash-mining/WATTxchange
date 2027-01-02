@@ -90,7 +90,6 @@
  "WATTx has no X25X lane, so this pool will mine HTH alone.": "WATTx에는 X25X 레인이 없어 이 풀은 HTH만 채굴합니다.",
  "Mining pools | WATTxchange": "채굴 풀 | WATTxchange",
  "Mine one chain, get paid on WATTx too": "한 체인을 채굴하고 WATTx에서도 보상받기",
- "Four merged-mining lanes, one for each algorithm. The same work counts for WATTx and a second coin.": "알고리즘마다 하나씩, 네 개의 병합 채굴 레인. 같은 작업이 WATTx와 두 번째 코인에 모두 인정됩니다.",
  "Set up a miner": "채굴기 설정",
  "See live stats": "실시간 통계 보기",
  "Lanes": "레인",
@@ -333,5 +332,11 @@
  "Select a validator and an amount.": "검증인과 수량을 선택하세요.",
  "Select a validator to claim from.": "보상을 받을 검증인을 선택하세요.",
  "Change language": "언어 변경",
- "{0} or {1}": "{0} 또는 {1}"
+ "{0} or {1}": "{0} 또는 {1}",
+ "Point a SHA-256d miner here to mine Cheetahcoin and WATTx together.": "SHA-256d 채굴기를 여기에 연결해 Cheetahcoin과 WATTx를 함께 채굴하세요.",
+ "Your {0} address is for your share of any {1} block the pool finds. This lane is new and hasn’t found one yet, so count on WTX only for now.": "{0} 주소는 풀이 찾은 {1} 블록에서 내 몫을 받기 위한 주소입니다. 이 레인은 새로 생겨 아직 블록을 찾지 못했으므로 지금은 WTX만 기대하세요.",
+ "Each Cheetahcoin block pays 312.5 CHTA.": "Cheetahcoin 블록마다 312.5 CHTA를 지급합니다.",
+ "Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.": "채굴기에 시간 변경(nTime 롤링) 설정이 있으면 끄세요. Cheetahcoin은 블록 난이도가 블록 시간에 따라 정해지므로 풀은 시간을 바꾼 셰어를 거부합니다.",
+ "You earn WTX for your share of the work. Don't count on {0} as well: this pool hasn't confirmed any {1} payouts to miners yet. Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.": "작업한 몫만큼 WTX를 받습니다. {0}까지 기대하지는 마세요. 이 풀은 아직 채굴자에게 {1} 지급을 확인한 적이 없습니다. 채굴기에 시간 변경(nTime 롤링) 설정이 있으면 끄세요. Cheetahcoin은 블록 난이도가 블록 시간에 따라 정해지므로 풀은 시간을 바꾼 셰어를 거부합니다.",
+ "Five merged-mining lanes on four algorithms. The same work counts for WATTx and a second coin.": "네 가지 알고리즘의 병합 채굴 레인 다섯 개. 같은 작업이 WATTx와 두 번째 코인에 모두 인정됩니다."
 }

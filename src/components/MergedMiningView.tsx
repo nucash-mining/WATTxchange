@@ -91,6 +91,33 @@ Password: x`,
       'You earn WTX for your share of the work. Don\'t count on BITN as well: this pool hasn\'t confirmed any BITN payouts to miners yet. <a href="/miner-setup.html#bitnet" target="_blank" rel="noopener" style="color:#facc15;text-decoration:underline"><strong>Open the setup form</strong></a> to check your addresses and save a ready-made file.',
   },
   {
+    id: 'chta',
+    ticker: 'CHTA',
+    name: 'Cheetahcoin',
+    logo: '/pools/logos/chta.png',
+    logoFallback: WATT_LOGO,
+    sub: 'SHA-256d · Mine Cheetahcoin and WATTx with an ASIC',
+    algorithm: 'SHA-256d',
+    port: 3338,
+    portLabel: '3338',
+    portColor: 'green',
+    wtxRewardAlgo: 'SHA-256d',
+    statusLabel: 'Open',
+    statusColor: 'green',
+    userField: 'CHTA_ADDRESS+WTX_ADDRESS.rig1',
+    passField: 'x',
+    miners: [
+      {
+        name: 'ASIC pool settings',
+        command: `URL:      stratum+tcp://pools.wattxchange.app:3338
+User:     CHTA_ADDRESS+WTX_ADDRESS.rig1
+Password: x`,
+      },
+    ],
+    infoHtml:
+      'You earn WTX for your share of the work. Don\'t count on CHTA as well: this pool hasn\'t confirmed any CHTA payouts to miners yet. <a href="/miner-setup.html#cheetahcoin" target="_blank" rel="noopener" style="color:#facc15;text-decoration:underline"><strong>Open the setup form</strong></a> to check your addresses and save a ready-made file.',
+  },
+  {
     id: 'alt',
     ticker: 'ALT',
     name: 'Altcoinchain',

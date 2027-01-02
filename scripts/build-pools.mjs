@@ -14,6 +14,8 @@ const STATE = { coming: 'Coming soon', open: 'Open', paused: 'Paused', soon: 'No
 const LANES = [
   { algo: 'RandomX', port: 3333, coin: 'monero', gear: 'CPU', state: 'open' },
   { algo: 'SHA-256d', port: 3334, coin: 'bitnet', gear: 'ASIC', state: 'open' },
+  // Public 3338 goes to the pool's own port 3440.
+  { algo: 'SHA-256d', port: 3338, coin: 'cheetahcoin', gear: 'ASIC', state: 'open' },
   { algo: 'Ethash', port: 3336, coin: 'altcoinchain', gear: 'GPU', state: 'open' },
   { algo: 'Equihash 144,5', port: 3337, coin: 'bitcoinz', gear: 'GPU', state: 'open' },
 ]
@@ -39,6 +41,11 @@ const COINS = [
       'To be paid GOOSE, link your Kessler@Home account to your address in the GooseCoin wallet.'] },
   { id: 'bitnet', name: 'Bitnet', sym: 'BITN', logo: 'bitn', color: '#59c3ff', algo: 'SHA-256d', gear: 'ASIC', api: 'https://bitn-exp.wattxchange.app',
     lead: 'Point a SHA-256d miner here to mine Bitnet and WATTx together.', cmd: asic(3334, 'BITN'), tool: 'Your miner’s pool settings', more: [BLOCKED] },
+  // stats: false until the pool-stats service follows this chain.
+  { id: 'cheetahcoin', name: 'Cheetahcoin', sym: 'CHTA', logo: 'chta', color: '#e9a23b', algo: 'SHA-256d', gear: 'ASIC', stats: false,
+    lead: 'Point a SHA-256d miner here to mine Cheetahcoin and WATTx together.', cmd: asic(3338, 'CHTA'), tool: 'Your miner’s pool settings',
+    found: 'This lane is new and hasn’t found one yet, so count on WTX only for now.',
+    more: ['Each Cheetahcoin block pays 312.5 CHTA.', 'Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.', BLOCKED] },
   { id: 'bitcoinz', name: 'BitcoinZ', sym: 'BTCZ', logo: 'btcz', color: '#f7b84b', algo: 'Equihash 144,5', gear: 'GPU',
     lead: 'Mine BitcoinZ and WATTx with one GPU.', cmd: lol, tool: 'lolMiner',
     more: ['Miners get 2,500 BTCZ of each BitcoinZ block. The network’s own funds take the rest.', BLOCKED] },
@@ -89,6 +96,7 @@ ${main}
 <footer><div class="wrap">WATTxchange Pools. Lane status was last checked on December 24, 2026. <a href="https://explorers.wattxchange.app">Block explorers</a></div></footer>
 <script src="/pools/pool.js"></script>
 <script src="/pools/charts.js"></script>
+<script type="module" src="/i18n-pages.js"></script>
 </body>
 </html>
 `)
@@ -99,13 +107,14 @@ const live = (label, key, id) => `<div data-optional hidden><dt>${label}</dt><dd
 const RANGE = `<fieldset class="range" aria-label="Time range">${[['24h', '24 hours'], ['7d', '7 days'], ['30d', '30 days']].map(([v, t], i) =>
   `<label><input type="radio" name="range" value="${v}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('')}</fieldset>`
 const WTX = { id: 'wattx', name: 'WATTx', logo: 'wtx', color: '#f5c542', algo: 'Four algorithms' }
+const CHARTED = [WTX, ...COINS.filter(c => c.stats !== false)]
 const WON = `${live('Pool’s blocks in 24 hours', 'won24h', 'wattx')}${live('Last pool block', 'lastWon', 'wattx')}`
 const STAKE = 'WATTx blocks come from both mining and staking, so not every block is there for a miner to win.'
 const charts = c => `<div class="charts" style="--c:${c.color}" data-chain="${c.id}" data-unit="${c.id === 'bitcoinz' ? 'Sol/s' : 'H/s'}" data-charts="${c.id === 'wattx' ? 'won,block' : lane(c) ? 'pool,net,block' : 'net,block'}"></div>${c.id === 'bitnet' ? '\n<p class="aside">A gap in a line means Bitnet made no blocks at that time.</p>' : ''}`
 
 const PAID = c => `<h2>How you’re paid</h2>
 <p>Your share of each WTX block goes straight to your WATTx address, in proportion to the work you did. There’s no balance to withdraw and no minimum. The pool fee is 1%.</p>
-<p>Your ${c.sym} address is for your share of any ${c.name} block the pool finds. It hasn’t found one since it last started on December 11, so count on WTX only for now.</p>`
+<p>Your ${c.sym} address is for your share of any ${c.name} block the pool finds. ${c.found || 'It hasn’t found one since it last started on December 11, so count on WTX only for now.'}</p>`
 
 const others = id => `<h2>Other pools</h2><ul class="coins">${COINS.filter(c => c.id !== id).map(c =>
   `<li><a href="/pools/${c.id}/">${logo(c.logo, 28)}<span>${c.name}<small>${c.algo}</small></span></a></li>`).join('')}</ul>`
@@ -140,10 +149,10 @@ ${l ? live('Miners here now', 'miners', c.id) : ''}
 ${live('Block height', 'height', c.id)}
 ${live('Blocks in 24 hours', 'blocks24h', c.id)}
 </dl>
-<h2 id="stats">${c.name} charts</h2>
+${c.stats === false ? '' : `<h2 id="stats">${c.name} charts</h2>
 ${RANGE}
 ${charts(c)}
-<div class="body"><section>
+`}<div class="body"><section>
 ${connect}
 ${c.id === 'goosecoin' ? goose : ''}
 ${l ? PAID(c) : ''}
@@ -162,7 +171,7 @@ ${LANES.map(l => { const c = coin(l.coin), rx = l.coin === 'monero'
 page('', {
   title: 'Mining pools | WATTxchange', desc: 'Merged mining for WATTx on four algorithms, and a pool page for every mineable chain we run.',
   main: `<header class="top"><div><h1>Mine one chain, get paid on WATTx too</h1>
-<p class="lead">Four merged-mining lanes, one for each algorithm. The same work counts for WATTx and a second coin.</p>
+<p class="lead">Five merged-mining lanes on four algorithms. The same work counts for WATTx and a second coin.</p>
 <p><a class="btn" href="${FORM}">Set up a miner</a> <a class="btn alt" href="/pools/stats/">See live stats</a></p></div></header>
 <h2>Lanes</h2>
 ${board}
@@ -222,12 +231,12 @@ page('stats', {
 <dl class="facts"><div><dt>Miners connected</dt><dd data-live="allminers">–</dd></div><div><dt>WTX blocks won in 24 hours</dt><dd data-live="won24h">–</dd></div><div><dt>Share of all WTX blocks</dt><dd data-live="share">–</dd></div><div><dt>Last WTX block won</dt><dd data-live="lastWon">–</dd></div></dl>
 <h2>All chains now</h2>
 <div class="scroll" tabindex="0" role="region" aria-label="All chains now"><table class="all"><thead><tr><th>Chain</th><th class="num">Network hashrate</th><th class="num">Our pool</th><th class="num">Miners here</th><th class="num">Time between blocks</th><th class="num">Blocks in 24 hours</th></tr></thead><tbody>
-${[WTX, ...COINS].map(c => { const v = k => `<td class="num" data-live="${k}" data-chain="${c.id}">–</td>`, no = t => `<td class="num"><small>${t}</small></td>`
+${CHARTED.map(c => { const v = k => `<td class="num" data-live="${k}" data-chain="${c.id}">–</td>`, no = t => `<td class="num"><small>${t}</small></td>`
   return `<tr style="--c:${c.color}"><td><a href="#${c.id}">${logo(c.logo, 26)}${c.name}</a></td>${c.id === 'wattx' ? no('Mined and staked') : v('net')}${lane(c) ? v('pool') + v('miners') : c.id === 'wattx' ? no('All lanes') + '<td class="num" data-live="allminers">–</td>' : no(state(c) === 'gpu' ? 'GPU science only' : 'Not open yet') + no('–')}${v('block')}${v('blocks24h')}</tr>` }).join('\n')}
 </tbody></table></div>
 <p><small data-live="updated"></small></p>
 ${RANGE}
-${[WTX, ...COINS].map(c => `<section class="chain" id="${c.id}" style="--c:${c.color}"><h2>${logo(c.logo, 32)}<a href="/pools/${c.id}/">${c.name}</a><small>${c.algo}</small></h2>
+${CHARTED.map(c => `<section class="chain" id="${c.id}" style="--c:${c.color}"><h2>${logo(c.logo, 32)}<a href="/pools/${c.id}/">${c.name}</a><small>${c.algo}</small></h2>
 ${charts(c)}${c.id === 'wattx' ? `<p class="aside">${STAKE}</p>` : ''}</section>`).join('\n')}
 <h2>Where the numbers come from</h2>
 <ul class="notes"><li>Network hashrate is worked out from the difficulty and times of each chain’s blocks. Points are averages, so a lucky hour doesn’t look like new miners.</li>

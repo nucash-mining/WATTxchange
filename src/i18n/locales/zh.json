@@ -2569,5 +2569,6 @@
  "Offline": "离线",
  "of": "/",
  "{0} of {1}": "{0} / {1}",
- "{0} online": "{0} 在线"
+ "{0} online": "{0} 在线",
+ "SHA-256d · Mine Cheetahcoin and WATTx with an ASIC": "SHA-256d · 用 ASIC 挖 Cheetahcoin 和 WATTx"
 }

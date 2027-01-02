@@ -90,7 +90,6 @@
  "WATTx has no X25X lane, so this pool will mine HTH alone.": "WATTx'in X25X hattı yok, bu yüzden bu havuz yalnızca HTH kazacak.",
  "Mining pools | WATTxchange": "Madencilik havuzları | WATTxchange",
  "Mine one chain, get paid on WATTx too": "Bir zinciri kazın, WATTx'te de ödeme alın",
- "Four merged-mining lanes, one for each algorithm. The same work counts for WATTx and a second coin.": "Her algoritma için bir tane olmak üzere dört birleşik madencilik hattı. Aynı iş WATTx ve ikinci bir coin için sayılır.",
  "Set up a miner": "Madenci kur",
  "See live stats": "Canlı istatistikleri gör",
  "Lanes": "Hatlar",
@@ -333,5 +332,11 @@
  "Select a validator and an amount.": "Bir doğrulayıcı ve miktar seçin.",
  "Select a validator to claim from.": "Ödül alınacak doğrulayıcıyı seçin.",
  "Change language": "Dili değiştir",
- "{0} or {1}": "{0} veya {1}"
+ "{0} or {1}": "{0} veya {1}",
+ "Point a SHA-256d miner here to mine Cheetahcoin and WATTx together.": "Cheetahcoin ve WATTx'i birlikte kazmak için bir SHA-256d madencisini buraya yönlendirin.",
+ "Your {0} address is for your share of any {1} block the pool finds. This lane is new and hasn’t found one yet, so count on WTX only for now.": "{0} adresiniz, havuzun bulduğu her {1} bloğundaki payınız içindir. Bu hat yeni ve henüz blok bulmadı, bu yüzden şimdilik yalnızca WTX bekleyin.",
+ "Each Cheetahcoin block pays 312.5 CHTA.": "Her Cheetahcoin bloğu 312.5 CHTA öder.",
+ "Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.": "Madencinizde bu ayar varsa zaman kaydırmayı (nTime) kapatın: Cheetahcoin her bloğun zorluğunu zamanına bağlar, bu yüzden havuz zamanı değiştiren payları reddeder.",
+ "You earn WTX for your share of the work. Don't count on {0} as well: this pool hasn't confirmed any {1} payouts to miners yet. Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.": "İşteki payınız için WTX kazanırsınız. Ayrıca {0} beklemeyin: bu havuz madencilere henüz {1} ödemesi doğrulamadı. Madencinizde bu ayar varsa zaman kaydırmayı (nTime) kapatın: Cheetahcoin her bloğun zorluğunu zamanına bağlar, bu yüzden havuz zamanı değiştiren payları reddeder.",
+ "Five merged-mining lanes on four algorithms. The same work counts for WATTx and a second coin.": "Dört algoritmada beş birleşik madencilik hattı. Aynı iş hem WATTx hem de ikinci bir coin için sayılır."
 }

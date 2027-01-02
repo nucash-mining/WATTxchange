@@ -90,7 +90,6 @@
  "WATTx has no X25X lane, so this pool will mine HTH alone.": "У WATTx нет линии X25X, поэтому этот пул будет добывать только HTH.",
  "Mining pools | WATTxchange": "Майнинг-пулы | WATTxchange",
  "Mine one chain, get paid on WATTx too": "Майните одну сеть — получайте и на WATTx",
- "Four merged-mining lanes, one for each algorithm. The same work counts for WATTx and a second coin.": "Четыре линии совместного майнинга, по одной на алгоритм. Одна и та же работа засчитывается для WATTx и второй монеты.",
  "Set up a miner": "Настроить майнер",
  "See live stats": "Статистика в реальном времени",
  "Lanes": "Линии",
@@ -333,5 +332,11 @@
  "Select a validator and an amount.": "Выберите валидатора и сумму.",
  "Select a validator to claim from.": "Выберите валидатора, от которого получить награды.",
  "Change language": "Сменить язык",
- "{0} or {1}": "{0} или {1}"
+ "{0} or {1}": "{0} или {1}",
+ "Point a SHA-256d miner here to mine Cheetahcoin and WATTx together.": "Направьте сюда майнер SHA-256d, чтобы добывать Cheetahcoin и WATTx вместе.",
+ "Your {0} address is for your share of any {1} block the pool finds. This lane is new and hasn’t found one yet, so count on WTX only for now.": "Ваш адрес {0} нужен для вашей доли каждого блока {1}, найденного пулом. Эта линия новая и ещё не нашла ни одного, поэтому пока рассчитывайте только на WTX.",
+ "Each Cheetahcoin block pays 312.5 CHTA.": "Каждый блок Cheetahcoin приносит 312.5 CHTA.",
+ "Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.": "Отключите изменение времени (nTime), если в вашем майнере есть такая настройка: в Cheetahcoin сложность каждого блока зависит от его времени, поэтому пул отклоняет шары, которые его меняют.",
+ "You earn WTX for your share of the work. Don't count on {0} as well: this pool hasn't confirmed any {1} payouts to miners yet. Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.": "Вы получаете WTX за свою долю работы. На {0} не рассчитывайте: этот пул ещё не подтвердил выплат {1} майнерам. Отключите изменение времени (nTime), если в вашем майнере есть такая настройка: в Cheetahcoin сложность каждого блока зависит от его времени, поэтому пул отклоняет шары, которые его меняют.",
+ "Five merged-mining lanes on four algorithms. The same work counts for WATTx and a second coin.": "Пять линий совместного майнинга на четырёх алгоритмах. Одна и та же работа засчитывается для WATTx и второй монеты."
 }

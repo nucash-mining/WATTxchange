@@ -2569,5 +2569,6 @@
  "Offline": "Не в сети",
  "of": "из",
  "{0} of {1}": "{0} из {1}",
- "{0} online": "{0} в сети"
+ "{0} online": "{0} в сети",
+ "SHA-256d · Mine Cheetahcoin and WATTx with an ASIC": "SHA-256d · Майнинг Cheetahcoin и WATTx на ASIC"
 }

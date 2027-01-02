@@ -90,7 +90,6 @@
  "WATTx has no X25X lane, so this pool will mine HTH alone.": "WATTx no tiene línea X25X, así que este pool minará solo HTH.",
  "Mining pools | WATTxchange": "Pools de minería | WATTxchange",
  "Mine one chain, get paid on WATTx too": "Mina una cadena y cobra también en WATTx",
- "Four merged-mining lanes, one for each algorithm. The same work counts for WATTx and a second coin.": "Cuatro líneas de minería fusionada, una por algoritmo. El mismo trabajo cuenta para WATTx y una segunda moneda.",
  "Set up a miner": "Configurar un minero",
  "See live stats": "Ver estadísticas en vivo",
  "Lanes": "Líneas",
@@ -333,5 +332,11 @@
  "Select a validator and an amount.": "Elige un validador y una cantidad.",
  "Select a validator to claim from.": "Elige de qué validador reclamar.",
  "Change language": "Cambiar idioma",
- "{0} or {1}": "{0} o {1}"
+ "{0} or {1}": "{0} o {1}",
+ "Point a SHA-256d miner here to mine Cheetahcoin and WATTx together.": "Apunta aquí un minero SHA-256d para minar Cheetahcoin y WATTx a la vez.",
+ "Your {0} address is for your share of any {1} block the pool finds. This lane is new and hasn’t found one yet, so count on WTX only for now.": "Tu dirección {0} es para tu parte de cada bloque de {1} que encuentre el pool. Esta línea es nueva y aún no ha encontrado ninguno, así que por ahora cuenta solo con WTX.",
+ "Each Cheetahcoin block pays 312.5 CHTA.": "Cada bloque de Cheetahcoin paga 312.5 CHTA.",
+ "Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.": "Desactiva el ajuste de tiempo (nTime) si tu minero tiene esa opción: Cheetahcoin vincula la dificultad de cada bloque a su hora, así que el pool rechaza los shares que la cambian.",
+ "You earn WTX for your share of the work. Don't count on {0} as well: this pool hasn't confirmed any {1} payouts to miners yet. Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.": "Ganas WTX por tu parte del trabajo. No cuentes también con {0}: este pool aún no ha confirmado pagos de {1} a mineros. Desactiva el ajuste de tiempo (nTime) si tu minero tiene esa opción: Cheetahcoin vincula la dificultad de cada bloque a su hora, así que el pool rechaza los shares que la cambian.",
+ "Five merged-mining lanes on four algorithms. The same work counts for WATTx and a second coin.": "Cinco líneas de minería fusionada en cuatro algoritmos. El mismo trabajo cuenta para WATTx y una segunda moneda."
 }

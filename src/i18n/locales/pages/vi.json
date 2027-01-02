@@ -90,7 +90,6 @@
  "WATTx has no X25X lane, so this pool will mine HTH alone.": "WATTx không có làn X25X nên pool này sẽ chỉ đào HTH.",
  "Mining pools | WATTxchange": "Pool đào coin | WATTxchange",
  "Mine one chain, get paid on WATTx too": "Đào một chuỗi, nhận thêm cả trên WATTx",
- "Four merged-mining lanes, one for each algorithm. The same work counts for WATTx and a second coin.": "Bốn làn đào kết hợp, mỗi thuật toán một làn. Cùng một công việc được tính cho WATTx và một coin thứ hai.",
  "Set up a miner": "Cài đặt máy đào",
  "See live stats": "Xem thống kê trực tiếp",
  "Lanes": "Làn",
@@ -333,5 +332,11 @@
  "Select a validator and an amount.": "Chọn validator và số lượng.",
  "Select a validator to claim from.": "Chọn validator để nhận thưởng.",
  "Change language": "Đổi ngôn ngữ",
- "{0} or {1}": "{0} hoặc {1}"
+ "{0} or {1}": "{0} hoặc {1}",
+ "Point a SHA-256d miner here to mine Cheetahcoin and WATTx together.": "Trỏ máy đào SHA-256d vào đây để đào Cheetahcoin và WATTx cùng lúc.",
+ "Your {0} address is for your share of any {1} block the pool finds. This lane is new and hasn’t found one yet, so count on WTX only for now.": "Địa chỉ {0} của bạn dùng để nhận phần của bạn trong mỗi khối {1} mà pool tìm thấy. Làn này mới mở và chưa tìm thấy khối nào, nên hiện tại chỉ nên tính đến WTX.",
+ "Each Cheetahcoin block pays 312.5 CHTA.": "Mỗi khối Cheetahcoin trả 312.5 CHTA.",
+ "Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.": "Hãy tắt tính năng thay đổi thời gian (nTime) nếu máy đào của bạn có cài đặt đó: Cheetahcoin gắn độ khó của mỗi khối với thời gian của khối, nên pool từ chối các share thay đổi nó.",
+ "You earn WTX for your share of the work. Don't count on {0} as well: this pool hasn't confirmed any {1} payouts to miners yet. Turn off time rolling (nTime) if your miner has that setting: Cheetahcoin ties each block’s difficulty to its time, so the pool refuses shares that change it.": "Bạn nhận WTX cho phần việc của mình. Đừng trông vào {0}: pool này chưa xác nhận khoản trả {1} nào cho thợ đào. Hãy tắt tính năng thay đổi thời gian (nTime) nếu máy đào của bạn có cài đặt đó: Cheetahcoin gắn độ khó của mỗi khối với thời gian của khối, nên pool từ chối các share thay đổi nó.",
+ "Five merged-mining lanes on four algorithms. The same work counts for WATTx and a second coin.": "Năm làn đào gộp trên bốn thuật toán. Cùng một công việc được tính cho WATTx và một đồng coin thứ hai."
 }

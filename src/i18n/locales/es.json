@@ -2570,5 +2570,9 @@
  "of": "de",
  "{0} of {1}": "{0} de {1}",
  "{0} online": "{0} en línea",
- "SHA-256d · Mine Cheetahcoin and WATTx with an ASIC": "SHA-256d · Mina Cheetahcoin y WATTx con un ASIC"
+ "SHA-256d · Mine Cheetahcoin and WATTx with an ASIC": "SHA-256d · Mina Cheetahcoin y WATTx con un ASIC",
+ "XMRig: Monero and WATTx": "XMRig: Monero y WATTx",
+ "WATTx wallet’s built-in miner: WATTx only": "Minero integrado de la billetera WATTx: solo WATTx",
+ "Mines both coins. Run it in XMRig’s folder (on Linux, start it with ./xmrig) and replace XMR_ADDRESS and WTX_ADDRESS with your own.": "Mina ambas monedas. Ejecútalo en la carpeta de XMRig (en Linux, inícialo con ./xmrig) y sustituye XMR_ADDRESS y WTX_ADDRESS por tus direcciones.",
+ "Mines WATTx only and pays the address chosen under Reward Address. It has no box for a Monero address, so don’t paste the User line above into Worker Name. Leave Password empty.": "Mina solo WATTx y paga a la dirección elegida en Reward Address. No tiene campo para una dirección de Monero, así que no pegues la línea de usuario de arriba en Worker Name. Deja Password vacío."
 }

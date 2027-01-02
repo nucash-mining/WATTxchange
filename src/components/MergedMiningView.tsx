@@ -15,6 +15,7 @@ const DEFAULT_HOST = 'pools.wattxchange.app';
 interface MinerConfig {
   name: string;
   command: string;
+  note?: string;
 }
 
 interface CoinData {
@@ -55,9 +56,16 @@ const COINS: CoinData[] = [
     passField: 'x',
     miners: [
       {
-        name: 'XMRig',
+        name: 'XMRig: Monero and WATTx',
         command: `xmrig -o pools.wattxchange.app:3333 --coin monero \\
   -u XMR_ADDRESS+WTX_ADDRESS.rig1 -p x`,
+        note: 'Mines both coins. Run it in XMRig’s folder (on Linux, start it with ./xmrig) and replace XMR_ADDRESS and WTX_ADDRESS with your own.',
+      },
+      {
+        name: 'WATTx wallet’s built-in miner: WATTx only',
+        command: `Pool URL:    stratum+tcp://pools.wattxchange.app:3333
+Worker Name: rig1`,
+        note: 'Mines WATTx only and pays the address chosen under Reward Address. It has no box for a Monero address, so don’t paste the User line above into Worker Name. Leave Password empty.',
       },
     ],
     infoHtml:
@@ -572,6 +580,7 @@ const MergedMiningView: React.FC = () => {
                     <pre className="bg-black/40 rounded-lg p-3 text-xs font-mono text-green-300 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">
                       {miner.command}
                     </pre>
+                    {miner.note && <p className="text-xs text-slate-400 leading-relaxed mt-2">{miner.note}</p>}
                   </div>
                 ))}
               </div>

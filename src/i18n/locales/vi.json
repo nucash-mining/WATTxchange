@@ -2570,5 +2570,9 @@
  "of": "trên",
  "{0} of {1}": "{0} trên {1}",
  "{0} online": "{0} trực tuyến",
- "SHA-256d · Mine Cheetahcoin and WATTx with an ASIC": "SHA-256d · Đào Cheetahcoin và WATTx bằng ASIC"
+ "SHA-256d · Mine Cheetahcoin and WATTx with an ASIC": "SHA-256d · Đào Cheetahcoin và WATTx bằng ASIC",
+ "XMRig: Monero and WATTx": "XMRig: Monero và WATTx",
+ "WATTx wallet’s built-in miner: WATTx only": "Trình đào tích hợp trong ví WATTx: chỉ WATTx",
+ "Mines both coins. Run it in XMRig’s folder (on Linux, start it with ./xmrig) and replace XMR_ADDRESS and WTX_ADDRESS with your own.": "Đào cả hai đồng coin. Chạy trong thư mục XMRig (trên Linux, khởi động bằng ./xmrig) và thay XMR_ADDRESS, WTX_ADDRESS bằng địa chỉ của bạn.",
+ "Mines WATTx only and pays the address chosen under Reward Address. It has no box for a Monero address, so don’t paste the User line above into Worker Name. Leave Password empty.": "Chỉ đào WATTx và trả vào địa chỉ đã chọn ở Reward Address. Không có ô cho địa chỉ Monero, nên đừng dán dòng người dùng ở trên vào Worker Name. Để trống Password."
 }

@@ -2570,5 +2570,9 @@
  "of": "/",
  "{0} of {1}": "{0} / {1}",
  "{0} online": "オンライン {0}",
- "SHA-256d · Mine Cheetahcoin and WATTx with an ASIC": "SHA-256d · ASIC で Cheetahcoin と WATTx をマイニング"
+ "SHA-256d · Mine Cheetahcoin and WATTx with an ASIC": "SHA-256d · ASIC で Cheetahcoin と WATTx をマイニング",
+ "XMRig: Monero and WATTx": "XMRig：Monero と WATTx",
+ "WATTx wallet’s built-in miner: WATTx only": "WATTx ウォレット内蔵マイナー：WATTx のみ",
+ "Mines both coins. Run it in XMRig’s folder (on Linux, start it with ./xmrig) and replace XMR_ADDRESS and WTX_ADDRESS with your own.": "両方のコインをマイニングします。XMRig のフォルダーで実行し（Linux では ./xmrig で起動）、XMR_ADDRESS と WTX_ADDRESS を自分のアドレスに置き換えてください。",
+ "Mines WATTx only and pays the address chosen under Reward Address. It has no box for a Monero address, so don’t paste the User line above into Worker Name. Leave Password empty.": "WATTx のみをマイニングし、Reward Address で選んだアドレスに支払われます。Monero アドレスの入力欄はないため、上のユーザー行を Worker Name に貼り付けないでください。Password は空のままにします。"
 }

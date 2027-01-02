@@ -2570,5 +2570,9 @@
  "of": "/",
  "{0} of {1}": "{0} / {1}",
  "{0} online": "{0} 在线",
- "SHA-256d · Mine Cheetahcoin and WATTx with an ASIC": "SHA-256d · 用 ASIC 挖 Cheetahcoin 和 WATTx"
+ "SHA-256d · Mine Cheetahcoin and WATTx with an ASIC": "SHA-256d · 用 ASIC 挖 Cheetahcoin 和 WATTx",
+ "XMRig: Monero and WATTx": "XMRig：Monero 和 WATTx",
+ "WATTx wallet’s built-in miner: WATTx only": "WATTx 钱包内置矿工：仅 WATTx",
+ "Mines both coins. Run it in XMRig’s folder (on Linux, start it with ./xmrig) and replace XMR_ADDRESS and WTX_ADDRESS with your own.": "同时挖两种币。在 XMRig 文件夹中运行（Linux 上用 ./xmrig 启动），并将 XMR_ADDRESS 和 WTX_ADDRESS 替换为您自己的地址。",
+ "Mines WATTx only and pays the address chosen under Reward Address. It has no box for a Monero address, so don’t paste the User line above into Worker Name. Leave Password empty.": "仅挖 WATTx，并支付到 Reward Address 中选择的地址。它没有填写 Monero 地址的位置，因此不要把上面的用户行粘贴到 Worker Name。Password 留空。"
 }

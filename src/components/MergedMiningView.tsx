@@ -336,7 +336,7 @@ const MergedMiningView: React.FC = () => {
       <div className="px-6 pt-6 max-md:px-2 max-md:pt-2 pb-0 flex-shrink-0">
         <h2 className="text-2xl font-bold text-white">WATTx Merged Mining</h2>
         <p className="text-slate-400 text-sm mt-1">
-          Mine Monero, Bitnet, Altcoinchain or BitcoinZ, and the same work earns WTX
+          Mine Monero, Bitnet, Cheetahcoin, Altcoinchain or BitcoinZ, and the same work earns WTX
         </p>
 
         <nav aria-label="Pools, stats and guides" className="flex flex-wrap gap-2 mt-3">

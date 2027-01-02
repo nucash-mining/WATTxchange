@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { ethers } from 'ethers';
 
 interface WalletState {
@@ -29,6 +29,9 @@ export const useWallet = () => {
     provider: null,
     signer: null,
   });
+
+  // Set by the Sign out button, so a later wallet event doesn't sign back in.
+  const signedOut = useRef(false);
 
   const [isWalletAvailable, setIsWalletAvailable] = useState(false);
 
@@ -113,6 +116,7 @@ export const useWallet = () => {
       return;
     }
 
+    signedOut.current = false;
     setWallet(prev => ({ ...prev, isConnecting: true, error: null }));
 
     try {
@@ -323,25 +327,19 @@ export const useWallet = () => {
       const ethereum = window.ethereum;
       if (!ethereum) return;
 
-      // Listen for account changes
+      // Each component has its own copy of this state, so a connection made in the
+      // header reaches the others only through these events. Re-read everything: a
+      // BrowserProvider made before a network change can't be used after it.
       const handleAccountsChanged = (accounts: string[]) => {
         if (accounts.length === 0) {
           disconnectWallet();
-        } else {
-          setWallet(prev => ({ ...prev, address: accounts[0] }));
+        } else if (!signedOut.current) {
+          initializeWallet();
         }
       };
 
-      // Listen for chain changes
-      const handleChainChanged = (chainId: string) => {
-        const newChainId = parseInt(chainId, 16);
-        setWallet(prev => ({ ...prev, chainId: newChainId }));
-        
-        // Refresh balances when chain changes
-        if (wallet.provider && wallet.address) {
-          refreshBalances(wallet.provider, wallet.address);
-          refreshTokenBalances(wallet.provider, wallet.address);
-        }
+      const handleChainChanged = () => {
+        if (!signedOut.current) initializeWallet();
       };
 
       ethereum.on('accountsChanged', handleAccountsChanged);
@@ -366,7 +364,10 @@ export const useWallet = () => {
   return {
     ...wallet,
     connectWallet,
-    disconnectWallet,
+    disconnectWallet: () => {
+      signedOut.current = true;
+      disconnectWallet();
+    },
     switchToAltcoinchain,
     refreshBalances,
     signTransaction,

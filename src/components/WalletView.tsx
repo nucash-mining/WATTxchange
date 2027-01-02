@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff, RefreshCw, TrendingUp, TrendingDown, AlertCircle, Wifi, WifiOff, Server, BarChart2, CheckCircle } from 'lucide-react';
 import { useWallet } from '../hooks/useWallet';
+import { useAltBalances } from '../hooks/useAltBalances';
+import { authService } from '../services/authService';
 import { usePrices } from '../hooks/usePrices';
 import { walletService } from '../services/walletService';
 // import { realRPCNodeService } from '../services/realRPCNodeService';
@@ -37,7 +39,18 @@ const WalletView: React.FC = () => {
   } | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [rpcBalances, setRpcBalances] = useState<Record<string, string>>({});
-  const { isConnected, address, chainId, altBalance, wattBalance, refreshBalances, provider } = useWallet();
+  const { isConnected, address, chainId, refreshBalances, provider } = useWallet();
+  const [seedAddress, setSeedAddress] = useState<string | null>(authService.getSession()?.address ?? null);
+  // The connected wallet if there is one, otherwise the account signed in with a seed.
+  const altAddress = address ?? seedAddress;
+  const { alt, watt, refresh: refreshAlt } = useAltBalances(altAddress);
+  const altShown = alt ?? (altAddress ? '—' : '0');
+
+  useEffect(() => {
+    const sync = () => setSeedAddress(authService.getSession()?.address ?? null);
+    window.addEventListener('wattx:auth', sync);
+    return () => window.removeEventListener('wattx:auth', sync);
+  }, []);
   
   // Fetch prices for all supported cryptocurrencies including GHOST, TROLL, HTH, and RTM
   const { 
@@ -131,6 +144,7 @@ const WalletView: React.FC = () => {
       if (provider && address) {
         await refreshBalances(provider, address);
       }
+      await refreshAlt();
       // Refresh RPC balances
       await loadRpcBalances();
       // Simulate additional refresh time
@@ -143,7 +157,7 @@ const WalletView: React.FC = () => {
       name: 'Altcoinchain',
       symbol: 'ALT',
       chainId: 2330,
-      balance: isConnected && chainId === 2330 ? altBalance : '0',
+      balance: altShown,
       icon: () => (
         <div className="relative flex items-center justify-center">
           <img 
@@ -232,14 +246,14 @@ const WalletView: React.FC = () => {
     }
   ];
 
-  // Add WATT token if connected to Altcoinchain
+  // Add the WATT token on Altcoinchain when an account is connected
   const allTokens = [...chains];
-  if (isConnected && chainId === 2330) {
+  if (altAddress) {
     allTokens.push({
       name: 'WATT Token',
       symbol: 'WATT',
       chainId: 2330,
-      balance: wattBalance,
+      balance: watt ?? '—',
       icon: () => <img src={`${import.meta.env.BASE_URL}WATT logo.png`} alt="WATT" className={`${isMobile ? 'w-6 h-6' : 'w-8 h-8'} object-contain`} />,
       color: 'from-emerald-500 to-emerald-600',
       nodeType: 'full' as const,
@@ -251,13 +265,14 @@ const WalletView: React.FC = () => {
   const chainsWithPrices = allTokens.map(chain => {
     const priceData = prices.get(chain.symbol);
     const balanceNum = parseFloat(chain.balance.replace(',', ''));
+    const known = !isNaN(balanceNum);
     const usdValue = priceData && !isNaN(priceData.price) && !isNaN(balanceNum) 
       ? balanceNum * priceData.price 
       : 0;
     
     return {
       ...chain,
-      usdValue: priceData ? `$${usdValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—',
+      usdValue: priceData && known ? `$${usdValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—',
       priceData,
       balanceNum
     };
@@ -349,10 +364,10 @@ const WalletView: React.FC = () => {
                 Connected: {address?.slice(0, 6)}...{address?.slice(-4)} 
                 {chainId === 2330 && ' (Altcoinchain)'}
               </p>
-              {chainId === 2330 && (
+              {altAddress && (
                 <div className="flex items-center space-x-4 text-xs">
-                  <span className="text-emerald-400">ALT: {parseFloat(altBalance).toFixed(4)}</span>
-                  <span className="text-purple-400">WATT: {parseFloat(wattBalance).toFixed(4)}</span>
+                  <span className="text-emerald-400">ALT: {alt === null ? '—' : parseFloat(alt).toFixed(4)}</span>
+                  <span className="text-purple-400">WATT: {watt === null ? '—' : parseFloat(watt).toFixed(4)}</span>
                 </div>
               )}
             </div>

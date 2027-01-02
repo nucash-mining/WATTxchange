@@ -67,7 +67,7 @@ const MobileWalletCard: React.FC<MobileWalletCardProps> = ({
       <div className="space-y-1">
         <div>
           <p className="text-lg font-bold">
-            {showBalance ? chain.balance : '••••••'}
+            {showBalance ? chain.balance.replace(/(\.\d{6})\d+$/, '$1') : '••••••'}
           </p>
           <p className="text-xs text-slate-400">
             {showBalance ? chain.usdValue : '••••••'}

@@ -120,7 +120,7 @@ const BalanceCard: React.FC<BalanceCardProps> = ({ chain, showBalance, index, on
         <div className="space-y-2">
           <div>
             <p className="text-2xl font-bold">
-              {showBalance ? chain.balance : '••••••'}
+              {showBalance ? chain.balance.replace(/(\.\d{6})\d+$/, '$1') : '••••••'}
             </p>
             <p className="text-slate-400">
               {showBalance ? chain.usdValue : '••••••'}

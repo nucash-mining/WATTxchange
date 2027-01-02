@@ -232,8 +232,9 @@ class PriceService {
       const c = this.statsRelayCache.data[symbol];
       if (!c || typeof c.price !== 'number') return null;
       // FreiExchange reports its 1-satoshi floor as the last price even when a coin has
-      // no trades at all. That is an empty market, not a price.
-      if (c.source?.startsWith('freiexchange') && !c.volume24h) return null;
+      // no trades at all. That is an empty market, not a price. HTH is the exception: it is
+      // offered there at 1 satoshi, and that is the price we show for it.
+      if (symbol !== 'HTH' && c.source?.startsWith('freiexchange') && !c.volume24h) return null;
       return {
         symbol,
         price: c.price,

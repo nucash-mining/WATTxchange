@@ -2,14 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Wallet, Zap, LogOut, User } from 'lucide-react';
 import { useWallet } from '../hooks/useWallet';
+import { useAltBalances } from '../hooks/useAltBalances';
 import { useDeviceDetect } from '../hooks/useDeviceDetect';
 import AuthModal from './auth/AuthModal';
 import { authService } from '../services/authService';
 import type { ConnectResult } from '../services/walletConnectors';
 
 const WalletConnect: React.FC = () => {
-  const { isConnected, address, chainId, balance, altBalance, wattBalance, connectWallet, disconnectWallet, switchToAltcoinchain } =
+  const { isConnected, address, chainId, balance, connectWallet, disconnectWallet, switchToAltcoinchain } =
     useWallet();
+  const { alt, watt } = useAltBalances(address);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
   // seed-account session (non-custodial Universal Wallet) is separate from an
@@ -80,8 +82,8 @@ const WalletConnect: React.FC = () => {
               <div className={`${isMobile ? 'text-[10px] max-w-[6rem] [&_div]:truncate' : 'text-xs'} text-slate-400`}>
                 {isAltcoinchain ? (
                   <div className="space-y-1">
-                    <div>ALT: {parseFloat(altBalance || '0').toFixed(4)}</div>
-                    <div>WATT: {parseFloat(wattBalance || '0').toFixed(4)}</div>
+                    <div>ALT: {alt === null ? '—' : parseFloat(alt).toFixed(4)}</div>
+                    <div>WATT: {watt === null ? '—' : parseFloat(watt).toFixed(4)}</div>
                   </div>
                 ) : (
                   <div>{parseFloat(balance || '0').toFixed(4)} ETH</div>
